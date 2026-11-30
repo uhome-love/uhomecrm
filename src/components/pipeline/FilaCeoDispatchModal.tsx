@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { ehPerguntaOculta } from "@/lib/formRespostasOcultas";
 import { supabase } from "@/integrations/supabase/client";
 import { filaCeoStageOrFilter } from "@/lib/filaCeoStages";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -535,7 +536,7 @@ export default function FilaCeoDispatchModal({ open, onOpenChange, onDispatched,
                   {leadsQuiz.map((l) => {
                     const temp = tempDoLead(l);
                     const respostas = Array.isArray(l.form_respostas)
-                      ? (l.form_respostas as any[]).filter((r) => r?.pergunta && r?.resposta && !/temperatura/i.test(r.pergunta))
+                      ? (l.form_respostas as any[]).filter((r) => r?.pergunta && r?.resposta && !/temperatura/i.test(r.pergunta) && !ehPerguntaOculta(r.pergunta))
                       : [];
                     return (
                       <div key={l.id} className="rounded-lg border border-border bg-card border-l-[3px] border-l-primary p-3">

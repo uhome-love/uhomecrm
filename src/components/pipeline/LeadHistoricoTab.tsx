@@ -1,4 +1,5 @@
 import RegistroRapido, { type TipoRegistro } from "./drawer/RegistroRapido";
+import { ocultarLinhasMessage } from "@/lib/formRespostasOcultas";
 import { buracosSemRegistro, CLASSE_TOM, descricaoLegivel, direcaoEtapa, ehResultadoDeVisita, iconeDoMarco, tituloMudancaEtapa, valorCurto } from "@/lib/timelineNarrativa";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -886,7 +887,7 @@ export default function LeadHistoricoTab({ leadId, lead, stages, atividades, ano
                         {ehEtapa ? (
                           ((it.etapa?.observacao && !obsRepetida) || it.etapa?.de) && (
                             <div className={`mt-1.5 max-w-[72ch] ${estilo.ganho ? "rounded-lg px-3 py-2 border border-success-500/40 bg-success-500/5" : obsEtapa && !obsRepetida ? "rounded-lg px-3 py-2 bg-muted" : ""}`}>
-                              {it.etapa?.observacao && !obsRepetida && <p className="text-[13px] text-foreground whitespace-pre-wrap leading-relaxed">{descricaoLegivel(it.etapa.observacao)}</p>}
+                              {it.etapa?.observacao && !obsRepetida && <p className="text-[13px] text-foreground whitespace-pre-wrap leading-relaxed">{descricaoLegivel(ocultarLinhasMessage(it.etapa.observacao))}</p>}
                               {it.etapa?.de && (
                                 <span className={`${it.etapa?.observacao && !obsRepetida ? "mt-1.5 " : ""}inline-flex h-5 items-center rounded-full border border-border bg-card px-2 text-[11px] font-medium text-muted-foreground`}>
                                   De {it.etapa.de} para {it.etapa.para}
@@ -922,7 +923,7 @@ export default function LeadHistoricoTab({ leadId, lead, stages, atividades, ano
                             {remarcada && <span className="ml-2 inline-flex h-5 items-center rounded-full bg-muted px-2 text-[11px] font-medium text-muted-foreground align-middle">remarcada</span>}
                           </p>
                         ) : it.description ? (
-                          <p className="mt-1 max-w-[68ch] text-[13px] text-foreground/80 whitespace-pre-wrap leading-relaxed">{descricaoLegivel(it.description)}</p>
+                          <p className="mt-1 max-w-[68ch] text-[13px] text-foreground/80 whitespace-pre-wrap leading-relaxed">{descricaoLegivel(ocultarLinhasMessage(it.description))}</p>
                         ) : null}
                       </div>
                       {it.sourceId && it.sourceType !== "system" && (
