@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatBRT } from "@/lib/brtTime";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 const JANELA_HORAS = 48;
@@ -38,6 +39,7 @@ export default function ReengajamentoInteresseBloqueio() {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [saindo, setSaindo] = useState(false);
+  const [ocultos, setOcultos] = useState<string[]>([]);
   const key = ["reengajamento-interesse-bloqueio", user?.id];
 
   const { data: avisos = [] } = useQuery({
@@ -83,7 +85,13 @@ export default function ReengajamentoInteresseBloqueio() {
     return () => { window.removeEventListener("focus", onFocus); supabase.removeChannel(channel); };
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const atual = avisos[0];
+  const visiveis = avisos.filter((a) => !ocultos.includes(a.id));
+  const atual = visiveis[0];
+
+  useEffect(() => {
+    if (atual?.id) window.dispatchEvent(new Event("uhome:fechar-paineis"));
+  }, [atual?.id]);
+
   if (!atual) return null;
   const resposta = respostaCliente(atual.mensagem);
   const digitos = (atual.telefone || "").replace(/\D/g, "");
@@ -92,9 +100,16 @@ export default function ReengajamentoInteresseBloqueio() {
   async function confirmar(acao: "ligar" | "whatsapp" | "ver" | "fechar") {
     if (saindo) return;
     setSaindo(true);
+    const id = atual.id;
+    setOcultos((o) => [...o, id]); // some na hora, mesmo com internet lenta
     try {
-      await supabase.from("notifications").update({ lida: true, lida_em: new Date().toISOString() }).eq("id", atual.id);
-      await qc.invalidateQueries({ queryKey: key });
+      const { error } = await supabase.from("notifications").update({ lida: true, lida_em: new Date().toISOString() }).eq("id", id);
+      if (error) {
+        setOcultos((o) => o.filter((x) => x !== id));
+        toast.error("Não foi possível marcar como lido, tente de novo");
+        return;
+      }
+      void qc.invalidateQueries({ queryKey: key });
       if (acao === "fechar") return;
       navigate(`/pipeline-leads?lead=${atual.leadId}`);
       if (digitos) {
@@ -109,14 +124,15 @@ export default function ReengajamentoInteresseBloqueio() {
   return (
     <Dialog open onOpenChange={(aberto) => { if (!aberto) void confirmar("fechar"); }}>
       <DialogContent
-        className="max-w-[440px] gap-0 rounded-2xl p-5 sm:p-6"
+        className="z-[200] max-w-[440px] gap-0 rounded-2xl p-5 sm:p-6"
+        overlayClassName="z-[200]"
         onEscapeKeyDown={(e) => e.preventDefault()}
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
       >
         <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-warning">
           <Flame className="h-4 w-4" /> Lead seu demonstrou interesse
-          {avisos.length > 1 && <span className="normal-case">· 1 de {avisos.length}</span>}
+          {visiveis.length > 1 && <span className="normal-case">· 1 de {visiveis.length}</span>}
         </p>
         <DialogTitle className="mt-2 text-xl font-bold leading-tight text-foreground">
           {atual.nome} respondeu SIM ao reengajamento

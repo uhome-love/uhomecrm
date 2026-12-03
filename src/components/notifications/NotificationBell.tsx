@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNotifications } from "@/hooks/useNotifications";
@@ -13,8 +14,16 @@ import AtivarPushAparelho from "./AtivarPushAparelho";
 export default function NotificationBell() {
   const { notifications, unreadCount, markAllAsRead, markAsRead, deleteNotification } = useNotifications();
 
+  const [aberto, setAberto] = useState(false);
+  // Avisos que travam a tela pedem para fechar o painel, senão ele fica por cima e engole os cliques.
+  useEffect(() => {
+    const fechar = () => setAberto(false);
+    window.addEventListener("uhome:fechar-paineis", fechar);
+    return () => window.removeEventListener("uhome:fechar-paineis", fechar);
+  }, []);
+
   return (
-    <Popover>
+    <Popover open={aberto} onOpenChange={setAberto}>
       <PopoverTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={unreadCount > 0 ? `Notificações, ${unreadCount} não lidas` : "Notificações"} className="relative h-10 w-10 rounded-xl hover:bg-muted/50">
           <Bell className="h-4 w-4 text-muted-foreground" />

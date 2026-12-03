@@ -134,10 +134,16 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
     }
   };
 
+  // Tela travada: fecha o painel de Notificações para ele não ficar por cima engolindo os cliques.
+  useEffect(() => {
+    if (open && blocking) window.dispatchEvent(new Event("uhome:fechar-paineis"));
+  }, [open, blocking]);
+
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !blocking) onClose(); }}>
       <DialogContent
-        className={`sm:max-w-lg max-h-[90vh] overflow-y-auto ${blocking ? "[&>button:last-child]:hidden" : ""}`}
+        className={`sm:max-w-lg max-h-[90vh] overflow-y-auto ${blocking ? "z-[200] [&>button:last-child]:hidden" : ""}`}
+        overlayClassName={blocking ? "z-[200]" : undefined}
         onEscapeKeyDown={(e) => { if (blocking) e.preventDefault(); }}
         onPointerDownOutside={(e) => { if (blocking) e.preventDefault(); }}
         onInteractOutside={(e) => { if (blocking) e.preventDefault(); }}
