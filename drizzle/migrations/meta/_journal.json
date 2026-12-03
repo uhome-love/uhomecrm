@@ -883,6 +883,13 @@
       "when": 1795816024628,
       "tag": "0125_roleta_descartes_mes_por_corretor",
       "breakpoints": true
+    },
+    {
+      "idx": 126,
+      "version": "7",
+      "when": 1796317158998,
+      "tag": "0126_reengajamento_opendezembro_e_estagnado_fila_ceo",
+      "breakpoints": true
     }
   ]
 }
