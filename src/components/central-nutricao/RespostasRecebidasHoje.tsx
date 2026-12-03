@@ -127,6 +127,33 @@ export default function RespostasRecebidasHoje({
         if (digits.length >= 8) last8Map[digits.slice(-8)] = { id: r.id, nome: r.nome ?? null };
       });
 
+      // Destino real do lead vinculado (fica com corretor x Fila CEO)
+      const destinoIds = Array.from(new Set([
+        ...Object.values(baseMap).map((b) => b.pipeline_lead_id),
+        ...Object.values(last8Map).map((f) => f.id),
+      ].filter(Boolean))) as string[];
+      const destinoMap: Record<string, { corretor_id: string | null; aceite_status: string | null }> = {};
+      const corretorNome: Record<string, string> = {};
+      if (destinoIds.length) {
+        const { data: dRows } = await supabase
+          .from("pipeline_leads")
+          .select("id, corretor_id, aceite_status")
+          .in("id", destinoIds);
+        (dRows ?? []).forEach((r: any) => (destinoMap[r.id] = r));
+        const cIds = Array.from(new Set((dRows ?? []).map((r: any) => r.corretor_id).filter(Boolean))) as string[];
+        if (cIds.length) {
+          const lista = cIds.join(",");
+          const { data: profs } = await supabase
+            .from("profiles")
+            .select("id, user_id, nome")
+            .or(`id.in.(${lista}),user_id.in.(${lista})`);
+          (profs ?? []).forEach((pr: any) => {
+            if (pr.id) corretorNome[pr.id] = pr.nome;
+            if (pr.user_id) corretorNome[pr.user_id] = pr.nome;
+          });
+        }
+      }
+
       const respostas: Resposta[] = [];
 
       (disparos ?? []).forEach((d: any) => {
@@ -150,7 +177,11 @@ export default function RespostasRecebidasHoje({
         let acao = "—";
         let alerta: string | null = null;
         if (classificacao === "sim") {
-          if (reativado) {
+          const destinoId = base?.pipeline_lead_id || foneMatch?.id || null;
+          const destino = destinoId ? destinoMap[destinoId] : undefined;
+          if (destino?.corretor_id && destino.aceite_status === "aceito") {
+            acao = `✅ Mantido com ${corretorNome[destino.corretor_id] || "o corretor"} — corretor avisado`;
+          } else if (reativado) {
             acao = reativadoViaBase
               ? "✅ Reativado da Base Única → Fila do CEO"
               : reativadoViaOA
