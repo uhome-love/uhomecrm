@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { etapaPermiteDisparo } from "@/lib/etapasDisparo";
 import { useQuery } from "@tanstack/react-query";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
@@ -613,7 +614,7 @@ export default function DisparoCustomizadoCard({ onFired }: { onFired?: () => vo
                     <Label className="text-xs">Etapas ({stageIds.length} selecionada{stageIds.length !== 1 ? "s" : ""})</Label>
                     <div className="flex flex-wrap gap-1 mt-1 p-2 border rounded-md bg-background max-h-40 overflow-y-auto">
                       {stages
-                        .filter((s: any) => !["Descarte", "Negócio Criado", "Venda"].includes(s.nome))
+                        .filter((s: any) => etapaPermiteDisparo(s.ordem))
                         .map((s: any) => (
                           <Badge
                             key={s.id}
@@ -625,6 +626,7 @@ export default function DisparoCustomizadoCard({ onFired }: { onFired?: () => vo
                           </Badge>
                         ))}
                     </div>
+                    <p className="text-[10px] text-muted-foreground mt-1">Leads de Visita em diante nunca recebem disparo.</p>
                   </div>
                 )}
 

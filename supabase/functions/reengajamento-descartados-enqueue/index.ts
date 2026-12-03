@@ -3,6 +3,7 @@
 // validação de número, warmup diário, janela horária estrita.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { filtrarEtapasDisparo } from "../_shared/etapasDisparoPermitidas.ts";
 import { isCampaignDispatchEnabled, pausedResponse } from "../_shared/campaign-gate.ts";
 import { requireRealUser } from "../_shared/ai-auth.ts";
 
@@ -703,8 +704,8 @@ Deno.serve(async (req) => {
       };
 
       const fetchPipelineAtivo = async (cap: number): Promise<Lead[]> => {
-        const stageIds: string[] = (bodyAudience.stage_ids || []).filter(Boolean);
-        if (stageIds.length === 0) throw new Error("audience.stage_ids vazio");
+        const stageIds: string[] = await filtrarEtapasDisparo(supabase, (bodyAudience.stage_ids || []).filter(Boolean));
+        if (stageIds.length === 0) throw new Error("Escolha etapas até Aquecimento. Leads de Visita em diante nunca recebem disparo.");
         const buildQuery = () => {
           let q = supabase
             .from("pipeline_leads")

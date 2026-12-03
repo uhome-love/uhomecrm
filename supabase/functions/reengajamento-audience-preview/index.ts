@@ -2,6 +2,7 @@
 // Retorna count + amostra. Não dispara nada.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { filtrarEtapasDisparo } from "../_shared/etapasDisparoPermitidas.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -616,9 +617,9 @@ Deno.serve(async (req) => {
     }
 
     if (audience.source === "pipeline_ativo") {
-      const stageIds = (audience.stage_ids || []).filter(Boolean);
+      const stageIds = await filtrarEtapasDisparo(supabase, (audience.stage_ids || []).filter(Boolean));
       if (stageIds.length === 0) {
-        return new Response(JSON.stringify({ error: "stage_ids obrigatório para pipeline_ativo" }), {
+        return new Response(JSON.stringify({ error: "Escolha etapas até Aquecimento. Leads de Visita em diante nunca recebem disparo." }), {
           status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
