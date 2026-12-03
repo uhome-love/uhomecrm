@@ -890,6 +890,13 @@
       "when": 1796317158998,
       "tag": "0126_reengajamento_opendezembro_e_estagnado_fila_ceo",
       "breakpoints": true
+    },
+    {
+      "idx": 127,
+      "version": "7",
+      "when": 1796320277153,
+      "tag": "0127_reengajamento_lake_baikal_produto",
+      "breakpoints": true
     }
   ]
 }
