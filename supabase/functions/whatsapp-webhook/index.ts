@@ -1,4 +1,5 @@
 import { interesseDeclarado } from "../_shared/interesseDeclarado.ts";
+import { classificarRespostaReengajamento } from "../_shared/classificarRespostaReengajamento.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { hmacSha256Hex, timingSafeEqual, logAuthMissing } from "../_shared/webhook-signature.ts";
 import { registrarResposta } from "../_shared/contatoEnvio.ts";
@@ -950,15 +951,7 @@ Deno.serve(async (req) => {
 
               if (metaDispatch) {
                 // Classifica botão ou texto
-                let buttonResp: "sim" | "nao" | null = null;
-                if (buttonId) {
-                  if (/sim|yes/i.test(buttonId) || /sim|quero/i.test(buttonTitle)) buttonResp = "sim";
-                  else if (/nao|não|no/i.test(buttonId) || /n[aã]o/i.test(buttonTitle)) buttonResp = "nao";
-                } else if (mensagemTexto) {
-                  const t = mensagemTexto.trim().toLowerCase();
-                  if (/^(sim|quero|claro|👍|✅|🙏|s)\b/.test(t)) buttonResp = "sim";
-                  else if (/^(n[aã]o|n\.?$|j[aá]\s*comprei|stop|cancela|para)/.test(t) && t.length < 60) buttonResp = "nao";
-                }
+                const buttonResp = classificarRespostaReengajamento(buttonId || "", buttonTitle || "", mensagemTexto || "");
 
                 await supabase.from("reengajamento_meta_disparos").update({
                   status: "responded",
