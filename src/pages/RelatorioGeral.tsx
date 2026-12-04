@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { imprimirSomente } from "@/lib/imprimirSomente";
 import { calcJanela, labelOpcao, type Janela } from "@/lib/periodoFiltro";
 import { useRelatorioGeral, type RaioXCorretor, type RaioXTime, type RelatorioGeral as RGData } from "@/hooks/useRelatorioGeral";
 import { ConversaoView } from "@/pages/RelatorioConversao";
@@ -185,7 +186,7 @@ export default function RelatorioGeral({ janela, periodoLabel }: RelatorioGeralP
   const controles = (
     <>
       <span style={{ fontSize: 12, fontWeight: 700, color: "#5B6B7F" }}>{label}</span>
-      <button className="rg-pdf" onClick={() => window.print()}>⬇ Baixar PDF</button>
+      <button className="rg-pdf" onClick={(e) => imprimirSomente(e.currentTarget.closest<HTMLElement>(".rg-print-alvo"))}>⬇ Baixar PDF</button>
     </>
   );
 
@@ -198,7 +199,7 @@ export default function RelatorioGeral({ janela, periodoLabel }: RelatorioGeralP
   const mostrados = multi ? times.filter((t) => t.gerente_id === equipeSel) : times;
 
   return (
-    <div>
+    <div className="rg-print-alvo">
       {multi && (
         <div className="rg-noprint" style={{ display: "flex", alignItems: "center", gap: 10, margin: "0 2px 14px", fontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,system-ui,sans-serif', flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, fontWeight: 700, color: "#5B6B7F" }}>Equipe</span>
