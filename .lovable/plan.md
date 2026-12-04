@@ -8,12 +8,9 @@
 ## O que será feito
 1. Regra do botão: checar "Não" primeiro. Qualquer botão que começa com "Não/Nao" vira NÃO, mesmo que tenha "quero". Vale para todos os modelos.
 2. Teste automático com os textos dos botões reais: "Nao quero, obrigado", "Não quero, obrigado", "Nao tenho interesse" → NÃO; "Sim, quero saber mais e conhecer", "Sim, quero conhecer os decorados!" → SIM.
-3. Corrigir os dois registros de hoje para NÃO, com aviso no histórico de cada lead explicando a correção. Desfazer o que o SIM fez com eles (avisos/tarefa gerados para a Thalia por esse SIM), sem mudar corretor nem etapa por conta própria.
-4. Procurar outros casos parecidos desde o lançamento do Lake Baikal e corrigir do mesmo jeito.
+3. Corrigir os dois registros de hoje só para NÃO na resposta do disparo. Os dois continuam com a Thalia, na mesma etapa, sem inativar e sem mexer em mais nada.
+4. Procurar outros casos parecidos desde o lançamento do Lake Baikal e corrigir do mesmo jeito (só a marcação da resposta).
 5. Publicar a função do WhatsApp e conferir na tela "Respostas recebidas", no computador e no celular.
-
-## Pergunta antes de construir
-- Pelas regras atuais, NÃO no reengajamento inativa o lead. Os dois são clientes da Thalia: aplicar a inativação ou só corrigir para NÃO e deixar com ela?
 
 ## Detalhes técnicos
 - `supabase/functions/whatsapp-webhook/index.ts`, bloco `metaDispatch`: testar `/^\s*n[aã]o\b/i` no title/id antes do teste de "sim|quero"; usar SIM só com `/^\s*sim\b/` ou id com sim/yes.
