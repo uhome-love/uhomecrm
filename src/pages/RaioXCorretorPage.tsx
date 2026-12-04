@@ -345,6 +345,9 @@ const RX_STYLE = `
 
 @media print{
   @page{size:A4 portrait;margin:11mm;}
+  body.rx-imprimindo *{visibility:hidden !important;}
+  body.rx-imprimindo .rxc, body.rx-imprimindo .rxc *{visibility:visible !important;}
+  body.rx-imprimindo .rxc{position:absolute;left:0;top:0;width:100%;}
   .rx-noprint{display:none !important;}
   .rxc{max-width:none;box-shadow:none;}
   .rxc .rx-bloco{break-inside:avoid;page-break-inside:avoid;box-shadow:none;}
@@ -621,7 +624,13 @@ function ConteudoRaioX({ modoImpressao, esconderPeriodo }: { modoImpressao?: boo
     if (selecionado) p.set("corretor", selecionado);
     p.set("periodo", opt);
     if (opt === "custom") { p.set("de", custom.inicio); p.set("ate", custom.fim); }
-    window.open(`/raio-x-corretor/imprimir?${p.toString()}`, "_blank", "noopener");
+    // Imprime na própria página (aba nova perdia o login e era bloqueada como pop-up).
+    void p;
+    document.body.classList.add("rx-imprimindo");
+    const limpar = () => { document.body.classList.remove("rx-imprimindo"); window.removeEventListener("afterprint", limpar); };
+    window.addEventListener("afterprint", limpar);
+    window.print();
+    setTimeout(limpar, 1000);
   };
 
   const filtros = modoImpressao ? null : (
