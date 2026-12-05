@@ -70,6 +70,7 @@ const LiaTeste = lazyRetry(() => import("./pages/LiaTeste"));
 const PlacarDoDia = lazyRetry(() => import("./pages/PlacarDoDia"));
 const PreviewRelatorioGeral = lazyRetry(() => import("./pages/PreviewRelatorioGeral"));
 const PreviewRelatorioConversao = lazyRetry(() => import("./pages/PreviewRelatorioConversao"));
+const HomiHoje = lazyRetry(() => import("./pages/HomiHoje"));
 const PreviewRaioXCorretor = lazyRetry(() => import("./pages/PreviewRaioXCorretor"));
 const RaioXCorretorImpressao = lazyRetry(() =>
   import("./pages/RaioXCorretorPage").then((m) => ({ default: m.RaioXCorretorImpressao })));
@@ -131,6 +132,7 @@ const App = () => (
               <Route path="/placar-do-dia" element={<Suspense fallback={<PageLoader />}><PlacarDoDia /></Suspense>} />
               <Route path="/preview-relatorio-geral" element={<Suspense fallback={<PageLoader />}><PreviewRelatorioGeral /></Suspense>} />
               <Route path="/preview-relatorio-conversao" element={<Suspense fallback={<PageLoader />}><PreviewRelatorioConversao /></Suspense>} />
+              <Route path="/homi-hoje" element={<ProtectedRoute><RoleProtectedRoute allowedRoles={["corretor", "admin"]}><Suspense fallback={<PageLoader />}><HomiHoje /></Suspense></RoleProtectedRoute></ProtectedRoute>} />
               <Route path="/preview-raio-x-corretor" element={<Suspense fallback={<PageLoader />}><PreviewRaioXCorretor /></Suspense>} />
               {/* Versão de impressão: mesma página fora do shell de abas, para o PDF sair só com o relatório. */}
               <Route path="/raio-x-corretor/imprimir" element={<ProtectedRoute><RoleProtectedRoute allowedRoles={["gestor", "admin", "diretor"]}><Suspense fallback={<PageLoader />}><RaioXCorretorImpressao /></Suspense></RoleProtectedRoute></ProtectedRoute>} />
