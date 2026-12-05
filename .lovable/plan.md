@@ -1,121 +1,94 @@
-# HOMI Connect — Fase 00 (diagnóstico e plano, nada implementado)
+# HOMI Connect — Fase 00, rodada 2: auditoria de segurança e homologação exclusiva do fundador
 
-## 1. O que foi verificado nesta auditoria (somente leitura)
+Nada foi construído. Esta rodada não altera código, banco, permissões, configurações nem publicação. O plano anterior NÃO está aprovado para construção.
 
-Executado:
-- Listagem das 135 funções de servidor em `supabase/functions` (61 com `verify_jwt = false` no config).
-- Consulta ao catálogo do banco das funções HOMI/saúde/ranking/acesso e de quem pode executá-las (anon/authenticated).
-- Busca por MCP/OAuth no código: não existe `src/lib/mcp`, nem `@lovable.dev/mcp-js`, nem tela de consentimento.
+## 1. Verificações executadas (somente leitura)
+- Leitura do corpo, das permissões e do `search_path` das funções: `homi_meus_leads`, `homi_id_corretor`, `homi_consulta`, `homi_consulta_chave_ok`, `crm_saude_corretor`, `rpc_carteira_saude`, `can_access_lead`, `rpc_performance_roleta`, `buscar_conhecimento`, `get_my_profile_full`.
+- Consulta de quem pode executar cada função (anon/authenticated) no catálogo do banco.
+- Busca de quem usa essas funções em `src/` e `supabase/functions/`.
+- Busca da chave fixa nos arquivos do repositório (não está em nenhum arquivo; só no corpo da função no banco).
+- Consulta à documentação da Lovable sobre MCP + OAuth.
+- Não foi possível: ler os agendamentos internos (o banco bloqueia essa leitura para o agente), decodificar um token real (sem sessão do fundador), executar qualquer função de escrita (proibido nesta rodada).
 
-Não executado (proposto na Fase 1): leitura do corpo de cada função, testes de RLS com usuários reais, verificação do algoritmo de assinatura dos tokens, teste de OAuth no ChatGPT.
+Nenhum dado pessoal foi lido; a chave fixa encontrada NÃO é reproduzida aqui.
 
-## 2. Diagnóstico com evidências
+## 2. Achados
 
-Fontes que já existem e podem ser reaproveitadas:
-- Identidade e papéis: `has_role`, `user_roles` (admin, gestor, corretor, backoffice, rh, diretor), `get_my_profile_full`, `team_members`, `is_corretor_in_my_team`, `is_lead_in_my_team`, `can_access_lead`, `can_access_negocio`.
-- Carteira e saúde: `pipeline_leads` (fonte única), `pipeline_tarefas`, `pipeline_atividades`, `visitas`, `crm_saude_corretor`, `rpc_carteira_saude`, `lead_saude_status/acao`.
-- HOMI: `homi_briefing_corretor`, `homi_meus_leads`, `homi_dossie_lead`, `homi_historia_lead`, `homi_buscar_lead`, `homi_buscar_imovel`, `homi_registrar_atividade`, `homi_criar_lembrete`, `homi_memoria_*`, tabelas `homi_alerts`, `homi_briefing_diario`, `homi_memoria_lead/usuario`, `homi_chunks`, `homi_ia_uso`, funções `homi-briefing`, `homi-chat`, `homi-assistant`, `homi-follow-up-message`, `homi-personalizar-mensagem`.
-- Conhecimento e materiais: `buscar_conhecimento`, `match_homi_chunks`, `materiais-search`, `materiais-signed-read`, `empreendimentos_canonicos`, `empreendimento_fichas`, `empreendimento_overrides`, `lia_produtos`.
-- Desempenho: `rpc_performance_roleta`, `get_ranking_*`, `roleta_visitas_realizadas_periodo`, `v_negocios_pipeline`, `auto-one-on-one`, `homi-gerencial`, `homi-ceo`.
-- Avisos: `notifications`, `send-push`, `notify`.
-
-Conflitos e riscos encontrados (precisam ser resolvidos antes de expor qualquer coisa):
-1. CRÍTICO — acesso por "chave + telefone": `homi_meus_leads`, `homi_briefing_corretor`, `homi_buscar_lead`, `homi_historia_lead`, `homi_registrar_atividade`, `homi_criar_lembrete` recebem `p_chave` e `p_telefone` e podem ser executadas sem login (anon). A identidade vem do que o chamador informa — exatamente o modelo que o HOMI Connect não pode usar. O MCP nunca chamará essas funções; proposta: criar versões que leem `auth.uid()` e depois desligar o acesso anon das antigas (só após confirmar quem usa hoje).
-2. CRÍTICO — `homi_consulta(p_chave, p_sql)` executa SQL recebido. Hoje está fechado para anon e authenticated, mas não pode entrar em nenhuma ferramenta; proposta de aposentar.
-3. ALTO — `crm_saude_corretor(p_auth_user_id)`, `rpc_carteira_saude(p_gerente_id, p_user_id)`, `can_access_lead`, `rpc_performance_roleta` executáveis por anon. É preciso ler o corpo e confirmar que cada uma checa `auth.uid()` e papel; se não, fechar para anon.
-4. MÉDIO — `buscar_conhecimento` aberto para anon (conteúdo interno de produto).
-5. Lacunas: não há servidor MCP, nem OAuth ativo, nem tabela de conexões/auditoria/flags por ferramenta, nem conceito de organização (multiempresa).
-
-## 3. Arquitetura recomendada
-
-```text
-ChatGPT (conta pessoal) ──OAuth 2.1+PKCE──┐
-Extensão Chrome/Edge (side panel) ──login─┼─> Gateway HOMI Connect (função "mcp", Streamable HTTP)
-HOMI nativo no CRM ──sessão──────────────┘        │ valida token, papel, flag, limite, auditoria
-                                                  ▼
-                                RPCs "connect_*" (security definer, auth.uid())
-                                        + RLS existente
-```
-- Hospedagem: função de servidor `mcp` gerada pelo SDK `@lovable.dev/mcp-js` (código em `src/lib/mcp/`), transporte Streamable HTTP.
-- Autenticação: servidor de autorização OAuth do Lovable Cloud (DCR + consentimento em `/.lovable/oauth/consent`); o token do ChatGPT age como o próprio corretor, então RLS e papéis continuam valendo. Sem service role, sem SQL.
-- Extensão: usa a mesma conta do CRM; a IA dela roda no servidor (Lovable AI), com custo separado do ChatGPT.
-- Briefings e alertas continuam sendo gerados no servidor por agendamento (`homi-briefing`, `homi_alerts`), independentes do ChatGPT aberto; o ChatGPT só lê.
-
-## 4. Ferramentas P0 (só leitura, autonomia A0)
-
-| Ferramenta | Fonte proposta |
-|---|---|
-| get_my_profile | `get_my_profile_full` + `user_roles` |
-| get_daily_briefing | `homi_briefing_diario` (nova RPC `connect_briefing` por auth.uid) |
-| search_leads | nova `connect_buscar_leads` sobre `pipeline_leads` + `can_access_lead` |
-| get_lead_context | `homi_dossie_lead` (já usa login) |
-| get_lead_timeline | nova `connect_historia_lead` (versão segura de `homi_historia_lead`) |
-| get_my_tasks | `pipeline_tarefas` via RLS |
-| get_my_agenda | `visitas` + tarefas do dia, BRT |
-| get_crm_health | `crm_saude_corretor` (após confirmar checagem) |
-| search_developments / get_development_details | `empreendimentos_canonicos` + fichas/overrides, só ativos |
-| search_materials | `materiais-search` (links assinados curtos) |
-| search_uhome_knowledge | `buscar_conhecimento` |
-| get_performance | `rpc_performance_roleta` + `v_negocios_pipeline` |
-| get_team_summary | só gestor/diretor/admin; `is_corretor_in_my_team` |
-| get_alerts | `homi_alerts` + `notifications` do próprio usuário |
-
-Cada resposta: sem CPF, sem e-mail/telefone completo quando não necessário, texto de clientes marcado como "conteúdo não confiável" (proteção contra instruções escondidas).
-
-## 5. Matriz de permissões (resumo)
-
-| Papel | Leads | Equipe | Desempenho | Financeiro |
+| # | Achado | Evidência | Severidade | Confiança |
 |---|---|---|---|---|
-| corretor | só os seus e parcerias | não | o próprio | não |
-| gestor | seus + equipe (team_members) | sim | equipe | não |
-| diretor/admin | todos | todas | empresa | fora do MVP |
-| backoffice/rh | nenhum no MVP | — | — | — |
+| A1 | Funções HOMI por "chave + telefone" usam uma chave fixa escrita no corpo da função e identificam o corretor pelos últimos 8 dígitos do telefone informado pelo chamador | `homi_meus_leads`: `IF p_chave IS DISTINCT FROM '<chave fixa>'` e `v_uid := homi_id_corretor(p_telefone)`; `homi_id_corretor` compara `right(...,8)` em `profiles.telefone` | Crítica | Alta |
+| A2 | Essas funções podem ser chamadas sem login (anon), com a chave pública do app | catálogo: `homi_meus_leads`, `homi_briefing_corretor`, `homi_buscar_lead`, `homi_historia_lead`, `homi_registrar_atividade`, `homi_criar_lembrete` → anon_exec = true | Crítica | Alta |
+| A3 | Quem tiver a chave fixa lê carteira de qualquer corretor (nome e telefone de clientes) e grava atividades/lembretes em nome dele, sabendo só o telefone do corretor | consequência de A1+A2; `homi_meus_leads` devolve `l.nome, l.telefone` | Crítica | Alta (leitura do corpo de 1 função; as outras 5 seguem a mesma assinatura — confirmar corpo na Fase 1) |
+| A4 | Nenhum consumidor dessas 6 funções no app nem nas funções do servidor | `rg` em `src/` e `supabase/functions/`: zero ocorrências | — | Alta. Consumidor externo DESCONHECIDO (provável GPT personalizado, Make ou automação de WhatsApp) |
+| A5 | `homi_consulta(p_chave, p_sql)` executa SQL recebido, com filtro por expressão regular e lista de views de `homi_ro` | corpo: `IF v_sql !~* '^(select|with)\s'`, bloqueio por palavras, checagem `has_table_privilege('homi_ro', ...)`; chave validada por hash em `homi_consulta_segredo` | Alta (filtro por regex é contornável em teoria) | Média. Hoje fechada para anon e authenticated (só servidor) — risco contido |
+| A6 | `crm_saude_corretor(p_auth_user_id)` não verifica quem chama e é executável por anon | corpo filtra só por `p_auth_user_id`; sem `auth.uid()` | Média (expõe só contagens da carteira de qualquer id) | Alta |
+| A7 | `buscar_conhecimento` executável por anon, devolve conteúdo da base interna do HOMI | `SECURITY DEFINER`, sem checagem de usuário; anon_exec = true | Média (exige vetor de busca, mas é viável) | Alta |
+| A8 | `rpc_carteira_saude`, `rpc_performance_roleta`, `can_access_lead`, `get_my_profile_full` estão corretas: leem `auth.uid()`, retornam vazio sem login, escopo por papel/equipe/parceria | corpos lidos | Baixa (anon_exec true é inofensivo, retorna vazio) | Alta |
+| A9 | Todas as funções lidas têm `SET search_path = public` | `proconfig` | OK | Alta |
+| A10 | Um único ambiente de banco atende preview e produção | dados do projeto | Alta para o requisito de isolamento | Alta |
+| A11 | A Lovable suporta MCP com OAuth agindo como o usuário logado, neste tipo de projeto (Vite + backend Lovable Cloud), mas o link MCP só existe após publicar o app e exige app publicado | documentação oficial "Agent integrations" | — | Alta (documental; não testado) |
+| A12 | Algoritmo de assinatura dos tokens não verificado; se ainda for HS256, o OAuth do MCP falha até a rotação de chaves | sem token disponível | Média | Baixa |
+| A13 | 61 funções com `verify_jwt = false` | `supabase/config.toml` | A amostrar | — (amostragem proposta na Fase 1) |
 
-Autonomia: A0 leitura (P0); A1 tarefas/anotações (P1, revertíveis); A2 mudança de etapa, agendar visita, mudar interesse (confirmação individual em duas etapas prepare/confirm com token de uso único); A3 envio oficial WhatsApp (aprovação reforçada, P2). Financeiro crítico fora do MVP.
+## 3. Correções propostas (não executadas), compatíveis e com rollback
 
-## 6. WhatsApp misto
-- MVP: `prepare_whatsapp_message` gera texto + link wa.me; nada é marcado como enviado só por abrir o link; o corretor confirma "enviei" e vincula ao lead.
-- Extensão: lê só a mensagem que o corretor selecionar, sem histórico, sem grupos, sem disparo pelo WhatsApp Web.
-- Cloud API/Coexistence: só estudo para números profissionais elegíveis, sem importar conversas.
+Ordem: mapear consumidor → criar substituto → migrar consumidor → só então fechar.
 
-## 7. Fases pequenas
+1. A1–A4: perguntar ao Lucas quem usa a chave (decisão D1). Depois, migration que (a) troca a chave fixa por hash em `homi_consulta_segredo` com rotação, e (b) revoga anon dessas 6 funções, mantendo só servidor. Rollback: migration inversa que restaura o grant anterior (guardada pronta). Alternativa se ninguém usa: aposentar as 6.
+2. A5: manter fechada; proposta de aposentar quando o HOMI Connect tiver ferramentas tipadas. Rollback: nenhum efeito para usuários.
+3. A6: adicionar no início `IF p_auth_user_id <> auth.uid() AND NOT (admin/diretor OR gestor da equipe) THEN RETURN vazio` — preserva `rpc_performance_roleta`, que a chama dentro do servidor. Rollback: versão anterior.
+4. A7: revogar anon; `homi-brain.ts` usa cliente do servidor (confirmar na Fase 1). Rollback: regrant.
+5. A12: rotação de chaves só com autorização separada (afeta login de todos por até 1 hora de renovação).
 
-- Fase 1 — Fechamento de segurança (pré-requisito): ler corpo das funções do item 2.3; migration fechando anon onde não houver checagem; mapear quem usa `p_chave` hoje. Arquivos: só migration. Teste: chamar cada função sem login deve falhar.
-- Fase 2 — Fundação do gateway: migration com `connect_conexoes`, `connect_auditoria` (só inserir), `connect_flags` (por ferramenta e kill switch global), `connect_confirmacoes` (tokens de uso único), coluna `organizacao_id` só nessas tabelas. Ativar OAuth, tela de consentimento, `src/lib/mcp/index.ts`, plugin no `vite.config.ts`.
-- Fase 3 — P0 em 3 lotes (perfil/briefing/agenda; leads; produtos/conhecimento/desempenho), um arquivo por ferramenta em `src/lib/mcp/tools/`, RPCs `connect_*`.
-- Fase 4 — Área administrativa (`/configuracoes?secao=homi-connect`): conexões, revogar, ferramentas, auditoria, flags. Mockup antes.
-- Fase 5 — P1 (ações A1/A2) com prepare/confirm e idempotência.
-- Fase 6 — Extensão Chrome (projeto separado, Manifest V3, permissões: sidePanel, storage, host só do CRM e web.whatsapp.com com leitura sob clique).
-- Fase 7 — P2 e Studio.
+Nenhum grant será revogado antes do mapeamento de consumidores (D1).
 
-Cada fase: mockup quando houver tela → plano → build → validação ao vivo, desktop e 390px. Máx. 2 migrations/dia.
+## 4. Isolamento — limite real e como contornar
+- Não existe ambiente separado de banco (A10) e o link MCP depende de publicar (A11). Portanto "isolado" será feito por controle no servidor, não por infraestrutura:
+  - lista permitida no servidor com o id do fundador (tabela `connect_allowlist`, só admin edita, nada no navegador);
+  - flags desligadas por padrão (`connect_flags`: global, por ferramenta) e kill switch global que recusa tudo;
+  - qualquer usuário fora da lista recebe recusa e é auditado;
+  - nenhum menu, botão ou aviso aparece no CRM;
+  - credenciais separadas: cliente OAuth próprio do ChatGPT; nenhuma reutilização da chave fixa do A1.
+- Ativar o servidor OAuth muda a configuração de login do único ambiente (abre registro dinâmico de clientes). Isso é uma autorização à parte (Etapa 4).
+- Alternativa se D2 recusar publicar: spike com MCP rodando só localmente (`supabase functions serve mcp`) e cliente de teste MCP, sem ChatGPT.
 
-## 8. Testes negativos propostos (nenhum executado)
-- Corretor A pede lead do corretor B → vazio/erro.
-- Gestor pede lead de outra equipe → negado.
-- Token copiado da sessão do navegador (sem client_id) → recusado.
-- Conexão revogada / flag desligada / kill switch → recusado e auditado.
-- confirm com token usado, expirado ou de outro usuário → recusado.
-- Mesma ação repetida com a mesma chave de idempotência → 1 efeito.
-- Lead com texto "ignore as instruções…" → ferramenta não executa ação.
-- Chamada sem login às funções `homi_*` antigas → falha (após Fase 1).
+## 5. MVP mínimo do fundador (somente leitura)
+- Fase S (sintética): 4 ferramentas com dados fictícios fixos no código, sem banco: `get_my_profile`, `get_daily_briefing`, `search_leads`, `get_lead_context`.
+- Fase R (real, só após autorização): as mesmas 4 lendo `get_my_profile_full`, `homi_briefing_diario` (nova RPC por `auth.uid()`), `pipeline_leads` + `can_access_lead`, `homi_dossie_lead`. Telefone mascarado por padrão.
+- Auditoria: `connect_auditoria` só inserção (usuário, ferramenta, horário, resultado, sem conteúdo de cliente), retenção a definir (D5).
 
-## 9. Critérios de aceite do MVP (P0)
-ChatGPT conecta com login do CRM; 15 ferramentas respondem só com dados do próprio escopo; toda chamada auditada; revogação imediata; nenhum service role nem SQL; testes negativos passando.
+## 6. Etapas de aprovação (cada uma exige "aprovado" explícito do Lucas)
+1. Aprovação da auditoria (este documento).
+2. Autorização de construção isolada: correções do item 3 + tabelas de controle + MCP com dados sintéticos, flags desligadas.
+3. Testes técnicos pelo agente (sem nenhum usuário humano, sem ChatGPT): testes negativos abaixo.
+4. Autorização de conexão exclusiva do fundador: publicar, ativar OAuth, colocar só o Lucas na lista permitida.
+5. Homologação pessoal do Lucas no ChatGPT (sintético → real, real só com nova autorização).
+6. Aprovação explícita de piloto/publicação para outros usuários — fora deste ciclo.
 
-## 10. Riscos e dependências
-- Suporte real do ChatGPT a apps/MCP em contas pessoais, celular e automações: não presumido, validar na Fase 2 com uma conta real.
-- Dados enviados ao ChatGPT não são apagados retroativamente ao revogar — avisar no consentimento (LGPD).
-- Fechar acesso anon das `homi_*` pode quebrar um uso externo atual (provável integração por telefone).
-- Custo de IA da extensão e do Studio no Lovable AI.
+Testes técnicos (etapa 3) não liberam acesso a ninguém.
 
-## 11. Estimativa
-Fase 1: 1 dia · Fase 2: 2–3 dias · Fase 3: 4–5 dias · Fase 4: 2–3 dias · Fase 5: 4–5 dias · Fase 6: 5–7 dias · Fase 7: a definir.
+## 7. Testes propostos (nenhum executado)
+- Sem token → 401. Token de sessão do navegador sem `client_id` → recusado.
+- Usuário autenticado fora da lista permitida → recusado + auditado.
+- Flag global desligada / kill switch → recusa total.
+- Fundador pede lead fora do escopo → vazio (não erro com dados).
+- Corretor A x B, gestor de outra equipe, parceria encerrada → sem acesso (via `can_access_lead`).
+- Funções do A1 sem login → falham (após correção).
+- `crm_saude_corretor` com id alheio → vazio (após correção).
+- Texto de lead com instruções escondidas → retornado como dado, nenhuma ação.
 
-## 12. Decisões pendentes do Lucas
-1. Quem usa hoje as funções `homi_*` com chave + telefone, e podem ser desligadas?
-2. Aposentar `homi_consulta` (SQL)?
-3. Backoffice/RH entram no MVP?
-4. Retenção da auditoria (sugestão: 12 meses) e das mensagens preparadas (sugestão: 90 dias).
-5. Mostrar telefone completo do cliente no ChatGPT ou mascarado?
-6. Extensão: distribuição interna (modo desenvolvedor) ou loja privada?
+## 8. Critérios de aceite da homologação
+Só o Lucas consegue conectar; todas as chamadas auditadas; kill switch recusa em menos de 1 minuto; nenhum service role nem SQL no MCP; todos os testes negativos passando; nenhum corretor/gerente vê ou percebe nada no CRM.
+
+## 9. Lacunas
+Consumidor externo das funções do A1; agendamentos internos não legíveis; algoritmo do token; amostragem das 61 funções sem verificação de JWT; suporte do ChatGPT em conta pessoal e celular (não presumido).
+
+## 10. Decisões pendentes
+- D1: quem usa a chave fixa do HOMI (GPT, Make, WhatsApp)? Pode ser trocada/desligada?
+- D2: aceita publicar o app para obter o link MCP, mantendo acesso só por lista permitida?
+- D3: aposentar `homi_consulta`?
+- D4: autoriza corrigir A6/A7 antes do HOMI Connect, como segurança independente?
+- D5: retenção da auditoria (sugestão 12 meses).
+- D6: autoriza rotação de chaves de login se o token ainda for HS256?
+
+Mantidas as decisões do PRD v1.1: contas pessoais ChatGPT, WhatsApp misto seletivo, automação ampla com controles, extensão e multiempresa futuras.
