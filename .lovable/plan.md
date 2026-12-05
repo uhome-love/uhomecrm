@@ -1,4 +1,6 @@
-# HOMI Connect — Fase 00, rodada 2: auditoria de segurança e homologação exclusiva do fundador
+# HOMI Connect — documento consolidado (rodadas 1, 2 e 3)
+
+Somente planejamento. Nenhuma construção, publicação, infraestrutura, permissão ou configuração foi alterada. Rodada 3 acrescenta as seções 11 a 22; seções 1 a 10 são da rodada 2 e continuam válidas, exceto onde a seção 11 substitui o isolamento por allowlist.
 
 Nada foi construído. Esta rodada não altera código, banco, permissões, configurações nem publicação. O plano anterior NÃO está aprovado para construção.
 
@@ -92,3 +94,122 @@ Consumidor externo das funções do A1; agendamentos internos não legíveis; al
 - D6: autoriza rotação de chaves de login se o token ainda for HS256?
 
 Mantidas as decisões do PRD v1.1: contas pessoais ChatGPT, WhatsApp misto seletivo, automação ampla com controles, extensão e multiempresa futuras.
+
+
+---
+# RODADA 3
+
+## 11. Recomendação de arquitetura: sandbox REAL separado
+A allowlist no banco compartilhado (seção 4) deixa de ser o isolamento principal: o CRM tem um único banco para preview e produção, então "preview" NÃO é isolado.
+
+| Opção | Isolamento | OAuth/MCP pronto | Esforço | Risco à produção |
+|---|---|---|---|---|
+| A. Projeto Lovable novo "HOMI Connect Sandbox", backend próprio, só dados sintéticos | Total (outro banco, outro login, outro endereço) | Sim, pela integração de agentes da Lovable (documentado) | Médio | Nenhum |
+| B. Gateway MCP externo local/staging apontando para o CRM | Parcial: dados continuam no banco de produção | Montagem manual de OAuth | Alto | Médio |
+| C. Allowlist dentro do CRM | Lógico apenas | Sim | Baixo | Alto (ativa OAuth e publica o CRM real) |
+
+Recomendação: Opção A. O gateway, as ferramentas e os controles nascem no sandbox com dados fictícios, com a mesma estrutura das tabelas canônicas (cópia de esquema, nunca de dados). O CRM só é tocado numa etapa futura, com autorização própria. Hipótese a provar: que o código das ferramentas migre do sandbox para o CRM sem reescrita (spike S4).
+
+## 12. Evidências adicionais da rodada 3 (executadas, só leitura)
+- RLS das tabelas canônicas: `pipeline_leads` — corretor vê `corretor_id = auth.uid()`, gestor vê equipe via `is_lead_in_my_team`, parceiro via `is_my_partner_lead`, admin/diretor tudo. `homi_alerts` e `homi_briefing_diario` e `notifications`: só do próprio usuário. Escopo coerente com `can_access_lead` — base adequada para as ferramentas.
+- Achado A14 (Média, Confiança baixa): em `pipeline_atividades`, a política de INSERT "Corretores can insert own atividades" está para o papel `public`; a condição de gravação não foi lida nesta rodada. Spike S5: ler `with_check`.
+- Achado A15 (Baixa): políticas "Diretores can view all…" usam papel `public`; inofensivas porque `has_role(auth.uid())` falha sem login, mas fora do padrão.
+- Amostra de funções sem verificação de JWT (por leitura): `homi-chat` usa `requireRealUser`; `materiais-search` e `vitrine-public` usam `getUser`; `pagina-empreendimento-resposta` tem limite por IP/telefone; `visita-public`, `referral-public`, `site-events` não mostraram verificação nas primeiras ocorrências — NÃO conclusivo (podem ser públicas por natureza ou validar adiante). Spike S6.
+- Funções antigas por chave fixa (A1–A3): zero consumidores no código. Dependência externa desconhecida = BLOQUEADOR B1 para remediação em produção, não para o sandbox.
+- Rollback: para A1–A3 não haverá rollback que restaure acesso anon com chave fixa. Rollback seguro = recriar acesso apenas pelo servidor, com chave nova em hash, para o consumidor identificado.
+
+## 13. Requisitos reais de conexão com o ChatGPT (documentação, não testado)
+- ChatGPT aceita servidor MCP remoto por Streamable HTTP ou SSE, com OAuth; cliente pode se registrar por CIMD, DCR ou cliente pré-definido, com PKCE; o servidor deve publicar `/.well-known/oauth-protected-resource`, o servidor de autorização deve publicar metadados e o parâmetro `resource` deve ser repetido no fluxo [1](https://developers.openai.com/api/docs/guides/custom-mcp-server) [3](https://developers.openai.com/plugins/build/auth).
+- Lovable: MCP com OAuth agindo como o usuário logado é suportado neste tipo de projeto, exige app publicado [documentação Lovable].
+- Tokens: emissor direto `https://<ref>.supabase.co/auth/v1`, audiência `authenticated`, sem escopos de aplicação (escopos só de identidade); exigência de `client_id` no token rejeita tokens copiados da sessão. Revogação: remover a conexão/sessão do usuário + kill switch próprio; tokens já emitidos valem até expirar (padrão 1 h) — por isso o gateway checa flag e conexão a cada chamada.
+- Hipótese H1 (fonte de terceiros, não oficial): em conta pessoal Pro, servidor MCP próprio pode ficar só com leitura; ações completas em planos Business/Enterprise [4](https://felloai.com/chatgpt-connectors/). Spike S1 com a conta do Lucas. Fallback: ações P1 pela extensão e pelo HOMI nativo; ChatGPT só leitura.
+- Hipótese H2: celular e automações agendadas do ChatGPT não chamam ferramentas próprias. Por isso briefings/alertas permanecem gerados no servidor.
+
+## 14. Gateway compartilhado
+```text
+ChatGPT ─MCP/OAuth─┐
+Extensão ─sessão───┼─> Camada de ferramentas única (contratos tipados)
+HOMI nativo ─sessão┘     1 checa flag global e da ferramenta
+                         2 checa conexão ativa e allowlist (sandbox/homologação)
+                         3 limite por usuário (ex.: 60 chamadas/min)
+                         4 executa RPC connect_* com o token do usuário (RLS)
+                         5 grava auditoria minimizada
+```
+Sem chave de serviço, sem SQL livre, sem chave de IA no navegador.
+
+## 15. Contratos
+Ferramentas sintéticas iniciais (sandbox):
+- `get_my_profile()` → {nome, papel, equipe}
+- `get_daily_briefing(data?)` → {tarefas, visitas_hoje, visitas_registrar, leads_novos, desatualizados, frase}
+- `search_leads(termo, etapa?, limite≤20)` → [{id, nome, etapa, temperatura, dias_sem_toque, telefone_mascarado}]
+- `get_lead_context(lead_id)` → {resumo, etapa, produto, proxima_acao, ultimas_3_atividades, notas_marcadas_nao_confiaveis}
+
+P0 restantes (leitura): get_lead_timeline(lead_id, limite≤30); get_my_tasks(periodo); get_my_agenda(data); get_crm_health(); search_developments(termo, zona?, faixa?); get_development_details(id) só ativos; search_materials(termo, produto?) com link assinado 10 min; search_uhome_knowledge(pergunta); get_performance(periodo); get_team_summary(periodo) só gestor+; get_alerts().
+P1 (A1/A2): prepare_whatsapp_message → texto + wa.me, nunca marca enviado; register_activity(lead_id, tipo, observacao≥10, chave_idempotencia); create_followup_task; save_commercial_note; save_action_plan; save_generated_material; schedule_visit, update_lead_interest, stage change → prepare_* devolve resumo + token de uso único (5 min, mesmo usuário, mesmo lead) e confirm_* executa.
+P2: envio oficial confirmado (A3), matching, forecast, marketing, financeiro leitura, simulação de fluxo, one-on-one, preferências de aviso.
+Idempotência: tabela `connect_idempotencia (usuario, chave, ferramenta)` única; repetição devolve o primeiro resultado.
+
+## 16. Matriz de permissões e testes por papel
+| Ferramenta | corretor | gestor | diretor/admin | backoffice/rh |
+|---|---|---|---|---|
+| perfil, briefing, alertas, agenda, tarefas | próprio | próprio | próprio | negado no MVP |
+| leads, contexto, linha do tempo | próprios + parceria | + equipe | todos | negado |
+| saúde CRM, desempenho | próprio | equipe | empresa | negado |
+| resumo de equipe | negado | equipe | todas | negado |
+| empreendimentos, materiais, conhecimento | sim | sim | sim | negado |
+| P1 ações | próprios leads | equipe | todos | negado |
+Teste por célula: um usuário sintético por papel, esperado permitido/negado, incluindo parceria ativa vs encerrada e gestor de outra equipe.
+
+## 17. Privacidade, logs e WhatsApp
+- Logs: usuário, ferramenta, horário, duração, resultado, id do lead; nunca nome, telefone, mensagem ou resposta. Retenção sugerida 12 meses.
+- LGPD em conta pessoal: tela de consentimento avisa que o que for enviado ao ChatGPT fica na conta pessoal e não é apagado ao desconectar; telefone mascarado por padrão; sem CPF; mínimo necessário por ferramenta.
+- WhatsApp: só seleção explícita da mensagem pelo corretor; sem leitura de histórico, grupos, varredura ou envio automatizado no WhatsApp Web; wa.me + copiar; "enviado" só por confirmação manual. Cloud API/Coexistence: estudo futuro só para números profissionais elegíveis.
+
+## 18. Extensão (Manifest V3, fase futura)
+Permissões: `sidePanel`, `activeTab`, `storage`, `contextMenus`; host só do endereço do gateway. Fluxo: corretor seleciona texto → menu "Enviar ao HOMI" → painel lateral mostra sugestão e pede vínculo com lead. Login pela conta do CRM; IA no servidor; nenhuma chave no cliente. Distribuição inicial por instalação manual só do Lucas.
+
+## 19. Studio, alertas, multiempresa, distribuição
+- Studio: só fotos, books e preços oficiais de `empreendimento_fichas`/`overrides`/materiais; nunca inventar valor.
+- Alertas: continuam no servidor (`homi_alerts`, `homi-briefing`).
+- Multiempresa: `organizacao_id` só nas tabelas `connect_*` do gateway; CRM não migra.
+- Distribuição: só Lucas até aprovação final; nada em loja/diretório.
+
+## 20. Backlog por fases e critérios de aceite
+| Fase | Entrega | Aceite objetivo |
+|---|---|---|
+| F0 | Este plano | Aprovado por escrito |
+| F1 Sandbox | Projeto novo, backend próprio, esquema espelho, dados sintéticos (3 corretores, 1 gestor, 1 diretor, 50 leads) | Nenhuma referência ao banco do CRM; grep sem ref do CRM |
+| F2 Gateway | tabelas connect_* (flags off, allowlist, auditoria, idempotência, confirmações), OAuth do sandbox | Kill switch recusa 100% |
+| F3 4 ferramentas sintéticas | MCP no sandbox | Testes 22 passando |
+| F4 Homologação Lucas | conexão no ChatGPT pessoal do Lucas ao sandbox | Spikes S1–S3 respondidos |
+| F5 P0 completo (sandbox) | 15 ferramentas | matriz 16 100% |
+| F6 P1 (sandbox) | ações com confirmação | idempotência e token único provados |
+| F7 Remediação produção (trilha separada) | A1–A7 | B1 resolvido, autorização própria |
+| F8 Dados reais | ligação ao CRM | autorização própria + go/no-go |
+| F9 Extensão | MV3 | revisão de permissões |
+
+## 21. Testes
+- Unitários: classificação de papel, máscara de telefone, validação de entrada, token de confirmação.
+- Integrados: cada RPC connect_* com 5 usuários sintéticos.
+- E2E: cliente MCP de teste fazendo OAuth+PKCE contra o sandbox; depois ChatGPT do Lucas.
+- Negativos: sem token, token sem client_id, fora da allowlist, flag off, lead alheio, gestor de outra equipe, parceria encerrada, confirmação reutilizada/expirada/de outro usuário, idempotência repetida, instrução escondida em nota.
+- Regressão (antes de F7/F8): Pipeline, Roleta, Minha Rotina, HOMI nativo, Respostas de reengajamento — no computador e 390px.
+- Observabilidade: contagem de chamadas, recusas, latência p95 < 2 s, alerta se recusas > 20/h.
+
+## 22. Custos (premissas, estimados)
+- Sandbox Lovable: plano atual; banco pequeno. Uso de IA no gateway: zero nas ferramentas de leitura (o ChatGPT do usuário raciocina). Extensão/Studio usam IA do servidor: premissa 20 usuários × 30 pedidos/dia × ~2 mil tokens — validar preço na fase F9. ChatGPT: custo de cada conta pessoal, fora do CRM.
+
+## Spikes (hipóteses a provar, futuros)
+S1 conta pessoal do Lucas: conecta, lê, aceita ação? · S2 celular · S3 automações agendadas · S4 portabilidade sandbox→CRM · S5 `with_check` de pipeline_atividades · S6 verificação de `visita-public`, `referral-public`, `site-events` · S7 algoritmo do token no CRM.
+
+## Bloqueadores
+B1 consumidor externo da chave fixa (bloqueia F7). B2 resultado de S1 (define se P1 vai ao ChatGPT ou à extensão). B3 S7 (bloqueia F8).
+
+## Etapas de aprovação expressa (nenhuma solicitada agora)
+1 Plano final · 2 Build do sandbox isolado · 3 Testes técnicos sintéticos · 4 Homologação exclusiva do Lucas · 5 Autorização separada para dados reais · 5b Autorização separada para qualquer mudança em produção (inclui F7) · 6 Aprovação final antes de qualquer outro usuário.
+
+## Checklist go/no-go (antes de dados reais)
+[ ] B1–B3 resolvidos · [ ] A1–A3 corrigidos em produção · [ ] testes negativos 100% · [ ] kill switch testado · [ ] consentimento LGPD aprovado · [ ] auditoria sem dado pessoal conferida · [ ] Lucas homologou no sandbox · [ ] rollback de cada fase escrito sem reabrir A1.
+
+## Decisões pendentes
+D1 consumidor da chave fixa · D2 aceitar Opção A (projeto separado) · D3 aposentar homi_consulta · D4 remediação A6/A7 como trilha própria · D5 retenção · D6 rotação de chaves · D7 plano ChatGPT do Lucas (pessoal Plus/Pro ou Business) · D8 telefone mascarado sempre?
