@@ -13,16 +13,16 @@ const LEADS = [
 export default function PorOndeComecar() {
   return (
     <section aria-labelledby="comecar-titulo" className="rounded-xl border bg-card p-3 md:p-4">
-      <h2 id="comecar-titulo" className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Por onde começar</h2>
+      <h2 id="comecar-titulo" className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Por onde começar</h2>
       <ol className="divide-y">
         {LEADS.map((l, i) => (
           <li key={l.id}>
             <button
               type="button"
               onClick={() => toast.info(`Protótipo: aqui abriria a ficha de ${l.nome}`)}
-              className="flex w-full items-center gap-3 py-2.5 text-left hover:bg-muted/50"
+              className="flex w-full items-center gap-3 py-2 text-left hover:bg-muted/50"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-homi-soft text-sm font-bold text-homi-text">{i + 1}</span>
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-homi-soft text-xs font-bold text-homi-text">{i + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{l.nome} <span className="font-normal text-muted-foreground">· {l.etapa}</span></span>
                 <span className="block truncate text-xs text-muted-foreground">{l.motivo}</span>
