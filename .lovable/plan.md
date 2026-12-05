@@ -1,84 +1,121 @@
-# Protótipo "HOMI Hoje" — tela inicial do corretor (sem substituir /corretor)
+# HOMI Connect — Fase 00 (diagnóstico e plano, nada implementado)
 
-## Objetivo
-Validar o HOMI como tela inicial ativa do corretor numa rota nova (/homi-hoje). A tela atual /corretor, o /homi e todas as regras (Roleta, distribuição, tarefas, visitas) ficam intactos. Seguindo o fluxo do projeto: mockup aprovado por Lucas → este plano aprovado → construção em fases → validação ao vivo no computador e no celular (390px).
+## 1. O que foi verificado nesta auditoria (somente leitura)
 
-## Como a tela fica (de cima para baixo)
+Executado:
+- Listagem das 135 funções de servidor em `supabase/functions` (61 com `verify_jwt = false` no config).
+- Consulta ao catálogo do banco das funções HOMI/saúde/ranking/acesso e de quem pode executá-las (anon/authenticated).
+- Busca por MCP/OAuth no código: não existe `src/lib/mcp`, nem `@lovable.dev/mcp-js`, nem tela de consentimento.
+
+Não executado (proposto na Fase 1): leitura do corpo de cada função, testes de RLS com usuários reais, verificação do algoritmo de assinatura dos tokens, teste de OAuth no ChatGPT.
+
+## 2. Diagnóstico com evidências
+
+Fontes que já existem e podem ser reaproveitadas:
+- Identidade e papéis: `has_role`, `user_roles` (admin, gestor, corretor, backoffice, rh, diretor), `get_my_profile_full`, `team_members`, `is_corretor_in_my_team`, `is_lead_in_my_team`, `can_access_lead`, `can_access_negocio`.
+- Carteira e saúde: `pipeline_leads` (fonte única), `pipeline_tarefas`, `pipeline_atividades`, `visitas`, `crm_saude_corretor`, `rpc_carteira_saude`, `lead_saude_status/acao`.
+- HOMI: `homi_briefing_corretor`, `homi_meus_leads`, `homi_dossie_lead`, `homi_historia_lead`, `homi_buscar_lead`, `homi_buscar_imovel`, `homi_registrar_atividade`, `homi_criar_lembrete`, `homi_memoria_*`, tabelas `homi_alerts`, `homi_briefing_diario`, `homi_memoria_lead/usuario`, `homi_chunks`, `homi_ia_uso`, funções `homi-briefing`, `homi-chat`, `homi-assistant`, `homi-follow-up-message`, `homi-personalizar-mensagem`.
+- Conhecimento e materiais: `buscar_conhecimento`, `match_homi_chunks`, `materiais-search`, `materiais-signed-read`, `empreendimentos_canonicos`, `empreendimento_fichas`, `empreendimento_overrides`, `lia_produtos`.
+- Desempenho: `rpc_performance_roleta`, `get_ranking_*`, `roleta_visitas_realizadas_periodo`, `v_negocios_pipeline`, `auto-one-on-one`, `homi-gerencial`, `homi-ceo`.
+- Avisos: `notifications`, `send-push`, `notify`.
+
+Conflitos e riscos encontrados (precisam ser resolvidos antes de expor qualquer coisa):
+1. CRÍTICO — acesso por "chave + telefone": `homi_meus_leads`, `homi_briefing_corretor`, `homi_buscar_lead`, `homi_historia_lead`, `homi_registrar_atividade`, `homi_criar_lembrete` recebem `p_chave` e `p_telefone` e podem ser executadas sem login (anon). A identidade vem do que o chamador informa — exatamente o modelo que o HOMI Connect não pode usar. O MCP nunca chamará essas funções; proposta: criar versões que leem `auth.uid()` e depois desligar o acesso anon das antigas (só após confirmar quem usa hoje).
+2. CRÍTICO — `homi_consulta(p_chave, p_sql)` executa SQL recebido. Hoje está fechado para anon e authenticated, mas não pode entrar em nenhuma ferramenta; proposta de aposentar.
+3. ALTO — `crm_saude_corretor(p_auth_user_id)`, `rpc_carteira_saude(p_gerente_id, p_user_id)`, `can_access_lead`, `rpc_performance_roleta` executáveis por anon. É preciso ler o corpo e confirmar que cada uma checa `auth.uid()` e papel; se não, fechar para anon.
+4. MÉDIO — `buscar_conhecimento` aberto para anon (conteúdo interno de produto).
+5. Lacunas: não há servidor MCP, nem OAuth ativo, nem tabela de conexões/auditoria/flags por ferramenta, nem conceito de organização (multiempresa).
+
+## 3. Arquitetura recomendada
+
 ```text
-┌──────────────────────────────────────────┐
-│ [mascote Homi] Boa tarde, Thalia!        │
-│ frase do dia · sábado, 05/12             │
-├──────────────────────────────────────────┤
-│ BRIEFING DO DIA (6 cartões clicáveis)    │
-│ Tarefas hoje | Visitas p/ realizar       │
-│ Visitas p/ registrar | Leads novos       │
-│ Desatualizados >7d | Roleta: faltam X    │
-├──────────────────────────────────────────┤
-│ POR ONDE COMEÇAR (top 5 + motivo)        │
-│ 1. Fulano — visita de ontem sem registro │
-│ 2. Ciclano — novo lead, sem contato      │
-├──────────────────────────────────────────┤
-│ RoletaTurnoCard (o mesmo de hoje)        │
-├──────────────────────────────────────────┤
-│ CONVERSA COM O HOMI                      │
-│ [mensagens]  [campo de texto] [🎤 breve] │
-└──────────────────────────────────────────┘
+ChatGPT (conta pessoal) ──OAuth 2.1+PKCE──┐
+Extensão Chrome/Edge (side panel) ──login─┼─> Gateway HOMI Connect (função "mcp", Streamable HTTP)
+HOMI nativo no CRM ──sessão──────────────┘        │ valida token, papel, flag, limite, auditoria
+                                                  ▼
+                                RPCs "connect_*" (security definer, auth.uid())
+                                        + RLS existente
 ```
+- Hospedagem: função de servidor `mcp` gerada pelo SDK `@lovable.dev/mcp-js` (código em `src/lib/mcp/`), transporte Streamable HTTP.
+- Autenticação: servidor de autorização OAuth do Lovable Cloud (DCR + consentimento em `/.lovable/oauth/consent`); o token do ChatGPT age como o próprio corretor, então RLS e papéis continuam valendo. Sem service role, sem SQL.
+- Extensão: usa a mesma conta do CRM; a IA dela roda no servidor (Lovable AI), com custo separado do ChatGPT.
+- Briefings e alertas continuam sendo gerados no servidor por agendamento (`homi-briefing`, `homi_alerts`), independentes do ChatGPT aberto; o ChatGPT só lê.
 
-## O que já existe e será reaproveitado (sem alteração)
-- `src/components/corretor/rotina/RoletaTurnoCard.tsx` — credenciamento (item 4), usado como está.
-- `src/components/corretor/rotina/MeuFocoHoje.tsx` e `ProximaVisitaCard.tsx` — podem aparecer como blocos auxiliares; a lógica de prioridade deles serve de referência.
-- `src/hooks/useRoletaPerformanceStatus.ts` — visitas da semana e status de credenciamento (fonte já alinhada a `roleta_apto_janela` / `roleta_visitas_realizadas_periodo`).
-- `src/hooks/useCorretorDailyStats.ts` (onde vive a motivação diária usada pelo dashboard) — frase do dia.
-- Saudação por horário em BRT: mesma lógica do CorretorDashboard (será extraída só se for trivial; senão replicada em 5 linhas).
-- Mascote: componentes de marca do HOMI já usados no header / HomiWorkspace (tokens homi-*).
-- Conversa: edge function `homi-assistant` / `homi-chat` já existentes (usadas no HomiWorkspace).
+## 4. Ferramentas P0 (só leitura, autonomia A0)
 
-## O que precisa ser criado
-Arquivos (todos novos, cada um < 300 linhas):
-- `src/pages/HomiHoje.tsx` — página, só monta as seções.
-- `src/components/homi-hoje/HomiSaudacao.tsx`
-- `src/components/homi-hoje/HomiBriefingCards.tsx` — 6 cartões; clique leva à tela existente (/tarefas, agenda de visitas, pipeline filtrado).
-- `src/components/homi-hoje/PorOndeComecar.tsx` — 5 leads + motivo; clique abre o Lead Detail (diretriz "Tudo no Lead").
-- `src/components/homi-hoje/HomiConversaEmbutida.tsx` — campo de texto; botão de áudio desabilitado ("em breve").
-- `src/hooks/useHomiBriefingCorretor.ts` — busca os números do briefing.
-- `src/lib/homiPrioridade.ts` — regra pura que ordena os leads urgentes e gera o motivo (com teste em `src/test/homiPrioridade.test.ts`).
-- Rota em `src/App.tsx`: `/homi-hoje`, só papel corretor (e admin para conferir), sem item no menu durante o protótipo (acesso por link).
+| Ferramenta | Fonte proposta |
+|---|---|
+| get_my_profile | `get_my_profile_full` + `user_roles` |
+| get_daily_briefing | `homi_briefing_diario` (nova RPC `connect_briefing` por auth.uid) |
+| search_leads | nova `connect_buscar_leads` sobre `pipeline_leads` + `can_access_lead` |
+| get_lead_context | `homi_dossie_lead` (já usa login) |
+| get_lead_timeline | nova `connect_historia_lead` (versão segura de `homi_historia_lead`) |
+| get_my_tasks | `pipeline_tarefas` via RLS |
+| get_my_agenda | `visitas` + tarefas do dia, BRT |
+| get_crm_health | `crm_saude_corretor` (após confirmar checagem) |
+| search_developments / get_development_details | `empreendimentos_canonicos` + fichas/overrides, só ativos |
+| search_materials | `materiais-search` (links assinados curtos) |
+| search_uhome_knowledge | `buscar_conhecimento` |
+| get_performance | `rpc_performance_roleta` + `v_negocios_pipeline` |
+| get_team_summary | só gestor/diretor/admin; `is_corretor_in_my_team` |
+| get_alerts | `homi_alerts` + `notifications` do próprio usuário |
 
-## Dados do briefing (fase com dados reais)
-Recomendação: uma única função no banco, `rpc_homi_briefing_corretor()` (SECURITY DEFINER, usa `auth.uid()` → profiles.id, nunca recebe corretor por parâmetro), devolvendo os 6 números + top 5. Uma chamada, regra no servidor, mesmo número no computador e no celular. Cálculos (tudo em BRT, `is_teste` filtrado):
-- Tarefas de hoje: `pipeline_tarefas` pendentes do corretor com vencimento hoje (+ atrasadas separadas).
-- Visitas para realizar: `visitas` do corretor com data hoje e status marcada/confirmada.
-- Visitas para registrar: `visitas` marcadas com horário já passado sem resultado (mesma régua do VisitaPendenteBloqueio).
-- Leads novos: `pipeline_leads` do corretor em Novo Lead / Sem Contato, não arquivados.
-- Desatualizados: leads ativos do corretor sem ação humana há mais de 7 dias (reutilizar `_pipeline_ultima_acao_humana`, a mesma régua do filtro "Dias sem ação" — não criar régua nova).
-- Roleta: lido de `useRoletaPerformanceStatus` no front (não duplicar no RPC): "faltam X visitas" = 2 − visitas válidas.
-- Top 5 "Por onde começar", ordem sugerida: visita sem registro → visita hoje → novo lead sem contato (SLA) → tarefa atrasada → lead em Aquecimento/Atendimento mais parado. Motivo em texto curto.
+Cada resposta: sem CPF, sem e-mail/telefone completo quando não necessário, texto de clientes marcado como "conteúdo não confiável" (proteção contra instruções escondidas).
 
-Alternativa sem migration (para a fase 2a): 4–5 consultas diretas com o cliente padrão, que já respeitam o RLS do corretor. Mais simples, porém mais chamadas e risco de divergir da régua do servidor. Proposta: começar assim e só criar o RPC se a validação aprovar o conceito.
+## 5. Matriz de permissões (resumo)
 
-## Conversa com o HOMI
-- Reutilizar `homi-assistant` (ou `homi-chat`), enviando junto um "contexto do dia" montado no front a partir do briefing e do top 5 (nomes e etapas, sem telefone/e-mail).
-- O HOMI só responde e sugere; não altera lead, etapa, tarefa nem Roleta pelo chat no protótipo.
-- Uso registrado em `homi_ia_uso` como já acontece nas funções existentes.
-- Observação: `homi-briefing` atual é só para admin/CEO — não será reutilizada para o corretor.
+| Papel | Leads | Equipe | Desempenho | Financeiro |
+|---|---|---|---|---|
+| corretor | só os seus e parcerias | não | o próprio | não |
+| gestor | seus + equipe (team_members) | sim | equipe | não |
+| diretor/admin | todos | todas | empresa | fora do MVP |
+| backoffice/rh | nenhum no MVP | — | — | — |
 
-## Riscos e pontos de atenção
-- Permissão: cada corretor vê só os próprios leads. RLS cobre consultas diretas; no RPC, identidade vem de `auth.uid()`. Atenção ao mapeamento profiles.id ≠ auth.users.id (corretor_id usa profiles.id em parte das tabelas).
-- Parcerias: decidir se lead em parceria conta para os dois (sugestão: sim, como na carteira).
-- Performance: home é aberta muitas vezes; usar React Query com cache curto (1–2 min) e uma chamada agregada; evitar o limite de 1000 linhas (contar no servidor).
-- Dados desatualizados: mostrar "atualizado às HH:MM" e botão atualizar; não usar realtime no protótipo.
-- IA: custo por mensagem e risco de inventar dados — prompt restrito ao contexto enviado, sem números fora dele.
-- Não duplicar regras: Roleta e "visita sem registro" vêm das fontes únicas já existentes.
-- Bloqueios existentes (VisitaPendenteBloqueio, aviso de reengajamento) continuam aparecendo por cima também nesta tela.
+Autonomia: A0 leitura (P0); A1 tarefas/anotações (P1, revertíveis); A2 mudança de etapa, agendar visita, mudar interesse (confirmação individual em duas etapas prepare/confirm com token de uso único); A3 envio oficial WhatsApp (aprovação reforçada, P2). Financeiro crítico fora do MVP.
 
-## Fases
-1. Protótipo visual com dados mockados: rota /homi-hoje, todas as seções, chat com respostas fixas. Validar com Lucas no computador e no celular. Sem banco, sem IA.
-2. Dados reais: (a) consultas diretas + RoletaTurnoCard real; (b) se aprovado, RPC `rpc_homi_briefing_corretor` (1 migration, dentro do horário permitido) + teste da regra de prioridade.
-3. Conversa real com o HOMI usando contexto do dia, só leitura.
-4. (Futuro) Áudio, e decisão de virar ou não a home padrão do corretor — decisão separada.
+## 6. WhatsApp misto
+- MVP: `prepare_whatsapp_message` gera texto + link wa.me; nada é marcado como enviado só por abrir o link; o corretor confirma "enviei" e vincula ao lead.
+- Extensão: lê só a mensagem que o corretor selecionar, sem histórico, sem grupos, sem disparo pelo WhatsApp Web.
+- Cloud API/Coexistence: só estudo para números profissionais elegíveis, sem importar conversas.
 
-## Detalhes técnicos
-- Nenhum arquivo existente é modificado além de uma linha de rota em `src/App.tsx`.
-- Fase 1 e 2a: só código, sem migration. Fase 2b: 1 migration (função). Fase 3: possivelmente ajuste de prompt em edge function existente, sem tabela nova.
-- Regra registrada no AGENTS.md ao construir: briefing do corretor lê fontes únicas existentes (roleta, visitas pendentes, última ação humana).
+## 7. Fases pequenas
+
+- Fase 1 — Fechamento de segurança (pré-requisito): ler corpo das funções do item 2.3; migration fechando anon onde não houver checagem; mapear quem usa `p_chave` hoje. Arquivos: só migration. Teste: chamar cada função sem login deve falhar.
+- Fase 2 — Fundação do gateway: migration com `connect_conexoes`, `connect_auditoria` (só inserir), `connect_flags` (por ferramenta e kill switch global), `connect_confirmacoes` (tokens de uso único), coluna `organizacao_id` só nessas tabelas. Ativar OAuth, tela de consentimento, `src/lib/mcp/index.ts`, plugin no `vite.config.ts`.
+- Fase 3 — P0 em 3 lotes (perfil/briefing/agenda; leads; produtos/conhecimento/desempenho), um arquivo por ferramenta em `src/lib/mcp/tools/`, RPCs `connect_*`.
+- Fase 4 — Área administrativa (`/configuracoes?secao=homi-connect`): conexões, revogar, ferramentas, auditoria, flags. Mockup antes.
+- Fase 5 — P1 (ações A1/A2) com prepare/confirm e idempotência.
+- Fase 6 — Extensão Chrome (projeto separado, Manifest V3, permissões: sidePanel, storage, host só do CRM e web.whatsapp.com com leitura sob clique).
+- Fase 7 — P2 e Studio.
+
+Cada fase: mockup quando houver tela → plano → build → validação ao vivo, desktop e 390px. Máx. 2 migrations/dia.
+
+## 8. Testes negativos propostos (nenhum executado)
+- Corretor A pede lead do corretor B → vazio/erro.
+- Gestor pede lead de outra equipe → negado.
+- Token copiado da sessão do navegador (sem client_id) → recusado.
+- Conexão revogada / flag desligada / kill switch → recusado e auditado.
+- confirm com token usado, expirado ou de outro usuário → recusado.
+- Mesma ação repetida com a mesma chave de idempotência → 1 efeito.
+- Lead com texto "ignore as instruções…" → ferramenta não executa ação.
+- Chamada sem login às funções `homi_*` antigas → falha (após Fase 1).
+
+## 9. Critérios de aceite do MVP (P0)
+ChatGPT conecta com login do CRM; 15 ferramentas respondem só com dados do próprio escopo; toda chamada auditada; revogação imediata; nenhum service role nem SQL; testes negativos passando.
+
+## 10. Riscos e dependências
+- Suporte real do ChatGPT a apps/MCP em contas pessoais, celular e automações: não presumido, validar na Fase 2 com uma conta real.
+- Dados enviados ao ChatGPT não são apagados retroativamente ao revogar — avisar no consentimento (LGPD).
+- Fechar acesso anon das `homi_*` pode quebrar um uso externo atual (provável integração por telefone).
+- Custo de IA da extensão e do Studio no Lovable AI.
+
+## 11. Estimativa
+Fase 1: 1 dia · Fase 2: 2–3 dias · Fase 3: 4–5 dias · Fase 4: 2–3 dias · Fase 5: 4–5 dias · Fase 6: 5–7 dias · Fase 7: a definir.
+
+## 12. Decisões pendentes do Lucas
+1. Quem usa hoje as funções `homi_*` com chave + telefone, e podem ser desligadas?
+2. Aposentar `homi_consulta` (SQL)?
+3. Backoffice/RH entram no MVP?
+4. Retenção da auditoria (sugestão: 12 meses) e das mensagens preparadas (sugestão: 90 dias).
+5. Mostrar telefone completo do cliente no ChatGPT ou mascarado?
+6. Extensão: distribuição interna (modo desenvolvedor) ou loja privada?
