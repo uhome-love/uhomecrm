@@ -10,6 +10,7 @@
  * 3. Meta Ads native: { field_data: [{name, values: [...]}] }
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isPhoneFieldName } from "./telefone.ts";
 import type { PostgrestError } from "https://esm.sh/@supabase/supabase-js@2";
 import { distributeLeadDirect } from "../_shared/roleta-distribution.ts";
 import { reactivateDiscardedToRoleta, leadEstagnadoVaiFilaCeo } from "../_shared/reactivateDiscardedToRoleta.ts";
@@ -348,7 +349,7 @@ Deno.serve(async (req) => {
         const fn = (field.name || "").toLowerCase();
         if (!name && (fn === "full_name" || fn === "nome" || fn === "name")) name = val;
         else if (!email && fn.includes("email")) email = val;
-        else if (!phone && (fn.includes("phone") || fn.includes("telefone") || fn.includes("celular") || fn.includes("whatsapp"))) phone = val;
+        else if (!phone && isPhoneFieldName(fn) && normalizePhone(val)) phone = val;
         else if (!campaignId && fn === "campaign_id") campaignId = val;
         else if (!message && fn === "message") message = val;
         else if (!propertyCode && (fn === "property_code" || fn === "codigo_imovel")) propertyCode = val;
@@ -364,7 +365,7 @@ Deno.serve(async (req) => {
         const fn = (field.name || "").toLowerCase();
         if (!name && (fn.includes("full_name") || fn.includes("nome") || fn === "name")) name = val;
         else if (!email && fn.includes("email")) email = val;
-        else if (!phone && (fn.includes("phone") || fn.includes("telefone") || fn.includes("cel") || fn.includes("whatsapp"))) phone = val;
+        else if (!phone && isPhoneFieldName(fn) && normalizePhone(val)) phone = val;
       }
       if (!campaignId) campaignId = extractStr(body.campaign_id);
       if (!campaignName) campaignName = extractStr(body.campaign_name);
@@ -617,7 +618,13 @@ Deno.serve(async (req) => {
     }
 
     if (!telefone) {
-      L.warn("Missing phone", { name, email, campaignId, formName });
+      const fieldNames = Array.isArray(body.field_data)
+        ? body.field_data.map((f: any) => String(f?.name || ""))
+        : Array.isArray(body.mappable_field_data)
+          ? body.mappable_field_data.map((f: any) => String(f?.name || ""))
+          : Object.keys(body.data && typeof body.data === "object" ? body.data : body);
+      L.warn("Missing phone", { name, email, campaignId, formName, fieldNames });
+      logOps("warn", "integration", "meta_lead_missing_phone", { name, formName, externalLeadId, fieldNames }, "Lead do Meta ignorado: telefone não encontrado");
       return new Response(
         JSON.stringify({ success: true, action: "ignored_missing_phone", reason: "telefone obrigatório" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
