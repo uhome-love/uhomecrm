@@ -5,6 +5,11 @@
 - O formulário mandou o telefone, mas num campo que o CRM não procura. Hoje o CRM só lê: phone, phone_number, telefone, Telefone, cel, celular, whatsapp.
 - Nos registros que ainda existem, ela é o único caso. Esses registros só cobrem os últimos dias.
 
+## Fase 0: cadastrar a Christiane agora (primeiro passo)
+- Reenviar o lead dela pelo caminho normal de entrada do Meta, com os dados completos: nome Christiane Gonzaga, telefone 51 99687-2870, e-mail christiane.gonzaga@gmail.com, campanha "Nilo Square - Pronto para morar | Lead", formulário "Uhome - Nilo Square - Pronto para morar", plataforma Instagram, ID do lead no Meta 1508502347849422, e as respostas do formulário (procura um apartamento; prefere contato durante a semana).
+- O caminho normal garante produto Nilo Square, Fila CEO, nenhum corretor e nenhuma Roleta, sem inserir nada à mão.
+- Depois conferir no banco: um lead só, produto Nilo Square, na Fila CEO, sem corretor, com as respostas no histórico.
+
 ## Fase 1: descobrir o nome do campo
 - Quando faltar telefone, gravar nos registros só os NOMES dos campos recebidos (sem os valores).
 - Paralelamente, consultar o lead dela no Meta (ID 1508502347849422) só para leitura e ver o nome exato do campo do telefone.
