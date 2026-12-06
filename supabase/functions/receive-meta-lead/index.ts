@@ -398,6 +398,8 @@ Deno.serve(async (req) => {
       "1253040266458947": "Casa Tua",
       "1881046133328538": "Uhome - Alfa Residences - Natal",
       "1456882676618304": "Uhome - Monjardin - Unidade 202",
+      "1146266581517886": "Orygem",
+      "1329719442617669": "Casa Tua",
       // Mapeamento por NOME de formulário (Meta envia form_name) → empreendimento limpo
       "Uhome - Open Bosque- Video Lucas - 2 perguntas": "Open Bosque (Video Lucas - 2 perguntas)",
       "Uhome - Connect JW - Video - Visita": "Connect JW (Video - Visita)",
