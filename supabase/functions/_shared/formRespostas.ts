@@ -14,7 +14,7 @@ export interface FormResposta {
 
 /** Campos de identificação/rastreio que nunca são "resposta de pergunta". */
 const IGNORED_KEYS = [
-  "full_name", "first_name", "last_name", "name", "nome", "sobrenome",
+  "full_name", "nome_completo", "nome completo", "first_name", "last_name", "name", "nome", "sobrenome",
   "email", "e-mail", "mail",
   "phone", "phone_number", "telefone", "celular", "whatsapp", "cel",
   "campaign_id", "campaign_name", "adset_id", "adset_name", "ad_id", "ad_name",
@@ -29,7 +29,8 @@ function isIgnored(rawName: string): boolean {
   const k = rawName.trim().toLowerCase();
   if (!k) return true;
   if (IGNORED_KEYS.includes(k)) return true;
-  return IGNORED_KEYS.some((ign) => ign.length > 4 && k.includes(ign));
+  // Só nome exato: uma pergunta como "melhor dia para contato por WhatsApp?" é resposta, não contato.
+  return false;
 }
 
 /** "qual_a_sua_preferencia?" → "Qual a sua preferencia?" */
