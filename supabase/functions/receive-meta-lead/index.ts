@@ -9,6 +9,7 @@
  * 2. Make.com format: { data: { full_name, phone_number, campaign_id: ["2776"], property_code: ["32849-UH"] }, mappable_field_data: [{name, value}], adId, formId, adgroupId }
  * 3. Meta Ads native: { field_data: [{name, values: [...]}] }
  */
+import { resolverAtribuicaoDireta, BRUNO_SCHULER_AUTH_ID } from "./atribuicaoDireta.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isPhoneFieldName } from "./telefone.ts";
 import type { PostgrestError } from "https://esm.sh/@supabase/supabase-js@2";
@@ -594,19 +595,12 @@ Deno.serve(async (req) => {
 
     L.info("Parsed", { name, telefone, campaignId, propertyCode, empreendimento, externalLeadId, isTestLead });
 
-    // ── Atribuição direta por campanha específica (não passa pela roleta) ──
-    // Campanha "Uhome – Casa Menino Deus (CP)" é exclusiva do Bruno Schuler.
-    // Match tolerante a acentos, hífens e caixa via normalizeTimelineText (colapsa
-    // não-alfanuméricos em espaço). Ex.: "Uhome – Casa Menino Deus (CP)" → "uhome casa menino deus cp".
-    const BRUNO_SCHULER_AUTH_ID = "fb61ecda-5c4b-49d7-bda7-ccf9b589da07";
-    const CAMPANHA_DIRETA_BRUNO_CANON = "uhome casa menino deus cp";
-    const canonFormOrCampaign = (s: string | null | undefined) =>
-      normalizeTimelineText((s || "").replace(/[^0-9a-zA-ZÀ-ÿ]+/g, " "));
-    const atribuicaoDiretaBruno =
-      canonFormOrCampaign(formName) === CAMPANHA_DIRETA_BRUNO_CANON ||
-      canonFormOrCampaign(campaignName) === CAMPANHA_DIRETA_BRUNO_CANON;
-    if (atribuicaoDiretaBruno) {
-      L.info("Campanha de atribuição direta detectada (Bruno Schuler)", { formName, campaignName });
+    // ── Atribuição direta por campanha/formulário exclusivo (não passa pela roleta) ──
+    // Bruno Schuler: "Uhome – Casa Menino Deus (CP)"; Lucas Sarmento: form "Uhome - Nilo Square - Post Lucas".
+    const atribDireta = resolverAtribuicaoDireta(formName, campaignName, normalizeTimelineText);
+    const atribuicaoDiretaBruno = atribDireta !== null; // nome mantido: flag genérica de atribuição direta
+    if (atribDireta) {
+      L.info(`Atribuição direta detectada (${atribDireta.nome})`, { formName, campaignName });
     }
 
     if (isTestLead) {
@@ -920,7 +914,10 @@ Deno.serve(async (req) => {
     // ── Atribuição direta: resolve gerente do Bruno via team_members ──
     let corretorDiretoId: string | null = null;
     let gerenteDiretoId: string | null = null;
-    if (atribuicaoDiretaBruno) {
+    if (atribDireta?.gerenteProprio) {
+      corretorDiretoId = atribDireta.corretorId;
+      gerenteDiretoId = atribDireta.corretorId;
+    } else if (atribDireta) {
       corretorDiretoId = BRUNO_SCHULER_AUTH_ID;
       const { data: tm } = await supabase
         .from("team_members")
@@ -1249,7 +1246,7 @@ Deno.serve(async (req) => {
     // ── Atribuição direta (campanha exclusiva do Bruno) — NÃO passa pela roleta ──
     let distribution: { success: boolean; reason?: string; error?: string } = { success: true, reason: "atribuicao_direta" };
     if (atribuicaoDiretaBruno) {
-      const interestLabel = empreendimento || "Casa Menino Deus";
+      const interestLabel = empreendimento || atribDireta?.fallbackLabel || "Casa Menino Deus";
       const todayStamp = new Date().toISOString().slice(0, 10);
       await Promise.all([
         supabase.from("notifications").insert({
@@ -1288,7 +1285,7 @@ Deno.serve(async (req) => {
         campanha: formName || campaignName,
         empreendimento,
       });
-      L.info("Lead atribuído direto ao Bruno (sem roleta)", { leadId: insertedLead.id, corretor: corretorDiretoId });
+      L.info(`Lead atribuído direto a ${atribDireta?.nome} (sem roleta)`, { leadId: insertedLead.id, corretor: corretorDiretoId });
     } else {
       // ── Auto-distribute via roleta (with retry) ──
       distribution = await distributeLeadDirect(supabaseUrl, serviceKey, insertedLead.id, traceId, L);
