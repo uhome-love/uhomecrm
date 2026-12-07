@@ -40,6 +40,29 @@ Para onde o lead vai: realizada → Pós-Visita (Quer proposta pode sugerir avan
 2. **Fase 1 (urgente)**: destravar o registro atual (tirar a lista escondida que impede salvar). Validar com lead de teste.
 3. **Fase 2**: nova tela com as 5 situações + feedback + próximo passo como tarefa.
 4. **Fase 3**: situação como etiqueta e filtro no Pós-Visita; troca da situação ao concluir tarefa; aviso de desatualizado.
+5. **Fase 5**: Termômetro de visitas e virada Pós-Visita → Negócio nos painéis de gestão.
+
+## Por que isso importa: termômetro de qualidade das visitas
+O resultado da visita é o melhor parâmetro da empresa. Com as 5 situações gravadas de forma padronizada, dá para ler 200 visitas de uma vez:
+
+```text
+Termômetro de visitas · Dezembro         (filtro: equipe, corretor, produto)
+Visitas realizadas: 200
+ Quer proposta      38  ███████▌        → 21 viraram Documentação (55%)
+ Decidindo          64  ████████████▊   → 12 avançaram (19%)
+ Travado em…        52  ██████████▍     → Entrada 24 · Preço 15 · Financ. 8 · outros 5
+ Quer ver outros    26  █████▏          → 9 nova visita
+ Esfriou            20  ████
+Pós-Visita → Negócio: 42 (21%)  ·  parados há +7 dias: 31
+```
+
+- **Qualidade da visita**: % de visitas que saem como "Quer proposta" ou "Decidindo", por corretor, equipe e produto.
+- **Principais travas**: quais objeções mais aparecem por produto (ex.: Open trava em entrada) — informação para marketing e diretoria.
+- **Virada em negócio**: de cada situação, quantos avançaram para Documentação → Proposta → Contrato → Ganho, e em quantos dias.
+- **Pós-Visita parado**: clientes sem novo contato além do prazo, para o gerente cobrar.
+- Situação registrada na visita fica **guardada como foto da visita** (não muda depois), e a situação atual do cliente evolui à parte — assim o relatório não se perde quando o corretor atualiza.
+
+Esse painel entra como **Fase 5**, dentro dos painéis de gestão já existentes (CEO, diretora, gerente), com a mesma regra de visitas da empresa.
 
 ## Validação obrigatória antes de entregar (cada fase)
 Só declaro pronto depois de testar tudo com um **cliente de teste** (marcado como teste: não entra na Roleta nem em relatórios), no computador e no celular 390px:
@@ -61,4 +84,5 @@ Só declaro pronto depois de testar tudo com um **cliente de teste** (marcado co
 - Causa do travamento: `VisitaResultadoDialog.tsx` em modo bloqueio usa `z-[200]`; `SelectContent` em `ui/select.tsx` é `z-50`.
 - Registro segue único: `src/lib/registrarResultadoVisita.ts` + `routeLeadAfterVisita`; tarefa via fluxo existente de `pipeline_tarefas`. Diálogo (314 linhas) dividido em `src/components/visitas/resultado/`.
 - Situação gravada nas subetapas existentes de Pós-Visita (`flag_status`, centralizadas em `leadHelpers.ts`) + data; se faltar campo de data, 1 migration dentro do limite diário. Sem IA.
+- Fase 5: guardar a situação da visita em `visitas` (resultado padronizado, imutável) e calcular conversão com `pipeline_historico` + `v_negocios_pipeline`, filtrando `is_teste`; leitura em função de servidor com escopo por papel.
 - Atualizar `__tests__/VisitaResultadoPosVisita.test.tsx`. Registro pelo arraste no Pipeline (não passa por este fluxo) fica para unificação posterior.
