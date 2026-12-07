@@ -1,49 +1,45 @@
-# Registro de resultado da visita — reorganização
+# Pós-visita — registro por feedback escrito
 
-## Causa do travamento (conferida no código)
-Quando a visita fica pendente, a tela de registro abre "travada" por cima de tudo (camada 200). A lista de objeções abre numa camada mais baixa (50), então fica **escondida atrás** da própria tela: o corretor toca em "Selecione a objeção…", nada aparece, e o botão Salvar nunca libera porque a objeção é obrigatória. Por isso ninguém consegue concluir.
+## Por que trava hoje (conferido no código)
+A tela de pendência abre por cima de tudo e a lista de "Objeção principal" abre **atrás** dela. O corretor toca, nada aparece, e o Salvar nunca libera. Além disso, os botões (Gostou, Vai pensar…) e Quente/Morno/Frio não refletem a realidade: ninguém usa como feedback e a temperatura fica velha.
 
-## Correção imediata (Fase 1, pequena)
-- Trocar a lista suspensa de objeções por **botões tocáveis** na própria tela (igual temperatura). Sem lista escondida, funciona em qualquer camada, no celular e no computador.
-- Mensagem de pendência mostra exatamente o que falta ("Falta: objeção"), em vez de um texto genérico.
-
-## Nova organização em passos (Fase 2)
-Uma tela em 3 passos curtos, com barra de progresso:
-
+## A ideia: o corretor escreve, o CRM organiza
 ```text
-[1 Como foi]  →  [2 Situação]  →  [3 Próximo passo]  →  Salvar
+┌ Como foi a visita do João? ─────────────────┐
+│ [ texto livre ou ditado no microfone ]       │
+│ "Gostou da planta, achou a entrada alta,     │
+│  vai decidir com a esposa no fim de semana"  │
+├ HOMI entendeu (corretor confirma/edita) ─────┤
+│ Interesse: alto · Trava: entrada · Decide    │
+│ com: esposa · Próximo passo: ligar sábado    │
+├ Próximo passo ──────────────────────────────┤
+│ [Ligar] [WhatsApp] [Proposta] [Nova visita]  │
+│ Quando: [Amanhã] [2 dias] [1 semana] [data]  │
+└──────────── Salvar → Pós-Visita ────────────┘
 ```
 
-1. **Como foi a visita** — Gostou/quer proposta · Vai pensar · Ver outras opções · Não gostou · Reagendar · Não compareceu. Reagendar e Não compareceu pulam direto para data/observação.
-2. **Situação real do cliente** (só para visita realizada)
-   - Temperatura: Quente / Morno / Frio.
-   - Objeção principal (botões): Preço, Entrada/financiamento, Localização, Planta/tamanho, Prazo de entrega, Decisão com outra pessoa, Comparando outros imóveis, Outra (abre campo de texto). Opcional para "Gostou/quer proposta".
-   - Quem decide: só o cliente / com cônjuge/família / outro.
-3. **Próximo passo**
-   - Atalhos prontos: Enviar proposta · Ligar · Mandar material no WhatsApp · Nova visita · Simulação de financiamento · Outro.
-   - Quando: atalhos "Amanhã", "Em 2 dias", "Em 1 semana" + data livre.
-   - Observação (mínimo 10 letras, como hoje).
-   - Ao salvar, o próximo passo vira **tarefa** com data, para o corretor e o gerente enxergarem.
+1. **Feedback escrito é o único obrigatório** (mínimo de algumas palavras; pode ditar). Só ficam 2 atalhos fora do texto: "Não compareceu" e "Reagendar", porque mudam a agenda.
+2. **HOMI lê o texto e sugere a situação** (interesse, principal trava, quem decide, próximo passo). O corretor só confirma ou corrige tocando. Sem lista escondida, sem campo obrigatório que trava.
+3. **Próximo passo vira tarefa com data** — é isso que o gerente cobra.
+4. **Temperatura deixa de ser escolhida na mão**: passa a ser "situação atual" com data ("Interesse alto · há 2 dias"). Se passar o prazo sem novo contato, mostra "desatualizado — pedir novo feedback" em vez de continuar "Quente".
+5. **Acompanhamento contínuo no Pós-Visita**: na ficha do lead, um cartão "Situação do cliente" com o último feedback; cada contato novo (tarefa concluída) pode atualizar a situação com uma frase. Gerente vê a linha do tempo dos feedbacks.
 
-Resumo final antes de salvar: "Vai para Pós-Visita · Morno · Objeção: Preço · Ligar em 09/12".
+Para onde o lead vai: visita realizada → **Pós-Visita**; Reagendar → Visita marcada; Não compareceu → Aquecimento + follow-up. Roleta, contagem de visitas e distribuição não mudam.
 
-## Para onde o lead vai (mantém regras atuais)
-- Realizada (exceto Gostou/quer proposta) → **Pós-Visita**, com o resumo no histórico.
-- Gostou/quer proposta → segue a regra atual.
-- Não gostou → Pós-Visita com descarte sugerido (como hoje).
-- Reagendar → Visita marcada; Não compareceu → Aquecimento + follow-up.
-Nada muda na Roleta, contagem de visitas ou distribuição.
+## Fases (padrão Lucas)
+1. Mockup celular 390px + computador para aprovação.
+2. **Fase 1 (urgente)**: destravar o registro atual — tirar a lista escondida e a exigência que impede salvar. Validar com lead de teste.
+3. **Fase 2**: nova tela por feedback escrito + próximo passo como tarefa (sem IA ainda; o corretor marca a trava/quem decide por toque, opcional).
+4. **Fase 3**: HOMI sugere a situação a partir do texto (custo de IA só ao salvar).
+5. **Fase 4**: "situação atual" com validade substituindo a temperatura fixa + cartão no Pós-Visita.
 
-## Para o gerente (Fase 3, opcional)
-Na ficha do lead em Pós-Visita, um cartão "Situação da visita" com temperatura, objeção, quem decide e próximo passo/data.
-
-## Ordem de trabalho (padrão Lucas)
-1. Mockup visual (celular 390px e computador) para aprovação.
-2. Aprovação deste plano.
-3. Fase 1 → validar ao vivo com lead de teste (cancelando) → Fase 2 → Fase 3.
+## Decisões para o Lucas
+- Prazo para a situação ficar "desatualizada" (ex.: 5 dias?).
+- A temperatura atual some de vez ou fica só como leitura calculada?
 
 ## Detalhes técnicos
-- Arquivo: `src/components/visitas/VisitaResultadoDialog.tsx` (314 linhas; será dividido em passos em `src/components/visitas/resultado/`). Causa: `DialogContent` com `z-[200]` no modo bloqueio vs `SelectContent` `z-50` (`src/components/ui/select.tsx`).
-- Registro continua único via `src/lib/registrarResultadoVisita.ts` + `routeLeadAfterVisita`; novos campos (`decisor`) entram em `FeedbackExtra` e no texto do histórico — sem migration na Fase 1/2. Tarefa do próximo passo usa o fluxo existente de `pipeline_tarefas`.
-- Atualizar teste `__tests__/VisitaResultadoPosVisita.test.tsx` (objeção obrigatória, roteamento para Pós-Visita).
-- Fora do escopo: o registro pelo arrastar no Pipeline (PipelineBoard) que hoje não passa por este fluxo — pode ser unificado depois, se aprovado.
+- Causa do travamento: `VisitaResultadoDialog.tsx` em modo bloqueio usa `z-[200]`; `SelectContent` em `ui/select.tsx` é `z-50`.
+- Registro segue único: `src/lib/registrarResultadoVisita.ts` + `routeLeadAfterVisita`; tarefa via fluxo existente de `pipeline_tarefas`. Diálogo (314 linhas) dividido em `src/components/visitas/resultado/`.
+- Fase 3: edge function nova chamando o AI Gateway, retorno estruturado, log em `homi_ia_uso`.
+- Fase 4: campos de situação + data no lead exigem migration (planejada à parte, dentro do limite diário).
+- Atualizar `__tests__/VisitaResultadoPosVisita.test.tsx`. Registro pelo arraste no Pipeline (não passa por este fluxo) fica para unificação posterior.
