@@ -25,6 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { bucketVisitasCanonico, type VisitaKpiRow } from "@/lib/visitaKpis";
 import VisitaForm from "@/components/visitas/VisitaForm";
+import type { FeedbackExtra } from "@/lib/registrarResultadoVisita";
 import VisitaResultadoDialog, { type ResultadoVisita, RESULTADO_LABELS } from "@/components/visitas/VisitaResultadoDialog";
 import { registrarResultadoVisita } from "@/lib/registrarResultadoVisita";
 import VisitasCobrancaDialog from "@/components/visitas/VisitasCobrancaDialog";
@@ -698,7 +699,7 @@ export default function AgendaVisitas() {
     await updateStatus(id, "marcada");
   }, [updateStatus, updateVisita]);
 
-  const handleResultadoSubmit = useCallback(async (resultado: ResultadoVisita, observacoes?: string, feedback?: { objecao?: string; temperatura?: string; proxima_acao?: string }) => {
+  const handleResultadoSubmit = useCallback(async (resultado: ResultadoVisita, observacoes?: string, feedback?: FeedbackExtra) => {
     if (!resultadoVisita) return;
     await registrarResultadoVisita(resultadoVisita, resultado, observacoes, feedback, { updateVisita, updateStatus, userId: user?.id });
     setResultadoVisita(null);

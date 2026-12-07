@@ -19,6 +19,9 @@ export interface RouteLeadContext {
   telefone?: string | null;
   valorEstimado?: number | null;
   observacoes?: string | null;
+  /** Etapa escolhida pelo corretor no registro (sobrepõe o padrão). */
+  destinoTipo?: string | null;
+  flagsExtra?: Record<string, string>;
 }
 
 interface RouteRule {
@@ -62,8 +65,13 @@ const ROUTES: Record<ResultadoVisita, RouteRule> = {
  * Retorna true se algo foi alterado. Idempotente o suficiente para uso repetido.
  */
 export async function routeLeadAfterVisita(ctx: RouteLeadContext): Promise<boolean> {
-  const rule = ROUTES[ctx.resultado];
-  if (!rule) return false;
+  const base = ROUTES[ctx.resultado];
+  if (!base) return false;
+  const permitidos = ["pos_visita", "qualificacao", "aquecimento"];
+  const rule: RouteRule = {
+    destinoTipo: ctx.destinoTipo && permitidos.includes(ctx.destinoTipo) && base.destinoTipo === "pos_visita" ? ctx.destinoTipo : base.destinoTipo,
+    flags: { ...(base.flags || {}), ...(ctx.flagsExtra || {}) },
+  };
 
   // 1) Lê estado atual do lead (flags + stage atual)
   const { data: leadAtual } = await supabase

@@ -3,6 +3,8 @@ import type { Visita, VisitaStatus } from "@/hooks/useVisitas";
 import { RESULTADO_LABELS, visitaAindaNaoAconteceu, type ResultadoVisita } from "@/components/visitas/VisitaResultadoDialog";
 import { toast } from "sonner";
 import { routeLeadAfterVisita } from "@/lib/visitaResultadoRouting";
+import { createNextTask } from "@/lib/createNextTask";
+import { situacaoDe, NOME_ETAPA } from "@/components/visitas/resultado/situacoes";
 
 export interface FeedbackExtra {
   objecao?: string;
@@ -11,6 +13,12 @@ export interface FeedbackExtra {
   data_proxima_acao?: string;
   nova_data?: string;
   nova_hora?: string;
+  situacao?: string;
+  passo?: string;
+  tarefa?: string | null;
+  destino_tipo?: string;
+  perfil_busca?: string;
+  descarte_sugerido?: boolean;
 }
 
 interface Deps {
@@ -48,10 +56,15 @@ export async function registrarResultadoVisita(
   const statusVisita: VisitaStatus =
     resultado === "nao_compareceu" ? "no_show" : resultado === "reagendar" ? "marcada" : "realizada";
   const feedbackHist = [
-    `Resultado: ${RESULTADO_LABELS[resultado] || resultado}`,
+    feedback?.situacao
+      ? `Situação: ${situacaoDe(feedback.situacao)?.emoji ?? ""} ${situacaoDe(feedback.situacao)?.label ?? feedback.situacao}`.trim()
+      : `Resultado: ${RESULTADO_LABELS[resultado] || resultado}`,
     feedback?.temperatura ? `Temperatura: ${TEMPERATURA_LABEL[feedback.temperatura] || feedback.temperatura}` : null,
     resultado === "reagendar" && feedback?.nova_data ? `Nova data: ${feedback.nova_data.split("-").reverse().join("/")} ${feedback.nova_hora || ""}` : null,
     feedback?.objecao ? `Objeção: ${feedback.objecao}` : null,
+    feedback?.passo && !feedback?.proxima_acao ? `Próximo passo: ${feedback.passo}` : null,
+    feedback?.perfil_busca ? `Perfil da busca: ${feedback.perfil_busca}` : null,
+    feedback?.destino_tipo ? `Etapa: ${NOME_ETAPA[feedback.destino_tipo] || feedback.destino_tipo}` : null,
     feedback?.proxima_acao ? `Próximo passo: ${feedback.proxima_acao}${feedback.data_proxima_acao ? ` (${feedback.data_proxima_acao.split("-").reverse().join("/")})` : ""}` : null,
     observacoes || null,
   ].filter(Boolean).join(" · ");
@@ -68,7 +81,28 @@ export async function registrarResultadoVisita(
     empreendimento: visita.empreendimento,
     telefone: visita.telefone,
     observacoes: feedback?.objecao || observacoes,
+    destinoTipo: feedback?.destino_tipo,
+    flagsExtra: feedback?.situacao
+      ? {
+          situacao_pos_visita: feedback.situacao,
+          situacao_pos_visita_em: new Date().toISOString(),
+          ...(feedback.descarte_sugerido ? { descarte_sugerido: "sim" } : {}),
+        }
+      : undefined,
   });
+
+  // Próximo passo vira tarefa com data (o corretor e o gerente enxergam).
+  if (feedback?.tarefa && feedback?.data_proxima_acao) {
+    const r = await createNextTask({
+      leadId: visita.pipeline_lead_id,
+      userId: userId || visita.corretor_id,
+      tipo: "lembrete",
+      titulo: `${feedback.tarefa} — ${visita.nome_cliente}`,
+      descricao: [feedback.perfil_busca, observacoes].filter(Boolean).join("\n"),
+      vence_em: feedback.data_proxima_acao,
+    });
+    if (!r.ok) toast.error(`Visita registrada, mas a tarefa não foi criada: ${r.error}`);
+  }
 
   if (feedback) {
     const leadUpdates: Record<string, string> = {};

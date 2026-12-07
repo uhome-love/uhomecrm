@@ -1,8 +1,4 @@
-# Roadmap
-## Pós-venda financeiro (plano aprovado 25/11)
-- [x] Fase 0: desenho (mockup-financeiro-posvenda.png)
-- [x] Fase 1: planilha de conferência entregue (conferencia-financeiro-vendas.xlsx)
-- [ ] Fase 1b: corrigir dados — aguarda Lucas marcar o que já recebemos e o que vale
-- [ ] Fase 1c: trava 1 intermediação valendo por venda
-- [ ] Fase 2: regra parte Uhome + testes
-- [ ] Fase 3: aba Pós-venda · Fase 4: celular · Fase 5: validação ao vivo
+# Roadmap — Pós-Visita
+- [x] Fase 1+2: nova tela de registro da visita (feita; falta teste ponta a ponta com cliente de teste logado)
+- [ ] Fase 3: etiqueta da situação e filtro no Pós-Visita; aviso "desatualizado" após 3 dias sem contato; tarefa de busca com perfil; ida direta para Proposta/Documentação pelo caminho oficial
+- [ ] Fase 5: Termômetro de visitas e virada Pós-Visita → Negócio nos painéis
