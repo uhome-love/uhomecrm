@@ -41,6 +41,18 @@ Para onde o lead vai: realizada → Pós-Visita (Quer proposta pode sugerir avan
 3. **Fase 2**: nova tela com as 5 situações + feedback + próximo passo como tarefa.
 4. **Fase 3**: situação como etiqueta e filtro no Pós-Visita; troca da situação ao concluir tarefa; aviso de desatualizado.
 
+## Validação obrigatória antes de entregar (cada fase)
+Só declaro pronto depois de testar tudo com um **cliente de teste** (marcado como teste: não entra na Roleta nem em relatórios), no computador e no celular 390px:
+1. Criar cliente de teste com visita marcada no passado (gera a tela travada de pendência).
+2. Registrar cada uma das 5 situações e conferir: salva sem travar, lead vai para Pós-Visita, etiqueta certa, feedback no histórico, tarefa criada com a data.
+3. "Travado em…": escolher cada trava e conferir no histórico.
+4. Reagendar → volta para Visita marcada com nova data; Não compareceu → Aquecimento + follow-up.
+5. Tentar salvar sem feedback/sem próximo passo → aviso claro do que falta.
+6. Concluir a tarefa e trocar a situação → etiqueta e data atualizam.
+7. Gerente: filtrar Pós-Visita por situação e ver o cliente.
+8. Conferir que a contagem de visitas da Roleta continua igual.
+9. Apagar o cliente de teste no fim e te entregar o relatório de cada item (ok/falhou).
+
 ## Decisões para o Lucas
 - Os nomes das 5 situações estão bons?
 - Prazo para ficar "desatualizado" (ex.: 5 dias?).
