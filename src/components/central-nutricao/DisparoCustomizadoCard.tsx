@@ -881,7 +881,7 @@ export default function DisparoCustomizadoCard({ onFired }: { onFired?: () => vo
       </CardContent>
 
       {/* ─── BARRA STICKY MOBILE (funil + disparar) ─── */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t bg-background/95 backdrop-blur px-3 py-2 flex items-center gap-2 shadow-lg">
+      <div className="lg:hidden fixed bottom-[calc(4rem+var(--sab))] md:bottom-0 inset-x-0 z-50 border-t bg-background/95 backdrop-blur px-3 py-2 flex items-center gap-2 shadow-lg">
         <Sheet open={mobileFunilOpen} onOpenChange={setMobileFunilOpen}>
           <SheetTrigger asChild>
             <button
