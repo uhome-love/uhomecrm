@@ -9,6 +9,7 @@ import { logSubstatusChange } from "@/lib/pipelineAudit";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { JornadaNegocioForm } from "./negocio/JornadaNegocioForm";
+import { POS_VISITA_SITUACOES } from "@/lib/posVisita";
 import {
   QUALIFICACAO_SUBSTATUS,
   AQUECIMENTO_SUBSTATUS,
@@ -176,30 +177,7 @@ export default function LeadFlagControls({ leadId, stageTipo, flagStatus, onUpda
   }
 
   if (stageTipo === "pos_visita") {
-    return wrapper(
-      <>
-        <div className="flex items-center gap-1.5">
-          <Checkbox checked={flags.feedback_coletado === "sim"} onCheckedChange={() => toggleFlag("feedback_coletado")} className="h-3.5 w-3.5" />
-          <Label className="text-[10px] text-muted-foreground cursor-pointer">Feedback</Label>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Checkbox checked={flags.simulacao_enviada === "sim"} onCheckedChange={() => toggleFlag("simulacao_enviada")} className="h-3.5 w-3.5" />
-          <Label className="text-[10px] text-muted-foreground cursor-pointer">Simulação</Label>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Checkbox checked={flags.objecoes_mapeadas === "sim"} onCheckedChange={() => toggleFlag("objecoes_mapeadas")} className="h-3.5 w-3.5" />
-          <Label className="text-[10px] text-muted-foreground cursor-pointer">Objeções</Label>
-        </div>
-        <Select value={flags.interesse || ""} onValueChange={(v) => setFlag("interesse", v)}>
-          <SelectTrigger className="h-7 w-24 text-xs"><SelectValue placeholder="Interesse" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="alto" className="text-xs">🔥 Alto</SelectItem>
-            <SelectItem value="medio" className="text-xs">🟡 Médio</SelectItem>
-            <SelectItem value="baixo" className="text-xs">❄️ Baixo</SelectItem>
-          </SelectContent>
-        </Select>
-      </>
-    );
+    return wrapper(<div className="space-y-2"><p className="text-xs text-muted-foreground">Situação atual do cliente</p><div className="grid grid-cols-2 gap-2">{POS_VISITA_SITUACOES.map(s => <Button key={s.value} variant={flags.situacao_pos_visita === s.value ? "default" : "outline"} size="sm" className="h-auto min-h-10 whitespace-normal text-left" onClick={() => void save({ ...flags, situacao_pos_visita: s.value, situacao_pos_visita_em: new Date().toISOString() }, "situacao_pos_visita", flags.situacao_pos_visita)}>{s.label}</Button>)}</div></div>);
   }
 
   // Etapas comerciais usam o mesmo escritor atômico do cartão e do drawer.

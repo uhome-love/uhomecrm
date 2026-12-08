@@ -1,4 +1,5 @@
 import { valorCurto } from "@/lib/timelineNarrativa";
+import { lerSituacaoPosVisita } from "@/lib/posVisita";
 import { DISCARD_REASONS_REENGAJAVEL, DISCARD_REASONS_DEFINITIVO, getReasonByCode, reasonDisplay, classifyMotivoText } from "@/lib/discardReasons";
 import { assinaturaPrevistaRotulo } from "@/lib/assinaturaPrevista";
 import { useState, useMemo, useCallback, useEffect, useLayoutEffect, useRef } from "react";
@@ -545,6 +546,7 @@ export default function PipelineLeadDetail({ lead: leadProp, stages, segmentos, 
   const stageTipoAtual = (currentStage as any)?.tipo || "";
   const flagsAtuais = (lead.flag_status as Record<string, string> | null) || {};
   const situacaoLabel = (() => {
+    if (stageTipoAtual === "pos_visita") return lerSituacaoPosVisita(flagsAtuais)?.label ?? "Situação";
     if (stageTipoAtual === "visita" && flagsAtuais.status_visita) return (VISITA_SUBSTATUS.find(o => o.value === flagsAtuais.status_visita)?.label ?? flagsAtuais.status_visita).replace(/^\S+\s/, "");
     if (stageTipoAtual === "aquecimento" && flagsAtuais.prazo) return (AQUECIMENTO_SUBSTATUS.find(o => o.value === flagsAtuais.prazo)?.label ?? "").replace(/^\S+\s/, "");
     return "Situação";

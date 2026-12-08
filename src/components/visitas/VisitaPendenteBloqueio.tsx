@@ -64,10 +64,14 @@ export default function VisitaPendenteBloqueio() {
       blocking
       onClose={() => { /* bloqueado: só fecha registrando */ }}
       nomeCliente={atual.nome_cliente}
+      leadId={atual.pipeline_lead_id}
+      dataVisita={atual.data_visita}
+      horaVisita={atual.hora_visita}
       subtitulo={subtitulo}
       onSubmit={async (resultado, obs, feedback) => {
         await registrarResultadoVisita(atual, resultado, obs, feedback, { updateVisita, updateStatus, userId: user?.id });
         await qc.invalidateQueries({ queryKey: ["visitas"] });
+        await Promise.all([qc.invalidateQueries({ queryKey: ["pipeline-leads"] }), qc.invalidateQueries({ queryKey: ["pipeline-tarefas"] }), qc.invalidateQueries({ queryKey: ["termometro-visitas"] })]);
       }}
     />
   );

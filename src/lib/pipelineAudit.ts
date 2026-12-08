@@ -4,6 +4,7 @@
 // Fonte única de labels: leadHelpers.ts.
 // ─────────────────────────────────────────────────────────────────
 import { supabase } from "@/integrations/supabase/client";
+import { POS_VISITA_SITUACOES } from "@/lib/posVisita";
 import {
   QUALIFICACAO_SUBSTATUS,
   AQUECIMENTO_SUBSTATUS,
@@ -24,9 +25,11 @@ export const SUBSTATUS_FIELD_LABEL: Record<string, string> = {
   intencao: "Intenção",
   status_busca: "Busca",
   interesse: "Interesse",
+  situacao_pos_visita: "Situação do pós-visita",
 };
 
 const FIELD_OPTIONS: Record<string, SubstatusOption[]> = {
+  situacao_pos_visita: POS_VISITA_SITUACOES,
   status_atendimento: QUALIFICACAO_SUBSTATUS,
   prazo: AQUECIMENTO_SUBSTATUS,
   status_visita: VISITA_SUBSTATUS,

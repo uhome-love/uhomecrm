@@ -45,6 +45,7 @@ import {
 import { fmtMoney } from "@/lib/fmtMoney";
 import { substatusValueLabel } from "@/lib/pipelineAudit";
 import { leadSaude, diasSemToque } from "@/lib/leadSaude";
+import { SituacaoDesatualizada } from "@/components/visitas/resultado/SituacaoDesatualizada";
 
 export interface CardMinimalProximaTarefa {
   id?: string;
@@ -476,6 +477,7 @@ const CardMinimal = memo(function CardMinimal({
                 {substatus.label}
               </span>
             )}
+            {stage?.tipo === "pos_visita" && <SituacaoDesatualizada flags={lead.flag_status} ultimoContato={lead.ultimo_toque_at} />}
           </div>
           {/* Nome do lead + chip compacto de parceria (mesma linha) */}
           <div className="mt-0.5 flex items-center gap-1.5 min-w-0">
@@ -519,12 +521,12 @@ const CardMinimal = memo(function CardMinimal({
 
 
         {/* Menu ··· */}
-        {menuEnabled && (
+        {menuEnabled && stages && onMoveLead && (
           <div className="shrink-0">
             <CardOverflowMenu
               lead={lead}
-              stages={stages!}
-              onMoveLead={onMoveLead!}
+              stages={stages ?? []}
+              onMoveLead={onMoveLead}
               onOpenDetail={onClick}
               onTransferred={onTransferred}
               onRegistrarAtividade={() => setRegistrarOpen(true)}

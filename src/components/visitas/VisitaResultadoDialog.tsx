@@ -3,7 +3,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { SITUACOES, DESTINOS_OUTRAS, NOME_ETAPA, hojeMaisBRT, situacaoDe, textoPerfil, type SituacaoVisita } from "@/components/visitas/resultado/situacoes";
+import { SITUACOES, NOME_ETAPA, hojeMaisBRT, situacaoDe, textoPerfil, type SituacaoVisita, type PerfilBusca } from "@/components/visitas/resultado/situacoes";
+import { PassosVisita } from "./resultado/PassosVisita";
+import { DestinoVisita } from "./resultado/DestinoVisita";
+import type { DescartePreparado, JornadaPreparada } from "./resultado/contrato";
+import { isTaskDateTooFar } from "@/lib/taskScheduling";
+import { DataBRVisita } from "./resultado/DataBRVisita";
 import { Loader2, ClipboardCheck } from "lucide-react";
 
 export type ResultadoVisita =
@@ -44,6 +49,9 @@ export interface FeedbackCompleto {
   destino_tipo?: string;
   perfil_busca?: string;
   descarte_sugerido?: boolean;
+  passo_id?: string;
+  jornada?: JornadaPreparada;
+  descarte?: DescartePreparado;
 }
 
 interface Props {
@@ -60,6 +68,7 @@ interface Props {
   /** Data/hora marcadas (YYYY-MM-DD / HH:mm) — bloqueia resultado antes do horário. */
   dataVisita?: string | null;
   horaVisita?: string | null;
+  leadId?: string | null;
 }
 
 const MIN_OBS = 10;
@@ -71,20 +80,22 @@ export function visitaAindaNaoAconteceu(data?: string | null, hora?: string | nu
   return marcada > Date.now();
 }
 
-const QUANDO = [{ label: "Amanhã", dias: 1 }, { label: "Em 2 dias", dias: 2 }, { label: "1 semana", dias: 7 }];
 const chip = (on: boolean) =>
   `rounded-full border px-3.5 py-2 text-xs font-medium transition-colors ${on ? "border-primary bg-primary/10 text-primary ring-1 ring-primary/40" : "border-border bg-background"}`;
 const card = (on: boolean) =>
   `rounded-xl border p-3 text-left transition-colors min-h-[56px] ${on ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-border bg-background"}`;
 const inputCls = "flex h-11 w-full rounded-lg border border-input bg-background px-3 text-sm";
 
-export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCliente, defaultResultado, blocking, subtitulo, dataVisita, horaVisita }: Props) {
+export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCliente, defaultResultado, blocking, subtitulo, dataVisita, horaVisita, leadId }: Props) {
   const visitaFutura = visitaAindaNaoAconteceu(dataVisita, horaVisita);
   const [especial, setEspecial] = useState<"reagendar" | "nao_compareceu" | null>(null);
   const [situacao, setSituacao] = useState<SituacaoVisita | null>(null);
   const [passoId, setPassoId] = useState("");
   const [destinoOutras, setDestinoOutras] = useState("pos_visita");
-  const [perfil, setPerfil] = useState({ tipo: "", zona: "", quartos: "", valor: "" });
+  const [perfil, setPerfil] = useState<PerfilBusca>({ tipo: "", zona: "", quartos: "", valor: "" });
+  const [jornada, setJornada] = useState<JornadaPreparada>();
+  const [descarte, setDescarte] = useState<DescartePreparado>({ tipo: "reengajavel", motivo: "" });
+  const [erro, setErro] = useState("");
   const [obs, setObs] = useState("");
   const [dataProxima, setDataProxima] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -99,6 +110,7 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
     setSituacao(sit?.value ?? null);
     setPassoId(""); setDestinoOutras("pos_visita"); setPerfil({ tipo: "", zona: "", quartos: "", valor: "" });
     setObs(""); setDataProxima(""); setNovaData(""); setNovaHora(""); setSubmitting(false);
+    setJornada(undefined); setDescarte({ tipo: "reengajavel", motivo: "" }); setErro("");
   }, [open, defaultResultado]);
 
   const sit = situacaoDe(situacao);
@@ -113,30 +125,42 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
     if (!sit) faltas.push("a situação");
     else if (!passo) faltas.push("o próximo passo");
     else if (precisaData && !dataProxima) faltas.push("quando");
+    if (precisaData && dataProxima && (dataProxima < hojeBRT || isTaskDateTooFar(dataProxima, destino))) faltas.push("uma data dentro do prazo permitido");
+    if (sit?.value === "outras_opcoes" && !textoPerfil(perfil)) faltas.push("o perfil da busca");
+    if ((destino === "proposta" || destino === "documentacao") && !jornada) faltas.push("conferir os dados do negócio");
+    if (destino === "visita" && (!novaData || !novaHora)) faltas.push("nova data e horário");
+    if (destino === "descarte" && !descarte.motivo) faltas.push("o motivo do descarte");
   }
   if (especial === "reagendar" && (!novaData || !novaHora)) faltas.push("nova data e horário");
+  if ((especial === "reagendar" || destino === "visita") && novaData && novaHora && visitaAindaNaoAconteceu(novaData, novaHora) === false) faltas.push("um horário futuro");
 
   const escolherEspecial = (v: "reagendar" | "nao_compareceu") => { setEspecial(especial === v ? null : v); setSituacao(null); };
-  const escolherSituacao = (v: SituacaoVisita) => { setSituacao(v); setEspecial(null); setPassoId(""); };
+  const escolherSituacao = (v: SituacaoVisita) => { setSituacao(v); setEspecial(null); setPassoId(""); setJornada(undefined); setErro(""); };
 
   const handleSubmit = async () => {
     if (!resultado || faltas.length) return;
     setSubmitting(true);
+    setErro("");
     try {
       const perfilTxt = sit?.value === "outras_opcoes" ? textoPerfil(perfil) : "";
       await onSubmit(resultado, obs.trim(), {
         situacao: sit?.value,
         passo: passo?.label,
+        passo_id: passo?.id,
+        jornada,
+        descarte: destino === "descarte" ? descarte : undefined,
         tarefa: passo?.tarefa ?? null,
         destino_tipo: destino,
         perfil_busca: perfilTxt || undefined,
         descarte_sugerido: passo?.descarte || undefined,
         proxima_acao: passo?.tarefa || undefined,
         data_proxima_acao: precisaData ? dataProxima : undefined,
-        nova_data: especial === "reagendar" ? novaData : undefined,
-        nova_hora: especial === "reagendar" ? novaHora : undefined,
+        nova_data: especial === "reagendar" || destino === "visita" ? novaData : undefined,
+        nova_hora: especial === "reagendar" || destino === "visita" ? novaHora : undefined,
       });
       onClose();
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível salvar. Revise os dados e tente novamente.");
     } finally {
       setSubmitting(false);
     }
@@ -148,7 +172,7 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
 
   const resumo = especial === "reagendar" ? `Vai para ${NOME_ETAPA.visita}${novaData ? ` em ${novaData.split("-").reverse().join("/")} ${novaHora}` : ""}`
     : especial === "nao_compareceu" ? "Vai para Aquecimento + follow-up"
-    : sit && passo ? `Vai para ${NOME_ETAPA[destino || "pos_visita"] || destino} · ${sit.label}${passo.tarefa ? ` · Tarefa: ${passo.tarefa}${dataProxima ? ` em ${dataProxima.split("-").reverse().join("/")}` : ""}` : ""}${passo.descarte ? " · descarte sugerido" : ""}`
+    : sit && passo ? `Vai para ${destino === "descarte" && descarte.tipo === "definitivo" ? "Arquivo (inativação definitiva)" : NOME_ETAPA[destino || "pos_visita"] || destino} · ${sit.label}${passo.tarefa ? ` · Tarefa: ${passo.tarefa}${dataProxima ? ` em ${dataProxima.split("-").reverse().join("/")}` : ""}` : ""}`
     : null;
 
   return (
@@ -182,75 +206,34 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
             <Label className="text-sm font-semibold">2 · Situação</Label>
             {visitaFutura ? (
               <p className="mt-2 text-xs font-medium text-destructive">
-                A visita ainda não aconteceu ({dataVisita!.split("-").reverse().slice(0, 2).join("/")}{horaVisita ? ` às ${horaVisita.slice(0, 5)}` : ""}). Só dá para reagendar até lá.
+                A visita ainda não aconteceu ({dataVisita?.split("-").reverse().slice(0, 2).join("/")}{horaVisita ? ` às ${horaVisita.slice(0, 5)}` : ""}). Só dá para reagendar até lá.
               </p>
             ) : (
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {SITUACOES.map((x) => (
-                  <button key={x.value} type="button" onClick={() => escolherSituacao(x.value)} className={card(situacao === x.value)}>
+                  <Button key={x.value} variant="outline" type="button" disabled={submitting} onClick={() => escolherSituacao(x.value)} className={`h-auto flex-col items-start whitespace-normal ${card(situacao === x.value)}`}>
                     <span className="block text-sm font-semibold">{x.emoji} {x.label}</span>
                     <span className="block text-[11px] text-muted-foreground">{x.desc}</span>
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
             <div className="mt-2 flex flex-wrap gap-2">
-              <button type="button" onClick={() => escolherEspecial("reagendar")} className={chip(especial === "reagendar")}>🔄 Reagendar</button>
-              {!visitaFutura && <button type="button" onClick={() => escolherEspecial("nao_compareceu")} className={chip(especial === "nao_compareceu")}>🚫 Não compareceu</button>}
+              <Button variant="outline" disabled={submitting} onClick={() => escolherEspecial("reagendar")} className={`h-auto ${chip(especial === "reagendar")}`}>🔄 Reagendar</Button>
+              {!visitaFutura && <Button variant="outline" disabled={submitting} onClick={() => escolherEspecial("nao_compareceu")} className={`h-auto ${chip(especial === "nao_compareceu")}`}>🚫 Não compareceu</Button>}
             </div>
           </section>
 
-          {sit && (
-            <section>
-              <Label className="text-sm font-semibold">3 · Próximo passo</Label>
-              {sit.passos.length > 1 && (
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {sit.passos.map((p) => (
-                    <button key={p.id} type="button" onClick={() => setPassoId(p.id)} className={card(passo?.id === p.id)}>
-                      <span className="block text-sm font-semibold">{p.emoji} {p.label}</span>
-                      <span className="block text-[11px] text-muted-foreground">{NOME_ETAPA[p.destino || ""]}{p.tarefa ? " + tarefa" : ""}{p.descarte ? " · descarte sugerido" : ""}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-              {sit.value === "outras_opcoes" && (
-                <div className="mt-2 space-y-2">
-                  <p className="text-xs text-muted-foreground">Perfil da busca (vira tarefa de busca)</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <input className={inputCls} placeholder="Tipo (apto, casa…)" value={perfil.tipo} onChange={(e) => setPerfil({ ...perfil, tipo: e.target.value })} />
-                    <input className={inputCls} placeholder="Bairro / zona" value={perfil.zona} onChange={(e) => setPerfil({ ...perfil, zona: e.target.value })} />
-                    <input className={inputCls} placeholder="Quartos" value={perfil.quartos} onChange={(e) => setPerfil({ ...perfil, quartos: e.target.value })} />
-                    <input className={inputCls} placeholder="Valor até" value={perfil.valor} onChange={(e) => setPerfil({ ...perfil, valor: e.target.value })} />
-                  </div>
-                  <p className="pt-1 text-xs font-medium">Mandar para a etapa:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {DESTINOS_OUTRAS.map((d) => (
-                      <button key={d.tipo} type="button" onClick={() => setDestinoOutras(d.tipo)} className={chip(destinoOutras === d.tipo)}>{d.label}</button>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {passo && precisaData && (
-                <div className="mt-3">
-                  <p className="text-xs font-medium">Quando?</p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                    {QUANDO.map((q) => {
-                      const d = hojeMaisBRT(q.dias);
-                      return <button key={q.label} type="button" onClick={() => setDataProxima(d)} className={chip(dataProxima === d)}>{q.label}</button>;
-                    })}
-                    <input type="date" aria-label="Data do próximo passo" min={hojeBRT} value={dataProxima} onChange={(e) => setDataProxima(e.target.value)}
-                      className="h-9 rounded-full border border-input bg-background px-3 text-xs" />
-                  </div>
-                </div>
-              )}
-            </section>
-          )}
+          {sit && <fieldset disabled={submitting} className="space-y-4 min-w-0">
+            <PassosVisita sit={sit} passo={passo} onPasso={id => { setPassoId(id); setJornada(undefined); }} perfil={perfil} onPerfil={setPerfil} destino={destino || destinoOutras} onDestino={setDestinoOutras} data={dataProxima} onData={setDataProxima} novaData={novaData} novaHora={novaHora} onNovaData={setNovaData} onNovaHora={setNovaHora} />
+            {passo && <DestinoVisita destino={destino} leadId={leadId} jornada={jornada} onJornada={setJornada} descarte={descarte} onDescarte={setDescarte} />}
+          </fieldset>}
 
           {especial === "reagendar" && (
             <section className="grid grid-cols-2 gap-2">
               <div>
                 <Label className="text-xs">Nova data</Label>
-                <input type="date" aria-label="Nova data" min={hojeBRT} value={novaData} onChange={(e) => setNovaData(e.target.value)} className={`mt-1 ${inputCls}`} />
+                <DataBRVisita label="Nova data" min={hojeBRT} value={novaData} onChange={setNovaData} />
               </div>
               <div>
                 <Label className="text-xs">Novo horário</Label>
@@ -261,6 +244,7 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
         </div>
 
         <div className="sticky bottom-0 -mx-6 mt-2 space-y-2 border-t bg-background px-6 pb-[calc(1rem+var(--sab,0px))] pt-3">
+          {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
           {resumo && <p className="rounded-lg bg-primary/10 px-3 py-2 text-xs">✅ {resumo}</p>}
           {faltas.length > 0 && (resultado || obs) && <p className="text-xs font-medium text-destructive">Falta: {faltas.join(", ")}.</p>}
           <Button className="h-12 w-full gap-2 text-base" disabled={!resultado || faltas.length > 0 || submitting} onClick={handleSubmit}>

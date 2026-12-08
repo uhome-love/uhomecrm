@@ -15478,6 +15478,7 @@ export type Database = {
           origem: string
           origem_detalhe: string | null
           pipeline_lead_id: string | null
+          pos_visita_registro: Json | null
           responsavel_visita: string | null
           resposta_at: string | null
           resposta_texto: string | null
@@ -15529,6 +15530,7 @@ export type Database = {
           origem?: string
           origem_detalhe?: string | null
           pipeline_lead_id?: string | null
+          pos_visita_registro?: Json | null
           responsavel_visita?: string | null
           resposta_at?: string | null
           resposta_texto?: string | null
@@ -15579,6 +15581,7 @@ export type Database = {
           origem?: string
           origem_detalhe?: string | null
           pipeline_lead_id?: string | null
+          pos_visita_registro?: Json | null
           responsavel_visita?: string | null
           resposta_at?: string | null
           resposta_texto?: string | null
@@ -19835,6 +19838,10 @@ export type Database = {
         }
         Returns: Json
       }
+      registrar_resultado_visita: {
+        Args: { p_dados: Json; p_visita_id: string }
+        Returns: Json
+      }
       rejeitar_lead: {
         Args: { p_corretor_id: string; p_lead_id: string; p_motivo?: string }
         Returns: Json
@@ -20143,6 +20150,16 @@ export type Database = {
       rpc_placar_do_dia: { Args: Record<PropertyKey, never>; Returns: Json }
       rpc_placar_mutirao: { Args: { p_sessao_id?: string }; Returns: Json }
       rpc_placar_natal: { Args: Record<PropertyKey, never>; Returns: Json }
+      rpc_termometro_visitas: {
+        Args: {
+          p_corretor?: string
+          p_fim: string
+          p_gerente?: string
+          p_inicio: string
+          p_produto?: string
+        }
+        Returns: Json
+      }
       selecionar_reengajamento_base: {
         Args: { p_filtro: Json; p_limit?: number }
         Returns: {

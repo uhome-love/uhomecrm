@@ -29,8 +29,8 @@ export const SITUACOES: SituacaoConfig[] = [
   {
     value: "quer_avancar", resultado: "gostou_quer_proposta", label: "Quer avançar", emoji: "🚀", desc: "pronto para proposta",
     passos: [
-      { id: "montar_proposta", label: "Montar proposta", emoji: "📝", tarefa: "Montar proposta", destino: "pos_visita" },
-      { id: "juntar_documentos", label: "Juntar documentos", emoji: "📂", tarefa: "Juntar documentos do cliente", destino: "pos_visita" },
+      { id: "montar_proposta", label: "Montar proposta", emoji: "📝", tarefa: null, destino: "proposta" },
+      { id: "juntar_documentos", label: "Juntar documentos", emoji: "📂", tarefa: null, destino: "documentacao" },
       { id: "retorno", label: "Retornar contato", emoji: "📞", tarefa: "Retornar contato", destino: "pos_visita" },
     ],
   },
@@ -39,7 +39,7 @@ export const SITUACOES: SituacaoConfig[] = [
     passos: [
       { id: "retorno", label: "Retornar contato", emoji: "📞", tarefa: "Retornar contato", destino: "pos_visita" },
       { id: "material", label: "Mandar material/simulação", emoji: "📄", tarefa: "Mandar material/simulação", destino: "pos_visita" },
-      { id: "nova_visita", label: "Agendar nova visita", emoji: "🏠", tarefa: "Agendar nova visita", destino: "pos_visita" },
+      { id: "nova_visita", label: "Agendar nova visita", emoji: "🏠", tarefa: null, destino: "visita" },
     ],
   },
   {
@@ -53,7 +53,7 @@ export const SITUACOES: SituacaoConfig[] = [
     passos: [
       { id: "followup", label: "Follow-up futuro", emoji: "⏰", tarefa: "Follow-up futuro", destino: "pos_visita" },
       { id: "atendimento", label: "Voltar ao Atendimento", emoji: "↩️", tarefa: "Mandar outras opções", destino: "qualificacao" },
-      { id: "descartar", label: "Descartar", emoji: "🗑️", tarefa: null, destino: "pos_visita", descarte: true },
+      { id: "descartar", label: "Descartar", emoji: "🗑️", tarefa: null, destino: "descarte", descarte: true },
     ],
   },
 ];
@@ -67,6 +67,7 @@ export const DESTINOS_OUTRAS: { tipo: string; label: string }[] = [
 export const NOME_ETAPA: Record<string, string> = {
   pos_visita: "Pós-Visita", qualificacao: "Atendimento", aquecimento: "Aquecimento",
   visita: "Visita marcada",
+  proposta: "Proposta", documentacao: "Documentação", descarte: "Descarte",
 };
 
 export function situacaoDe(v: string | null | undefined) {

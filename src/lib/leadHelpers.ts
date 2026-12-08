@@ -2,6 +2,7 @@
 // leadHelpers — utilitários compartilhados do drawer de lead
 // ─────────────────────────────────────────────────────────────────
 import { parseDateBRTSafe } from "@/lib/utils";
+import { lerSituacaoPosVisita } from "@/lib/posVisita";
 
 /** "Kizye Anacleto" → "KA"; "Maria" → "MA"; "" → "?" */
 export function getInitials(nome: string | null | undefined): string {
@@ -155,6 +156,7 @@ export function getLeadSubstatusBadge(
     }
 
     case "qualificacao": {
+      if (f.situacao_pos_visita === "outras_opcoes") return { label: "🔎 Quer ver mais imóveis", className: `${PILL_BASE} bg-primary/10 text-primary` };
       const map: Record<string, SubstatusBadge> = {
         contato_inicial: { label: "📞 Contato inicial", className: PILL.indigo },
         qualificacao: { label: "🧭 Qualificação", className: PILL.purple },
@@ -208,6 +210,8 @@ export function getLeadSubstatusBadge(
     }
 
     case "pos_visita": {
+      const situacao = lerSituacaoPosVisita(f);
+      if (situacao) return { label: `${situacao.emoji} ${situacao.label}`, className: `${PILL_BASE} bg-primary/10 text-primary` };
       if (f.interesse === "alto") return { label: "🔥 Alto", className: PILL.red };
       if (f.interesse === "medio") return { label: "🟡 Médio", className: PILL.amber };
       if (f.interesse === "baixo") return { label: "❄️ Baixo", className: PILL.zinc };

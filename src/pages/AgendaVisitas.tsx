@@ -22,7 +22,7 @@ import { useVisitas, STATUS_LABELS, type Visita, type VisitaStatus } from "@/hoo
 import { useUserRole } from "@/hooks/useUserRole";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { bucketVisitasCanonico, type VisitaKpiRow } from "@/lib/visitaKpis";
 import VisitaForm from "@/components/visitas/VisitaForm";
 import type { FeedbackExtra } from "@/lib/registrarResultadoVisita";
@@ -273,7 +273,7 @@ function VisitaCompactCard({
             <Check size={14} strokeWidth={2.5} />
           </button>
         )}
-        {visita.status !== "no_show" && (
+        {visita.status !== "no_show" && !visita.pos_visita_registro && (
           <button
             onClick={(e) => { e.stopPropagation(); onMarkNoShow(visita.id); }}
             className="w-9 h-9 md:w-7 md:h-7 flex items-center justify-center rounded-full md:rounded-md hover:bg-danger-500/10 text-danger-500 transition-colors"
@@ -283,7 +283,7 @@ function VisitaCompactCard({
             <XCircle size={14} strokeWidth={2} />
           </button>
         )}
-        {isDone && (
+        {isDone && !visita.pos_visita_registro && (
           <button
             onClick={(e) => { e.stopPropagation(); onReabrir(visita.id); }}
             className="w-9 h-9 md:w-7 md:h-7 flex items-center justify-center rounded-full md:rounded-md hover:bg-primary/10 text-primary transition-colors"
@@ -461,6 +461,7 @@ function WeekBoard({
 
 /* ═══════ MAIN PAGE ═══════ */
 export default function AgendaVisitas() {
+  const cache = useQueryClient();
   const isMobile = useIsMobile();
   const { isAdmin, isGestor } = useUserRole();
   const { integration, connect, disconnect, connecting, disconnecting } = useCalendarIntegration();
@@ -702,8 +703,9 @@ export default function AgendaVisitas() {
   const handleResultadoSubmit = useCallback(async (resultado: ResultadoVisita, observacoes?: string, feedback?: FeedbackExtra) => {
     if (!resultadoVisita) return;
     await registrarResultadoVisita(resultadoVisita, resultado, observacoes, feedback, { updateVisita, updateStatus, userId: user?.id });
+    await Promise.all([cache.invalidateQueries({ queryKey: ["visitas"] }), cache.invalidateQueries({ queryKey: ["pipeline-leads"] }), cache.invalidateQueries({ queryKey: ["pipeline-tarefas"] }), cache.invalidateQueries({ queryKey: ["termometro-visitas"] })]);
     setResultadoVisita(null);
-  }, [resultadoVisita, updateVisita, updateStatus, user]);
+  }, [resultadoVisita, updateVisita, updateStatus, user, cache]);
 
   const showCorretor = isAdmin || isGestor || !showOnlyMine;
   const showWeekCalendar = period === "hoje" || period === "semana" || period === "proxima-semana";
@@ -1085,7 +1087,7 @@ export default function AgendaVisitas() {
       )}
 
       {resultadoVisita && (
-        <VisitaResultadoDialog open={!!resultadoVisita} onClose={() => setResultadoVisita(null)} onSubmit={handleResultadoSubmit} defaultResultado={resultadoInicial} nomeCliente={resultadoVisita.nome_cliente} dataVisita={resultadoVisita.data_visita} horaVisita={resultadoVisita.hora_visita} />
+        <VisitaResultadoDialog open={!!resultadoVisita} onClose={() => setResultadoVisita(null)} onSubmit={handleResultadoSubmit} defaultResultado={resultadoInicial} nomeCliente={resultadoVisita.nome_cliente} dataVisita={resultadoVisita.data_visita} horaVisita={resultadoVisita.hora_visita} leadId={resultadoVisita.pipeline_lead_id} />
       )}
 
       <VisitasCobrancaDialog

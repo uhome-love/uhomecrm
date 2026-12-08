@@ -16,9 +16,10 @@ import type { EmpreendimentoVenda } from "@/hooks/useConfirmarVenda";
 import { DocumentosChecklist } from "./DocumentosChecklist";
 import { ContratoIntermediacao } from "./ContratoIntermediacao";
 import { toast } from "sonner";
+import type { JornadaPreparada } from "@/components/visitas/resultado/contrato";
 
-interface Props { leadId: string; etapaId: string; tipo: string; mover?: boolean; onSaved: () => void; onCancel: () => void }
-export function JornadaNegocioForm({ leadId, etapaId, tipo, mover = true, onSaved, onCancel }: Props) {
+interface Props { leadId: string; etapaId: string; tipo: string; mover?: boolean; onSaved: () => void; onCancel: () => void; onPrepare?: (dados: JornadaPreparada) => void }
+export function JornadaNegocioForm({ leadId, etapaId, tipo, mover = true, onSaved, onCancel, onPrepare }: Props) {
   const dados = useJornadaNegocio(leadId);
   const cache = useQueryClient();
   const [empId, setEmpId] = useState("");
@@ -52,6 +53,10 @@ export function JornadaNegocioForm({ leadId, etapaId, tipo, mover = true, onSave
   }, [dados.data, dados.isFetching, contrato]);
 
   async function salvar() {
+    if (onPrepare) {
+      onPrepare({ empreendimentoId: empId, unidade: unidade.trim(), valorProposta: parseCurrencyToNumber(valor), status, documentos, previsaoAssinatura: previsao || null, observacao: obs.trim() });
+      return;
+    }
     if (lock.current) return;
     lock.current = true; setSaving(true); setErro("");
     try {
@@ -78,14 +83,14 @@ export function JornadaNegocioForm({ leadId, etapaId, tipo, mover = true, onSave
     <div className="flex items-center gap-2"><FileText className="size-5 text-primary" /><h3 className="font-semibold">{contrato ? "Contrato" : tipo === "documentacao" ? "Documentação" : "Proposta"}</h3></div>
     <p className="text-sm text-muted-foreground">{dados.data?.lead.nome}</p>
     <fieldset disabled={saving} className="space-y-5 min-w-0">
-      <div className="space-y-1.5"><Label>Situação {contrato ? "do contrato" : "da negociação"}</Label><Select value={status} onValueChange={setStatus} disabled={saving}><SelectTrigger aria-label="Situação da jornada"><SelectValue /></SelectTrigger><SelectContent>{options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select></div>
-      <PropostaCampos empreendimentos={[...(dados.data?.empreendimentos ?? []), ...extras.filter(x => !dados.data?.empreendimentos.some(e => e.id === x.id))]} empreendimentoId={empId} onEmpreendimento={setEmpId} onCriado={e => setExtras(l => [...l, e])} unidade={unidade} onUnidade={setUnidade} valor={valor} onValor={setValor} disabled={saving} />
+      <div className="space-y-1.5"><Label>Situação {contrato ? "do contrato" : "da negociação"}</Label>{onPrepare ? <div className="flex flex-wrap gap-2">{options.map(o => <Button key={o.value} type="button" variant={status === o.value ? "default" : "outline"} size="sm" className="h-auto min-h-10 whitespace-normal" onClick={() => setStatus(o.value)}>{o.label}</Button>)}</div> : <Select value={status} onValueChange={setStatus} disabled={saving}><SelectTrigger aria-label="Situação da jornada"><SelectValue /></SelectTrigger><SelectContent>{options.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent></Select>}</div>
+      <PropostaCampos empreendimentos={[...(dados.data?.empreendimentos ?? []), ...extras.filter(x => !dados.data?.empreendimentos.some(e => e.id === x.id))]} empreendimentoId={empId} onEmpreendimento={setEmpId} onCriado={e => setExtras(l => [...l, e])} unidade={unidade} onUnidade={setUnidade} valor={valor} onValor={setValor} disabled={saving} inlinePicker={!!onPrepare} />
       {tipo === "documentacao" && <DocumentosChecklist value={documentos} onChange={setDocumentos} disabled={saving} />}
       {contrato && <><div className="space-y-1.5"><Label htmlFor="jornada-previsao">Previsão de assinatura</Label><Input type="date" id="jornada-previsao" value={previsao} onChange={e => setPrevisao(e.target.value)} /></div><ContratoIntermediacao leadId={leadId} /></>}
       <div className="space-y-1.5"><Label htmlFor="jornada-obs">{contrato ? "Observação" : "Condições / observação"}</Label><Textarea id="jornada-obs" value={obs} onChange={e => setObs(e.target.value)} rows={2} maxLength={5000} /></div>
     </fieldset>
     {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
     {!valido && !saving && <p className="text-sm text-muted-foreground">Para salvar, preencha empreendimento{tipo === "documentacao" ? "" : ", unidade e valor"}.</p>}
-    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" onClick={onCancel} disabled={saving}>Cancelar</Button><Button onClick={() => void salvar()} disabled={saving || !valido}>{saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Save className="mr-2 size-4" />}{contrato ? "Salvar contrato" : tipo === "documentacao" ? "Salvar conferência" : "Salvar proposta"}</Button></div>
+    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button variant="outline" onClick={onCancel} disabled={saving}>Cancelar</Button><Button onClick={() => void salvar()} disabled={saving || !valido}>{saving ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Save className="mr-2 size-4" />}{onPrepare ? "Confirmar dados do próximo passo" : contrato ? "Salvar contrato" : tipo === "documentacao" ? "Salvar conferência" : "Salvar proposta"}</Button></div>
   </div>;
 }

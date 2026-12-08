@@ -6,6 +6,7 @@ import {
   NEGOCIACAO_SUBSTATUS, CONTRATO_SUBSTATUS, type SubstatusOption,
 } from "@/lib/leadHelpers";
 import type { SortableTarefa } from "@/lib/pipelineSortOrder";
+import { POS_VISITA_SITUACOES, posVisitaDesatualizada } from "@/lib/posVisita";
 
 export type StageSort =
   | "padrao" | "mais_recente" | "mais_antigo" | "sem_contato" | "mais_atualizado" | "mais_atrasado";
@@ -47,6 +48,7 @@ export function substatusDaEtapa(tipo: string | null | undefined, nome?: string 
   { campo: string; opcoes: SubstatusOption[] } | null {
   const t = (tipo ?? "").toLowerCase();
   const n = (nome ?? "").toLowerCase();
+  if (t === "pos_visita") return { campo: "situacao_pos_visita", opcoes: [...POS_VISITA_SITUACOES, { value: "desatualizada", label: "Situação desatualizada (3 dias)" }] };
   if (t.includes("qualific") || n.includes("qualifica")) return { campo: "status_atendimento", opcoes: QUALIFICACAO_SUBSTATUS };
   if (n.includes("aquecimento")) return { campo: "prazo", opcoes: AQUECIMENTO_SUBSTATUS };
   if (t.startsWith("visita") || n.startsWith("visita")) return { campo: "status_visita", opcoes: VISITA_SUBSTATUS };
@@ -68,7 +70,7 @@ export function applyStageView<T extends L>(
     out = out.filter((l) => {
       const fs = (l.flag_status ?? {}) as Record<string, unknown>;
       const v = fs[campo];
-      return v != null && view.sub.includes(String(v));
+      return (v != null && view.sub.includes(String(v))) || (campo === "situacao_pos_visita" && view.sub.includes("desatualizada") && posVisitaDesatualizada(l.flag_status, l.ultimo_toque_at));
     });
   }
   if (view.sort === "padrao") return out;

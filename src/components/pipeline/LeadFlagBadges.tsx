@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { lerSituacaoPosVisita } from "@/lib/posVisita";
 
 interface Props {
   flagStatus: Record<string, string> | null | undefined;
@@ -61,6 +62,8 @@ const FLAG_CONFIGS: Record<string, Record<string, { label: string; color: string
 
 const LeadFlagBadges = memo(function LeadFlagBadges({ flagStatus, stageTipo }: Props) {
   if (!flagStatus || !stageTipo) return null;
+  const situacao = lerSituacaoPosVisita(flagStatus);
+  if (situacao && (stageTipo === "pos_visita" || (stageTipo === "qualificacao" && situacao.value === "outras_opcoes"))) return <span className="inline-flex rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">{situacao.emoji} {stageTipo === "qualificacao" ? "Quer ver mais imóveis" : situacao.label}</span>;
 
   const badges: { label: string; color: string; bg: string }[] = [];
   const stageConfig = FLAG_CONFIGS[stageTipo];

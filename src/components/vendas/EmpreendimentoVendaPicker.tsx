@@ -14,12 +14,13 @@ interface Props {
   onChange: (id: string) => void;
   empreendimentos: EmpreendimentoVenda[];
   onCriado: (emp: EmpreendimentoVenda) => void;
+  inline?: boolean;
 }
 
 type Tipo = "empreendimento" | "avulso";
 
 /** Campo de empreendimento da venda: busca em todo o cadastro (ativos primeiro) e permite adicionar imóvel avulso/empreendimento novo. */
-export function EmpreendimentoVendaPicker({ value, onChange, empreendimentos, onCriado }: Props) {
+export function EmpreendimentoVendaPicker({ value, onChange, empreendimentos, onCriado, inline }: Props) {
   const [aberto, setAberto] = useState(false);
   const [adicionando, setAdicionando] = useState(false);
   const [tipo, setTipo] = useState<Tipo>("avulso");
@@ -46,6 +47,12 @@ export function EmpreendimentoVendaPicker({ value, onChange, empreendimentos, on
   }
 
   const [busca, setBusca] = useState("");
+
+  if (inline) return <div className="space-y-2">
+    {atual && <p className="text-sm font-medium text-primary">✓ {atual.nome}</p>}
+    <Input aria-label="Buscar empreendimento" placeholder="Buscar empreendimento ou imóvel…" value={busca} onChange={e => setBusca(e.target.value)} />
+    <div className="max-h-40 space-y-1 overflow-y-auto">{empreendimentos.filter(e => !busca || e.nome.toLocaleLowerCase("pt-BR").includes(busca.toLocaleLowerCase("pt-BR"))).slice(0, 20).map(e => <Button key={e.id} type="button" variant={value === e.id ? "secondary" : "ghost"} className="h-auto min-h-10 w-full justify-start whitespace-normal text-left" onClick={() => onChange(e.id)}>{e.nome}</Button>)}</div>
+  </div>;
 
   if (adicionando) {
     return <div className="space-y-2.5 rounded-lg border border-primary/40 bg-primary/5 p-3">

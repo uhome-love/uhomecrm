@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { routeLeadAfterVisita } from "@/lib/visitaResultadoRouting";
 import { createNextTask } from "@/lib/createNextTask";
 import { situacaoDe, NOME_ETAPA } from "@/components/visitas/resultado/situacoes";
+import type { DescartePreparado, JornadaPreparada } from "@/components/visitas/resultado/contrato";
 
 export interface FeedbackExtra {
   objecao?: string;
@@ -19,6 +20,9 @@ export interface FeedbackExtra {
   destino_tipo?: string;
   perfil_busca?: string;
   descarte_sugerido?: boolean;
+  passo_id?: string;
+  jornada?: JornadaPreparada;
+  descarte?: DescartePreparado;
 }
 
 interface Deps {
@@ -43,24 +47,27 @@ export async function registrarResultadoVisita(
     toast.error("A visita ainda não aconteceu. Só é possível registrar resultado depois do horário marcado.");
     throw new Error("visita_futura");
   }
+  if (feedback?.situacao || resultado === "reagendar" || resultado === "nao_compareceu") {
+    const dados = JSON.parse(JSON.stringify({ ...feedback, resultado, observacoes: observacoes?.trim() })) as import("@/integrations/supabase/types").Json;
+    const { data, error } = await supabase.rpc("registrar_resultado_visita", { p_visita_id: visita.id, p_dados: dados });
+    if (error) throw new Error(error.message);
+    if (!data || typeof data !== "object" || Array.isArray(data) || data.ok !== true) throw new Error("O registro não foi confirmado. Tente novamente.");
+    window.dispatchEvent(new CustomEvent("pipeline-reload"));
+    toast.success("Visita e próximo passo registrados.");
+    return;
+  }
   const updates: Partial<Visita> = { resultado_visita: resultado } as Partial<Visita>;
   if (observacoes) {
     updates.observacoes = [visita.observacoes, observacoes].filter(Boolean).join(" | ");
   }
-  if (resultado === "reagendar" && feedback?.nova_data && feedback?.nova_hora) {
-    updates.data_visita = feedback.nova_data;
-    updates.hora_visita = feedback.nova_hora;
-  }
-  await updateVisita(visita.id, updates, true);
+  if (await updateVisita(visita.id, updates, true) === false) throw new Error("Não foi possível salvar o resultado da visita.");
 
-  const statusVisita: VisitaStatus =
-    resultado === "nao_compareceu" ? "no_show" : resultado === "reagendar" ? "marcada" : "realizada";
+  const statusVisita: VisitaStatus = "realizada";
   const feedbackHist = [
     feedback?.situacao
       ? `Situação: ${situacaoDe(feedback.situacao)?.emoji ?? ""} ${situacaoDe(feedback.situacao)?.label ?? feedback.situacao}`.trim()
       : `Resultado: ${RESULTADO_LABELS[resultado] || resultado}`,
     feedback?.temperatura ? `Temperatura: ${TEMPERATURA_LABEL[feedback.temperatura] || feedback.temperatura}` : null,
-    resultado === "reagendar" && feedback?.nova_data ? `Nova data: ${feedback.nova_data.split("-").reverse().join("/")} ${feedback.nova_hora || ""}` : null,
     feedback?.objecao ? `Objeção: ${feedback.objecao}` : null,
     feedback?.passo && !feedback?.proxima_acao ? `Próximo passo: ${feedback.passo}` : null,
     feedback?.perfil_busca ? `Perfil da busca: ${feedback.perfil_busca}` : null,
@@ -68,10 +75,10 @@ export async function registrarResultadoVisita(
     feedback?.proxima_acao ? `Próximo passo: ${feedback.proxima_acao}${feedback.data_proxima_acao ? ` (${feedback.data_proxima_acao.split("-").reverse().join("/")})` : ""}` : null,
     observacoes || null,
   ].filter(Boolean).join(" · ");
-  await updateStatus(visita.id, statusVisita, feedbackHist, userId);
+  if (await updateStatus(visita.id, statusVisita, feedbackHist, userId) === false) throw new Error("Não foi possível confirmar o resultado da visita.");
 
   if (!visita.pipeline_lead_id) return;
-  await routeLeadAfterVisita({
+  const roteado = await routeLeadAfterVisita({
     pipelineLeadId: visita.pipeline_lead_id,
     resultado,
     userId: userId || visita.corretor_id,
@@ -90,6 +97,7 @@ export async function registrarResultadoVisita(
         }
       : undefined,
   });
+  if (roteado === false) throw new Error("Não foi possível atualizar a etapa do cliente. Revise o registro.");
 
   // Próximo passo vira tarefa com data (o corretor e o gerente enxergam).
   if (feedback?.tarefa && feedback?.data_proxima_acao) {
