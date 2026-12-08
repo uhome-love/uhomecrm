@@ -904,6 +904,13 @@
       "when": 1796740647053,
       "tag": "0128_pos_visita_registro_atomico_termometro",
       "breakpoints": true
+    },
+    {
+      "idx": 129,
+      "version": "7",
+      "when": 1796754681708,
+      "tag": "0129_restringir_leitura_avaliacoes_marketplace",
+      "breakpoints": true
     }
   ]
 }
