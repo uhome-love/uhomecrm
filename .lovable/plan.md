@@ -7,7 +7,7 @@
 - Atenção: as rotinas da Fila CEO testam se o nome contém "flow" para o produto Flow. Como "view360_novidade" não contém "flow", não há conflito, mas a regra do View 360 entra antes das outras por segurança.
 
 ## O que vai ser feito
-1. **Cadastrar o empreendimento** "View 360", construtora MGF, ativo, no segmento que você escolher (pergunta aberta). Também a chave "View 360" na Roleta, ativa, com o mesmo segmento. Nenhum corretor é alocado e nada muda na Roleta.
+1. **Cadastrar o empreendimento** "View 360", construtora MGF, ativo, no segmento S4 - MCMV (escolhido por você). Também a chave "View 360" na Roleta, ativa, com o mesmo segmento. Nenhum corretor é alocado e nada muda na Roleta.
 2. **Imagem do disparo**: subir a arte anexada para as imagens de reengajamento e ligar ao modelo `view360_novidade` na tela de disparo.
 3. **Produto do modelo**: ensinar o CRM que modelo com "view360"/"view 360" significa View 360, na tela, na leitura das respostas do WhatsApp e nas três rotinas da Fila CEO, com o mesmo padrão do Open e do Lake Baikal.
 4. **Respostas**: confirmar com teste automático que "Sim, quero informaçoes" vale SIM e "Nao, obrigado" vale NÃO (o "Não" é checado antes do "Sim").
