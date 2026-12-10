@@ -918,6 +918,13 @@
       "when": 1796906951271,
       "tag": "0130_visita_cliente_encerrado_fecha_registro",
       "breakpoints": true
+    },
+    {
+      "idx": 131,
+      "version": "7",
+      "when": 1796928441660,
+      "tag": "0131_reengajamento_view360_produto",
+      "breakpoints": true
     }
   ]
 }

@@ -16,6 +16,7 @@ interface TemplateRule {
 }
 
 const RULES: TemplateRule[] = [
+  { match: (t) => t.includes("view360") || t.includes("view 360") || t.includes("view_360"), empreendimento: "View 360" },
   { match: (t) => t.includes("openarvoredo") || t.includes("open_arvoredo") || t.includes("open arvoredo") || t.includes("opendezembro"), empreendimento: "Open Arvoredo" },
   { match: (t) => t.includes("openbosque") || t.includes("openoutlet") || t.includes("open_bosque") || t.includes("open bosque"), empreendimento: "Open Bosque" },
   { match: (t) => t.includes("lakebaical") || t.includes("lake baical") || t.includes("lakebaikal"), empreendimento: "Lake Baikal" },
