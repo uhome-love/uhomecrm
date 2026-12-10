@@ -1,84 +1,34 @@
-# Auditoria e plano — LIA Hub (somente estudo, nada será construído)
+# View 360 (MGF): cadastro do empreendimento e modelo de reengajamento `view360_novidade`
 
-Nada será construído nem alterado em produção sem aprovação expressa do Lucas depois desta auditoria. A LIA antiga, a Roleta e o Pipeline continuam como estão.
+## O que já foi conferido
+- O View 360 não existe no CRM: a MGF só tem Isla e Flow, os dois inativos. Nenhum apelido ou chave da Roleta cita "View".
+- O modelo `view360_novidade` (Marketing, Português BR) tem imagem no topo, o nome do cliente como variável e os botões "Sim, quero informaçoes" e "Nao, obrigado". Ele ainda está em "Enviar para análise" no Meta.
+- O CRM reconhece o produto de um modelo pelo nome em três lugares: a tela de disparo, a leitura das respostas no WhatsApp e as três rotinas que mandam o lead para a Fila CEO (pipeline, Base Única, Oferta Ativa). Hoje nenhum deles conhece "view360".
+- Atenção: as rotinas da Fila CEO testam se o nome contém "flow" para o produto Flow. Como "view360_novidade" não contém "flow", não há conflito, mas a regra do View 360 entra antes das outras por segurança.
 
-## 1. O que já existe (conferido nesta rodada)
+## O que vai ser feito
+1. **Cadastrar o empreendimento** "View 360", construtora MGF, ativo, no segmento que você escolher (pergunta aberta). Também a chave "View 360" na Roleta, ativa, com o mesmo segmento. Nenhum corretor é alocado e nada muda na Roleta.
+2. **Imagem do disparo**: subir a arte anexada para as imagens de reengajamento e ligar ao modelo `view360_novidade` na tela de disparo.
+3. **Produto do modelo**: ensinar o CRM que modelo com "view360"/"view 360" significa View 360, na tela, na leitura das respostas do WhatsApp e nas três rotinas da Fila CEO, com o mesmo padrão do Open e do Lake Baikal.
+4. **Respostas**: confirmar com teste automático que "Sim, quero informaçoes" vale SIM e "Nao, obrigado" vale NÃO (o "Não" é checado antes do "Sim").
+5. **Regras de destino** (as atuais, sem mudança):
+   - lead ativo com dono continua com o corretor, que recebe o aviso na tela;
+   - lead estagnado, descartado ou arquivado vai para a Fila CEO com produto View 360, sem avisar o antigo dono;
+   - lead da Base Única sem dono ativo vai para a Fila CEO com produto View 360;
+   - o histórico do disparo e a anotação no lead ficam atualizados;
+   - Pipeline ativo só dispara até Aquecimento.
 
-```text
-Peça                         Situação            O que fazer
-lia-chat (113 mil carac.)    viva até 18/11      isolar; usar só como fonte de regras/exemplos
-lia-brain (+prompt, travas)  geração 2, parada   reaproveitar ideias de "travas"; não o código
-lia-whatsapp / lia-webhook   Evolution, Canoas   desligar só no fim da migração
-lia-followup / lia-cron      cadências antigas   inventariar e congelar
-lia-reengajar-* / recupera   reengajamento Lia   comparar com Central de Reengajamento
-lia-laboratorio/modo-teste   simulação           reaproveitar o conceito no Laboratório
-ia_* (42 leads, última       caixa isolada, morta backup e arquivar
-  mensagem 09/08)
-lia_conversas (3.519,        histórico real      exportar para treino e métricas
-  última 18/11), lia_estado (255)
-lia_acervo (9) / lia_produtos conhecimento curto  migrar para fichas com dono e validade
-homi_documents (514)/chunks   base HOMI           fonte de conhecimento de produto (leitura)
-src/components/lia-hub (40)  painel da Lia no CRM reaproveitar telas como referência visual
-/lia-teste (LiaTeste.tsx)    tela de teste       manter até o Hub ter Laboratório
-whatsapp-webhook, Central    reengajamento real  continua no UhomeSales (dono de lead)
-  de Reengajamento, templates
-AgendaVisitas, registrar_    visitas e pós-visita fonte oficial da agenda; Hub só consulta/reserva
-  resultado_visita
-Materiais (/materiais)        links por produto   fonte para "material só por função"
-uhome-ia-core, whatsapp-     respostas automáticas revisar e desligar se não usados
-  ai-reply                    antigas
-```
+## Validação antes de entregar
+- Testes automáticos dos rótulos dos botões e do reconhecimento do produto.
+- Simulação dos três cenários (dono ativo, estagnado/descartado e Base Única) dentro de uma transação desfeita no fim, sem alterar lead real.
+- Conferir no Meta se o modelo foi aprovado, sem disparar.
+- Conferir a tela de disparo no computador e no celular (390px).
 
-Problemas confirmados por diagnóstico anterior: três LIAs empilhadas, prompt gigante no código, marcador [[midia:...]] vazando (35 casos), geração 2 nunca enviou, identidade por últimos 8 dígitos do telefone.
+## Detalhes técnicos
+- Dados: insert em `empreendimentos_canonicos` e `roleta_campanhas`.
+- Migration única (0131): acrescenta o ramo `v_is_view360` em `reativar_lead_para_fila_ceo`, `reativar_base_lead_para_fila_ceo` e `reativar_oferta_ativa_para_fila_ceo`, gravando `empreendimento`, `campanha` e `empreendimento_canonico_id` do View 360. Hoje já houve 1 migration; esta seria a 2ª e última do dia, dentro do horário.
+- Código: `src/lib/reengajamentoEmpreendimento.ts`, `supabase/functions/whatsapp-webhook/index.ts` (`empreendimentoFromTemplate` + `TEMPLATE_HEADER_IMAGES`), `src/components/central-nutricao/DisparoCustomizadoCard.tsx` (URL da arte em `campaign-images/reengajamento/view360-novidade.png`); testes em `src/test/`.
+- Publicar `whatsapp-webhook`; a arte na tela depende de publicar o app.
 
-## 2. Hub separado x dentro do CRM
-
-Recomendação: **projeto Lovable separado, com banco próprio**, conectado ao UhomeSales por API e eventos.
-
-- Separado. Prós: isolamento real (hoje preview e produção usam o mesmo banco), kill switch sem risco à Roleta, custo de IA medido à parte, testes sem tocar indicadores nem Meta. Contras: contratos de integração para construir, dois lugares para publicar, uma camada de sincronização.
-- Dentro do CRM. Prós: mais rápido no começo, menos integração. Contras: repete o problema das três LIAs, mistura conversa com funil, qualquer erro afeta a operação, difícil homologar isolado.
-- Custos: o separado pede 1 projeto e 1 backend a mais (uso baixo no piloto); a IA custa o mesmo nos dois.
-
-## 3. Protótipo navegável proposto (só desenho, com dados de exemplo)
-
-1. Conversas ao vivo: lista com etapa da conversa, produto, tempo sem resposta e botões Assumir, Pausar e Devolver à LIA.
-2. Fila de SLA: repasses esperando aceite do corretor, com cronômetro e alerta à supervisão.
-3. Agenda: horários por produto e capacidade, reservas temporárias com expiração e confirmações.
-4. Conhecimento/fichas: ficha por produto com dono, validade e status (rascunho, validada, vencida).
-5. Materiais: o que pode ser enviado por produto, com o histórico de envios.
-6. Cadências e campanhas: follow-up, nutrição, reengajamento e reativação, com templates Meta e vencimento.
-7. Laboratório: conversas simuladas, roteiros de teste e avaliação por intenção.
-8. Métricas: visitas marcadas e realizadas, custo por visita realizada e grupo controle.
-9. Configurações: horários, produtos do piloto, kill switch geral e por produto.
-
-O desenho é feito primeiro e só segue depois que o Lucas aprovar.
-
-## 4. Contratos com o UhomeSales
-
-- Eventos do CRM para o Hub: lead criado (lead_id e telefone normalizado), lead mudou de dono ou etapa, visita marcada, remarcada, cancelada ou realizada, opt-out, lead descartado ou arquivado.
-- Comandos do Hub para o CRM (API, sem escrita direta): registrar atendimento da LIA, pedir reserva de horário, confirmar visita, transferir ao corretor, registrar opt-out, anexar resumo da conversa.
-- Regras: versão no contrato, chave de idempotência por evento, eventos fora de ordem ordenados por versão do lead, reconciliação diária, opt-out processado primeiro, credencial de servidor com escopo mínimo, log de auditoria, nada de dados de clientes reais na homologação.
-- Leituras: produtos ativos, fichas, materiais, disponibilidade de agenda, situação do lead.
-
-## 5. Riscos, dependências e perguntas ao Lucas
-
-- Riscos: templates vencem em 18/12, SLA de aceite do corretor (56% sem resposta em outubro), material errado enviado, conflito de agenda, custo de IA, conversa da LIA em paralelo com o corretor.
-- Dependências: conta 360dialog e número oficial, aprovação dos templates, fichas do Bosque e do Arvoredo validadas pelo Homi, regra de capacidade da agenda.
-- Perguntas:
-  1. Aprova o Hub como projeto separado?
-  2. Qual número de WhatsApp será usado no piloto, novo ou atual?
-  3. Quanto tempo o corretor tem para aceitar o repasse e quem recebe o alerta?
-  4. Quem é o dono de cada ficha?
-  5. Qual o teto de custo mensal de IA?
-  6. Os textos novos dos templates estão aprovados para envio à Meta?
-
-## 6. Backlog em fases (cada uma só começa com aprovação)
-
-- Fase -1, templates: enviar os textos aprovados à Meta. Aceite: templates aprovados antes de 18/12. Fica fora: a LIA nova.
-- Fase 0, fundação: projeto novo, papéis, kill switch, contrato v1 em modo leitura e backup verificável da LIA antiga. Aceite: Hub lê produtos e leads de teste sem escrever no CRM. Fica fora: IA e WhatsApp.
-- Fase 1, inteligência básica: fichas, saída estruturada validada e regras da casa. Aceite: o Laboratório passa nos roteiros sem tabela, sem simulação e sem marcadores. Fica fora: envio real.
-- Fase 2, execução comercial: agenda com reserva, materiais por função e transferência ao corretor. Aceite: testes de conflito e expiração aprovados. Fica fora: piloto.
-- Fase 3, supervisão: conversas ao vivo, Assumir/Pausar e fila de SLA. Aceite: supervisor assume em menos de 10 segundos. Fica fora: métricas avançadas.
-- Fase 4, laboratório e testes: banco de casos e avaliação comportamental. Aceite: aprovação do ChatGPT e do Homi.
-- Fase 5, modo sombra: a LIA propõe respostas sem enviar, sobre leads reais. Aceite: concordância mínima definida pelo Lucas. Fica fora: envio.
-- Fase 6, piloto Bosque/Arvoredo: envio real com grupo controle por 30 dias ou mais. Aceite: custo e conversão em visitas realizadas. Depois da estabilidade e com autorização, a LIA antiga é desligada e removida.
+## Fora deste plano
+- Leads do Meta (formulários/campanhas View 360) e regra de Roleta/Fila CEO obrigatória para o produto: só se você pedir.
