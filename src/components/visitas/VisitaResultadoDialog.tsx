@@ -10,6 +10,7 @@ import type { DescartePreparado, JornadaPreparada } from "./resultado/contrato";
 import { isTaskDateTooFar } from "@/lib/taskScheduling";
 import { DataBRVisita } from "./resultado/DataBRVisita";
 import { Loader2, ClipboardCheck } from "lucide-react";
+import { useClienteEncerrado } from "./resultado/useClienteEncerrado";
 
 export type ResultadoVisita =
   | "gostou_quer_proposta"
@@ -88,6 +89,7 @@ const inputCls = "flex h-11 w-full rounded-lg border border-input bg-background 
 
 export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCliente, defaultResultado, blocking, subtitulo, dataVisita, horaVisita, leadId }: Props) {
   const visitaFutura = visitaAindaNaoAconteceu(dataVisita, horaVisita);
+  const encerrado = useClienteEncerrado(open ? leadId : null);
   const [especial, setEspecial] = useState<"reagendar" | "nao_compareceu" | null>(null);
   const [situacao, setSituacao] = useState<SituacaoVisita | null>(null);
   const [passoId, setPassoId] = useState("");
@@ -170,7 +172,8 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
     if (open && blocking) window.dispatchEvent(new Event("uhome:fechar-paineis"));
   }, [open, blocking]);
 
-  const resumo = especial === "reagendar" ? `Vai para ${NOME_ETAPA.visita}${novaData ? ` em ${novaData.split("-").reverse().join("/")} ${novaHora}` : ""}`
+  const resumo = encerrado && especial !== "reagendar" && (especial || (sit && passo)) ? "Cliente já encerrado — o registro só fecha a visita (etapa mantida)"
+    : especial === "reagendar" ? `Vai para ${NOME_ETAPA.visita}${novaData ? ` em ${novaData.split("-").reverse().join("/")} ${novaHora}` : ""}`
     : especial === "nao_compareceu" ? "Vai para Aquecimento + follow-up"
     : sit && passo ? `Vai para ${destino === "descarte" && descarte.tipo === "definitivo" ? "Arquivo (inativação definitiva)" : NOME_ETAPA[destino || "pos_visita"] || destino} · ${sit.label}${passo.tarefa ? ` · Tarefa: ${passo.tarefa}${dataProxima ? ` em ${dataProxima.split("-").reverse().join("/")}` : ""}` : ""}`
     : null;

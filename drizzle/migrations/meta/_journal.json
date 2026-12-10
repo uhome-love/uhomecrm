@@ -911,6 +911,13 @@
       "when": 1796754681708,
       "tag": "0129_restringir_leitura_avaliacoes_marketplace",
       "breakpoints": true
+    },
+    {
+      "idx": 130,
+      "version": "7",
+      "when": 1796906951271,
+      "tag": "0130_visita_cliente_encerrado_fecha_registro",
+      "breakpoints": true
     }
   ]
 }
