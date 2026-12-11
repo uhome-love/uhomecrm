@@ -1,8 +1,8 @@
-# Inativar Gustavo Niz e conferir telas com corretores inativos
+# Inativar Gustavo Niz e Wendel Flores e conferir telas com corretores inativos
 
 ## Situação conferida hoje
 - Gustavo Niz: ativo no cadastro, na equipe do Bruno Schuler, com 55 leads não arquivados em nome dele.
-- Wendel Flores: ativo, na equipe do Gabriel Vieira, com 7 leads. Só entra se o Lucas confirmar que também saiu.
+- Wendel Flores: ativo, na equipe do Gabriel Vieira, com 7 leads. Lucas confirmou que também saiu.
 - Foco Corretores já esconde quem está inativo; ele aparece porque ainda está ativo.
 
 ## Fase 1 — Inativar Gustavo Niz (mesmo caminho usado com o Lucas Johnson)
@@ -16,6 +16,9 @@
 8. Conferir por consulta: zero leads ativos, tarefas e visitas no nome do Gustavo.
 
 Vendas e VGV antigas continuam no nome dele (histórico, equipe da época).
+
+## Fase 1b — Inativar Wendel Flores
+Mesmos 8 passos da Fase 1, com tudo passando para o gerente Gabriel Vieira e aviso no sino para ele.
 
 ## Fase 2 — Conferência das telas (somente leitura, depois plano próprio se achar falha)
 Conferir se quem está inativo some de: Foco Corretores, Roleta (credenciamento e fila), filtros de corretor do Pipeline, atribuir lead/Fila CEO, Equipes, painéis CEO/gerente/diretora, placar da TV, rankings, Oferta Ativa/Arena, Agenda de Visitas, Tarefas e Relatórios (histórico pode mostrar, seleção não).
