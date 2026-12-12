@@ -76,6 +76,7 @@ const FERIADOS_LIBERADOS = [
   "2026-11-02",
   "2026-11-15",
   "2026-12-25",
+  "2027-01-01",
 ];
 
 function isHolidayBRT(): boolean {
@@ -340,7 +341,7 @@ export default function RoletaStatusBar() {
     try {
       const { data, error } = await supabase.rpc("credenciar_por_alocacao", { p_janela: janelaDb });
       if (error) throw error;
-      const res = data as { success: boolean; error?: string; message?: string };
+      const res = data as { success: boolean; error?: string; message?: string; status?: string };
       if (!res?.success) {
         toast.error(res?.error || "Falha ao credenciar");
         setSaving(false);
@@ -351,7 +352,11 @@ export default function RoletaStatusBar() {
       setCredModalOpen(false);
       setSaving(false);
       const jCfg = JANELAS_CONFIG.find(j => j.key === janela)!;
-      toast.success(`Credenciamento enviado para ${jCfg.emoji} ${jCfg.label}! Aguardando aprovação do CEO ⏳`);
+      if (res.status === "aprovado" && res.message) {
+        toast.success(res.message);
+      } else {
+        toast.success(`Credenciamento enviado para ${jCfg.emoji} ${jCfg.label}! Aguardando aprovação do CEO ⏳`);
+      }
     } catch (e: any) {
       console.error("Credenciamento error:", e);
       toast.error(`Erro ao salvar credenciamento: ${e.message || String(e)}`);

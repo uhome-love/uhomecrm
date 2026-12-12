@@ -925,6 +925,20 @@
       "when": 1796928441660,
       "tag": "0131_reengajamento_view360_produto",
       "breakpoints": true
+    },
+    {
+      "idx": 132,
+      "version": "7",
+      "when": 1797106768774,
+      "tag": "0132_roleta_home_office_recesso",
+      "breakpoints": true
+    },
+    {
+      "idx": 133,
+      "version": "7",
+      "when": 1797106840302,
+      "tag": "0133_roleta_home_office_funcoes_data",
+      "breakpoints": true
     }
   ]
 }

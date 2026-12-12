@@ -43,6 +43,9 @@ export interface ElegibilidadeRoleta {
   presencas_semana?: number;
   presencas_minimas_domingo?: number;
   noturna_exige_manha_tarde?: boolean;
+  // Recesso em home office
+  home_office?: boolean;
+  home_office_fim?: string | null;
 }
 
 export function useElegibilidadeRoleta() {

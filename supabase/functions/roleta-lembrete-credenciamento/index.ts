@@ -66,6 +66,9 @@ Deno.serve(async (req) => {
   const enviados: string[] = [];
   const pulados: Record<string, number> = { credenciado: 0, falta: 0, bloqueado: 0, ja_avisado: 0, inativo: 0 };
 
+  const { data: hoAtivo } = await sb.rpc("roleta_home_office_ativo", { p_data: data });
+  const homeOffice = hoAtivo === true;
+
   for (const p of profs ?? []) {
     if (p.ativo === false) { pulados.inativo++; continue; }
     if (credSet.has(p.user_id) || credSet.has(p.id)) { pulados.credenciado++; continue; }
@@ -78,7 +81,9 @@ Deno.serve(async (req) => {
     if (dryRun) continue;
 
     const titulo = "⏰ Não esquece de se credenciar!";
-    const mensagem = `Está na empresa, em visita ou no plantão? O credenciamento da roleta ${LABEL[janela]} fecha às ${FECHA[janela]}.`;
+    const mensagem = homeOffice
+      ? `Recesso em home office: o credenciamento da roleta ${LABEL[janela]} fecha às ${FECHA[janela]}.`
+      : `Está na empresa, em visita ou no plantão? O credenciamento da roleta ${LABEL[janela]} fecha às ${FECHA[janela]}.`;
     await sb.from("notifications").insert({
       user_id: p.user_id, tipo: "lembrete_credenciamento", categoria: "roleta",
       titulo, mensagem, agrupamento_key: `lembrete_cred_${data}_${janela}`,

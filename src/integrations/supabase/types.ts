@@ -19933,6 +19933,11 @@ export type Database = {
         Returns: number
       }
       roleta_fmt_visitas: { Args: { p: number }; Returns: string }
+      roleta_home_office_ativo: { Args: { p_data?: string }; Returns: boolean }
+      roleta_home_office_retomada: {
+        Args: { p_data?: string }
+        Returns: boolean
+      }
       roleta_janela_cred_aberta: {
         Args: { p_janela: string }
         Returns: boolean

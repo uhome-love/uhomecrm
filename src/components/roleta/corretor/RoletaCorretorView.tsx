@@ -32,9 +32,11 @@ import {
   CheckCircle2,
   AlertTriangle,
   Ban,
+  Info,
 } from "lucide-react";
 import { subHours } from "date-fns";
 import { StateWrapper } from "@/components/ui/StateWrapper";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // ─── Countdown Timer ───
 function CountdownTimer({ target }: { target: Date }) {
@@ -361,14 +363,28 @@ export function RoletaCorretorView() {
 
   const avisos = (
     <>
+      {elegibilidade?.home_office && (
+        <Alert>
+          <Info className="h-4 w-4" />
+          <AlertDescription className="text-xs">
+            Recesso em home office até 03/01: para entrar, basta o CRM em 80%.
+          </AlertDescription>
+        </Alert>
+      )}
       {/* Sunday/Holiday eligibility */}
       {isDiaEspecial && elegibilidade && !elegibilidade.pode_domingo && (
         <div className="flex items-start gap-2 p-3 rounded-md bg-destructive/10 border border-destructive/30">
           <Ban className="h-4 w-4 text-destructive mt-0.5 shrink-0" />
           <p className="text-xs text-destructive">
-            Para participar da roleta de {isSunday ? "domingo" : "feriado"}, você precisa ter
-            realizado pelo menos {elegibilidade.visitas_min_domingo} visitas de segunda a
-            sábado. Você realizou {elegibilidade.visitas_semana}.
+            {elegibilidade.home_office ? (
+              <>No recesso, para entrar na roleta seu CRM precisa estar em 80% ou mais. Atualize seus clientes para liberar.</>
+            ) : (
+              <>
+                Para participar da roleta de {isSunday ? "domingo" : "feriado"}, você precisa ter
+                realizado pelo menos {elegibilidade.visitas_min_domingo} visitas de segunda a
+                sábado. Você realizou {elegibilidade.visitas_semana}.
+              </>
+            )}
           </p>
         </div>
       )}
@@ -376,7 +392,9 @@ export function RoletaCorretorView() {
         <div className="flex items-start gap-2 p-3 rounded-md bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800">
           <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
           <p className="text-xs text-emerald-700 dark:text-emerald-400">
-            Elegível! {elegibilidade.visitas_semana} visitas realizadas na semana.
+            {elegibilidade.home_office
+              ? "Elegível! No recesso, basta o CRM em 80%."
+              : `Elegível! ${elegibilidade.visitas_semana} visitas realizadas na semana.`}
           </p>
         </div>
       )}
