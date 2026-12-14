@@ -20026,6 +20026,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      roleta_visitas_liberadas: { Args: { p_data?: string }; Returns: boolean }
       roleta_visitas_meta: { Args: Record<PropertyKey, never>; Returns: number }
       roleta_visitas_realizadas_periodo: {
         Args: { p_auth_user_id: string; p_fim: string; p_inicio: string }

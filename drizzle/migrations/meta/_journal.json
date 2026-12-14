@@ -939,6 +939,13 @@
       "when": 1797106840302,
       "tag": "0133_roleta_home_office_funcoes_data",
       "breakpoints": true
+    },
+    {
+      "idx": 134,
+      "version": "7",
+      "when": 1797253496556,
+      "tag": "0134_roleta_semana_presencial_sem_visitas",
+      "breakpoints": true
     }
   ]
 }
