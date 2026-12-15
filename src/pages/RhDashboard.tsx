@@ -43,8 +43,8 @@ export default function RhDashboard() {
       const [r1, r2, r3, r4] = await Promise.all([
         supabase.from("rh_candidatos" as any).select("id", { count: "exact", head: true }),
         supabase.from("rh_candidatos" as any).select("id", { count: "exact", head: true }).eq("etapa", "entrevista_marcada"),
-        supabase.from("rh_conversas" as any).select("id", { count: "exact", head: true }),
-        supabase.from("sala_reuniao_reservas" as any).select("id", { count: "exact", head: true }).eq("data", hoje),
+        supabase.from("rh_conversas").select("id", { count: "exact", head: true }).is("excluida_em", null),
+        supabase.from("sala_reuniao_reservas").select("id", { count: "exact", head: true }).eq("data", hoje).neq("status", "cancelada"),
       ]);
       setStats({
         candidatos: (r1 as any).count ?? 0,

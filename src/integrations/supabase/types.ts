@@ -14065,9 +14065,15 @@ export type Database = {
           created_at: string
           created_by: string | null
           data_conversa: string
+          excluida_em: string | null
+          excluida_por: string | null
           id: string
+          proxima_conversa: string | null
+          proximos_passos: string | null
           resumo: string | null
           tipo: string
+          updated_at: string | null
+          updated_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -14076,9 +14082,15 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           data_conversa?: string
+          excluida_em?: string | null
+          excluida_por?: string | null
           id?: string
+          proxima_conversa?: string | null
+          proximos_passos?: string | null
           resumo?: string | null
           tipo?: string
+          updated_at?: string | null
+          updated_by?: string | null
         }
         Update: {
           colaborador_id?: string
@@ -14086,9 +14098,15 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           data_conversa?: string
+          excluida_em?: string | null
+          excluida_por?: string | null
           id?: string
+          proxima_conversa?: string | null
+          proximos_passos?: string | null
           resumo?: string | null
           tipo?: string
+          updated_at?: string | null
+          updated_by?: string | null
         }
         Relationships: []
       }
@@ -14641,7 +14659,10 @@ export type Database = {
           hora_fim: string
           hora_inicio: string
           id: string
+          observacao: string | null
           responsavel: string
+          status: string
+          updated_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -14652,7 +14673,10 @@ export type Database = {
           hora_fim: string
           hora_inicio: string
           id?: string
+          observacao?: string | null
           responsavel: string
+          status?: string
+          updated_at?: string | null
         }
         Update: {
           assunto?: string | null
@@ -14662,7 +14686,10 @@ export type Database = {
           hora_fim?: string
           hora_inicio?: string
           id?: string
+          observacao?: string | null
           responsavel?: string
+          status?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -19899,6 +19926,16 @@ export type Database = {
           p_origem_detalhe: string
         }
         Returns: string
+      }
+      rh_colaboradores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ativo: boolean
+          equipe: string
+          grupo: string
+          id: string
+          nome: string
+        }[]
       }
       roleta_apto_janela: {
         Args: { p_auth_user_id: string; p_janela: string }
