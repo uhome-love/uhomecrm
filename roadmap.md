@@ -2,5 +2,8 @@
 - [x] Correções aprovadas: Rafaella Tomasi, Shift do Alexandre Marques (19/05), parcerias de José Lauro e Edson Lopes
 - [x] Parceria de venda assinada protegida
 - [x] Ranking de corretores sem gerentes (Vendas conferida no computador e no celular)
-- [ ] Venda do AWA 1908 (Alexandre Marques, Cássio, 18/09, R$ 379.100,00) sem comprovante: aguarda o Lucas autorizar a exceção única na trava de documentos
-- [ ] Abrir Performance, Ranking de Equipe e Painel CEO para conferir os gerentes fora da lista
+- [x] AWA 1908 registrado sem comprovante por exceção única autorizada e auditada; duas compras e 137 vendas / R$ 75.245.023,29 conferidos no computador e celular
+- [x] Performance anual conferida sem gerentes no computador/celular; Ranking de Equipe legado e Painel CEO abertos nos dois tamanhos
+- [ ] Auditoria completa ainda depende dos valores oficiais das 15 vendas sem VGV final; não declarar 100% confirmado
+- [ ] Diferença de R$ 0,01 no rateio de Claudir Luis da Silva: correção não incluída no plano aprovado
+- [ ] Exclusão de gerentes no ranking antigo de Negócios e placares: ainda não confirmada ponta a ponta; fora da exceção AWA

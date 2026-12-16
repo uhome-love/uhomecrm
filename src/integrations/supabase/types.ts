@@ -8872,8 +8872,11 @@ export type Database = {
           vgv_final: number | null
           visita_id: string | null
           validar_venda_completa: undefined | null
+          venda_ato_excecao_autorizada: boolean | null
         }
-        ComputedFields: "validar_venda_completa"
+        ComputedFields:
+          | "validar_venda_completa"
+          | "venda_ato_excecao_autorizada"
         Insert: {
           auth_user_id?: string | null
           comprovante_ato_path?: string | null
@@ -20301,6 +20304,15 @@ export type Database = {
       vault_secret_upsert: {
         Args: { p_name: string; p_secret: string }
         Returns: string
+      }
+      venda_ato_excecao_autorizada: {
+        Args: {
+          p_venda: Omit<
+            Database["public"]["Tables"]["negocios"]["Row"],
+            Database["public"]["Tables"]["negocios"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
       }
       venda_intermediacoes: {
         Args: { p_lead_id: string }

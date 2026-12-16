@@ -960,6 +960,13 @@
       "when": 1797444937984,
       "tag": "0136_parceria_venda_assinada_protegida_ids_gerentes",
       "breakpoints": true
+    },
+    {
+      "idx": 137,
+      "version": "7",
+      "when": 1797446230947,
+      "tag": "0137_awa_1908_excecao_ato_autorizada",
+      "breakpoints": true
     }
   ]
 }
