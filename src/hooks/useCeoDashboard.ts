@@ -5,6 +5,7 @@
 // NÃO usar para dados de rankings ou histórico de vendas
 // ─────────────────────────────────────────────────────────────────
 
+import { fetchGerentesIds } from "@/lib/rankingCorretores";
 import { useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -455,6 +456,9 @@ export function useCeoDashboard(period: DashPeriod, customRange?: { start: strin
         if (!n.auth_user_id) continue;
         corrMap.set(n.auth_user_id, (corrMap.get(n.auth_user_id) || 0) + vgvDe(n));
       }
+      // Ranking de corretores não lista gerentes (a venda segue no total da empresa/equipe).
+      const gerentesRank = await fetchGerentesIds().catch(() => new Set<string>());
+      for (const id of gerentesRank) corrMap.delete(id);
       const corrIds = [...corrMap.keys()];
       const { data: profs } = corrIds.length > 0 ? await supabase.from("profiles").select("user_id, nome").in("user_id", corrIds) : { data: [] as { user_id: string; nome: string }[] };
       const profMap = new Map((profs || []).map(p => [p.user_id, p.nome] as [string, string]));
@@ -577,6 +581,7 @@ export function useCeoDashboard(period: DashPeriod, customRange?: { start: strin
           const vgv = (allNeg || []).filter((n: any) => n.corretor_auth_id === uid).reduce((s: number, n: any) => s + Number(n.vgv_rateado || 0), 0);
 
           tLig += lig; tAprov += aprov; tVM += vm; tVR += vr; tProp += prop; tVgv += vgv;
+          if (gerenteIds.includes(uid)) continue; // gerente soma na equipe, mas não entra no ranking de corretores
           corretoresAll.push({
             corretor_id: uid as string, nome: corrNameMap.get(uid) as string || "Corretor", gerente_nome: gerenteNome as string,
             ligacoes: lig, aproveitados: aprov, taxa: lig > 0 ? Math.round((aprov / lig) * 100) : 0,

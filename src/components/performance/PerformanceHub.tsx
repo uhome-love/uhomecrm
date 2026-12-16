@@ -22,6 +22,8 @@ import PerfDrilldownSheet from "@/components/performance/PerfDrilldownSheet";
 import PerfCorretorSheet from "@/components/performance/PerfCorretorSheet";
 import type { DetalheTipo } from "@/hooks/useMetricasDetalhe";
 import type { MetricaCorretor } from "@/lib/metricasSSOT";
+import { useGerentesIds } from "@/hooks/useGerentesIds";
+import { semGerentes } from "@/lib/rankingCorretores";
 import CorretorProgresso from "@/pages/CorretorProgresso";
 import RelatorioCorretor from "@/pages/RelatorioCorretor";
 
@@ -75,6 +77,9 @@ export default function PerformanceHub({ tab, onNavigate }: Props) {
 
   const { linhas, rows, isLoading } = useMetricasSSOT(filtro);
   const { linhas: linhasAnterior } = useMetricasSSOT(filtroAnterior, tab === "visao");
+  /** ranking de corretores não lista gerentes; totais e equipes usam as linhas completas */
+  const gerentes = useGerentesIds();
+  const linhasRanking = useMemo(() => semGerentes(linhas, (l) => l.corretor_auth_id, gerentes), [linhas, gerentes]);
   const { pontos, isLoading: evolucaoLoading } = useEvolucaoSSOT({
     referencia: p.referencia,
     meses,
@@ -167,6 +172,7 @@ export default function PerformanceHub({ tab, onNavigate }: Props) {
         {tab === "visao" && (
           <PerfVisaoGeral
             linhas={linhas}
+            linhasRanking={linhasRanking}
             linhasAnterior={linhasAnterior}
             prevLabel={p.prevLabel}
             loading={isLoading}
@@ -184,7 +190,7 @@ export default function PerformanceHub({ tab, onNavigate }: Props) {
         )}
 
         {tab === "ranking" && (
-          <PerfRanking linhas={linhas} rowsHistoricas={rows} loading={isLoading} onSelectCorretor={setCorretorSel} />
+          <PerfRanking linhas={linhasRanking} rowsHistoricas={rows} loading={isLoading} onSelectCorretor={setCorretorSel} />
         )}
         {tab === "origem" && (
           <PerfOrigem dados={dadosOrigem} loading={origemLoading} start={filtro.start} end={filtro.end} />

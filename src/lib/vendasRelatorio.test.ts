@@ -23,4 +23,15 @@ describe("resultados de Vendas", () => {
   it("venda histórica sem intermediação mantém apenas seu VGV sem comissão presumida", () => {
     expect(resumoVendas([{ ...venda, vgv_final: null }], FILTROS_VENDAS)).toMatchObject({ vgv: 250000, semIntermediacao: 1 });
   });
+  it("gerente não aparece no ranking de corretores, mas segue no total da equipe", () => {
+    const gerentes = new Set(["a2"]);
+    const corretores = rankingVendas([venda], FILTROS_VENDAS, false, gerentes);
+    expect(corretores.map(r => r.id)).toEqual(["a1"]);
+    const equipes = rankingVendas([venda], FILTROS_VENDAS, true, gerentes);
+    expect(equipes.reduce((s, r) => s + r.vgv, 0)).toBe(298000);
+    expect(resumoVendas([venda], FILTROS_VENDAS).vgv).toBe(298000);
+  });
+  it("corretor desligado continua no ranking de corretores", () => {
+    expect(rankingVendas([venda], FILTROS_VENDAS, false, new Set(["g1"])).map(r => r.id).sort()).toEqual(["a1", "a2"]);
+  });
 });

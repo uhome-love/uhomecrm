@@ -1,3 +1,4 @@
+import { fetchGerentesIds } from "@/lib/rankingCorretores";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -38,8 +39,9 @@ async function fetchAllPaged<T = any>(buildQuery: () => any, pageSize = 1000): P
 async function fetchCorretores(filters: RankingFilters): Promise<CorretorBase[]> {
   let q = supabase.from("team_members").select("user_id, gerente_id").eq("status", "ativo");
   if (filters.equipeId) q = q.eq("gerente_id", filters.equipeId);
-  const { data: tm } = await q;
-  const userIds = [...new Set((tm || []).map(t => t.user_id).filter(Boolean) as string[])];
+  const [{ data: tm }, gerentesRank] = await Promise.all([q, fetchGerentesIds().catch(() => new Set<string>())]);
+  // Ranking de corretores não lista gerentes (decisão da direção).
+  const userIds = [...new Set((tm || []).map(t => t.user_id).filter(Boolean) as string[])].filter(id => !gerentesRank.has(id));
   const gerenteIds = [...new Set((tm || []).map(t => t.gerente_id).filter(Boolean) as string[])];
   if (userIds.length === 0) return [];
   const { data: profs } = await supabase

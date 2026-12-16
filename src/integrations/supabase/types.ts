@@ -19293,6 +19293,7 @@ export type Database = {
         }
         Returns: Json
       }
+      ids_gerentes: { Args: Record<PropertyKey, never>; Returns: string[] }
       increment_comunicacao_usage: {
         Args: { p_template_id: string }
         Returns: undefined

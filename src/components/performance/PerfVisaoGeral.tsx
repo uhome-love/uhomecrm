@@ -12,6 +12,8 @@ import type { DetalheTipo } from "@/hooks/useMetricasDetalhe";
 
 interface Props {
   linhas: MetricaCorretor[];
+  /** lista de corretores do ranking (sem gerentes); padrão = linhas */
+  linhasRanking?: MetricaCorretor[];
   linhasAnterior?: MetricaCorretor[];
   prevLabel?: string;
   loading?: boolean;
@@ -29,6 +31,7 @@ interface Props {
 
 export default function PerfVisaoGeral({
   linhas,
+  linhasRanking,
   linhasAnterior = [],
   prevLabel = "período anterior",
   loading,
@@ -185,7 +188,7 @@ export default function PerfVisaoGeral({
         </div>
 
         {mostrarRanking && (
-          <PerfTopCorretores linhas={linhas} totalCorretores={t.corretores} loading={loading} onVerTudo={onVerRanking} />
+          <PerfTopCorretores linhas={linhasRanking ?? linhas} totalCorretores={t.corretores} loading={loading} onVerTudo={onVerRanking} />
         )}
       </div>
     </div>

@@ -35,9 +35,11 @@ export function resumoVendas(vendas: VendaRelatorio[], f: FiltrosVendas) {
   const vgv = unicas.reduce((s, v) => s + valorVenda(v, f), 0);
   return { vendas: unicas.length, vgv, ticket: unicas.length ? vgv / unicas.length : 0, semIntermediacao: unicas.filter(v => !v.intermediacao_id && exigeDocumentosVenda(v.data_assinatura)).length };
 }
-export function rankingVendas(vendas: VendaRelatorio[], f: FiltrosVendas, porEquipe = false) {
+/** `gerentes`: ids que não aparecem no ranking de corretores (no de equipes seguem contando). */
+export function rankingVendas(vendas: VendaRelatorio[], f: FiltrosVendas, porEquipe = false, gerentes?: ReadonlySet<string>) {
   const grupos = new Map<string, { id: string; nome: string; vgv: number; negocios: Set<string> }>();
   for (const v of vendas) for (const r of rateiosSelecionados(v, f)) {
+    if (!porEquipe && r.corretor_auth_id && gerentes?.has(r.corretor_auth_id)) continue;
     const id = porEquipe ? r.equipe || "Sem equipe" : r.corretor_auth_id || "sem-corretor";
     const grupo = grupos.get(id) ?? { id, nome: porEquipe ? id : r.corretor_nome || "Não identificado", vgv: 0, negocios: new Set<string>() };
     grupo.vgv += Number(r.vgv_rateado ?? 0); grupo.negocios.add(v.id); grupos.set(id, grupo);

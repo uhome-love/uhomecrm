@@ -953,6 +953,13 @@
       "when": 1797359662652,
       "tag": "0135_rh_conversas_pastas_sala_agenda",
       "breakpoints": true
+    },
+    {
+      "idx": 136,
+      "version": "7",
+      "when": 1797444937984,
+      "tag": "0136_parceria_venda_assinada_protegida_ids_gerentes",
+      "breakpoints": true
     }
   ]
 }

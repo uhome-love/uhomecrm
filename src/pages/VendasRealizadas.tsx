@@ -8,6 +8,7 @@ import { PeriodSelector } from "@/components/ui/PeriodSelector";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useVendasRelatorio } from "@/hooks/useVendasRelatorio";
+import { useGerentesIds } from "@/hooks/useGerentesIds";
 import { todayBRT } from "@/lib/brtTime";
 import { FILTROS_VENDAS, agruparVendas, filtrarVendas, rankingVendas, resumoVendas, type VendaRelatorio } from "@/lib/vendasRelatorio";
 import { exportarVendas } from "@/lib/vendasExport";
@@ -27,6 +28,7 @@ export default function VendasRealizadas() {
   const [filtros,setFiltros] = useState({ ...FILTROS_VENDAS });
   const [detalhe,setDetalhe] = useState<VendaRelatorio|null>(null);
   const [editar,setEditar] = useState<VendaRelatorio|null>(null);
+  const gerentes = useGerentesIds();
   const query = useVendasRelatorio(start,end);
   const vendas = query.data ?? [];
   const filtradas = useMemo(()=>filtrarVendas(vendas,filtros),[vendas,filtros]);
@@ -39,7 +41,7 @@ export default function VendasRealizadas() {
     {query.isPending ? <div className="flex justify-center py-16"><Loader2 className="animate-spin text-primary"/></div> : query.error ? <div role="alert" className="text-destructive py-8">Não foi possível carregar as vendas. <Button variant="outline" onClick={()=>void query.refetch()}>Tentar novamente</Button></div> : <Tabs defaultValue="vendas" className="space-y-5">
       <div className="overflow-x-auto"><TabsList className="h-auto bg-transparent border-b border-border rounded-none p-0 gap-2"><TabsTrigger value="vendas">Vendas</TabsTrigger><TabsTrigger value="ranking">Ranking</TabsTrigger><TabsTrigger value="construtoras">Construtoras</TabsTrigger><TabsTrigger value="origens">Origens</TabsTrigger>{(isAdmin||isDiretor)&&<TabsTrigger value="pendencias" className="text-warning-700 dark:text-warning-500">Pendências</TabsTrigger>}</TabsList></div>
       <TabsContent value="vendas">{!filtradas.length ? <EmptyState icon={<Trophy className="size-5"/>} title="Nenhuma venda neste período" description="Troque o período ou limpe os filtros para ver outras vendas."/> : <VendasTabela vendas={filtradas} filtros={filtros} onOpen={setDetalhe}/>}</TabsContent>
-      <TabsContent value="ranking" className="space-y-8"><VendasAnalises titulo="Corretores" rows={rankingVendas(filtradas,filtros)} total={resumo.vgv}/><VendasAnalises titulo="Equipes" rows={rankingVendas(filtradas,filtros,true)} total={resumo.vgv}/></TabsContent>
+      <TabsContent value="ranking" className="space-y-8"><VendasAnalises titulo="Corretores" rows={rankingVendas(filtradas,filtros,false,gerentes)} total={resumo.vgv}/><VendasAnalises titulo="Equipes" rows={rankingVendas(filtradas,filtros,true)} total={resumo.vgv}/></TabsContent>
       <TabsContent value="construtoras"><VendasAnalises titulo="Construtoras" rows={agruparVendas(filtradas,filtros,"construtora")} total={resumo.vgv}/></TabsContent>
       <TabsContent value="origens"><VendasAnalises titulo="Origens e campanhas" rows={agruparVendas(filtradas,filtros,"origem")} total={resumo.vgv}/></TabsContent>
       {(isAdmin||isDiretor)&&<TabsContent value="pendencias"><PendenciasVendas/></TabsContent>}
