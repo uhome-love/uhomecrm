@@ -7,3 +7,8 @@
 - [ ] Auditoria completa ainda depende dos valores oficiais das 15 vendas sem VGV final; não declarar 100% confirmado
 - [ ] Diferença de R$ 0,01 no rateio de Claudir Luis da Silva: correção não incluída no plano aprovado
 - [ ] Exclusão de gerentes no ranking antigo de Negócios e placares: ainda não confirmada ponta a ponta; fora da exceção AWA
+
+# Auditoria 360° (somente leitura) — 17/12/2026
+- [x] Etapas A a E concluídas; pacote UHOME_SALES_MASTER_ECOSYSTEM_AUDIT_2026.zip (31 documentos + pastas) entregue nos Arquivos; nada do CRM alterado
+- [ ] Decisões do CEO listadas no documento 30 do pacote (definição oficial dos indicadores, origem/produto obrigatórios na venda, reengajamento ativo × regra manual, achados de segurança, saúde das rotinas)
+- [ ] Não verificado: destino/execução das rotinas agendadas, backups, painéis de terceiros, cruzamento por contato das 33 vendas cadastradas no ato
