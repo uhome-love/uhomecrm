@@ -65,6 +65,7 @@ export default function VisitaPendenteBloqueio() {
       onClose={() => { /* bloqueado: só fecha registrando */ }}
       nomeCliente={atual.nome_cliente}
       leadId={atual.pipeline_lead_id}
+      empreendimentoVisita={atual.empreendimento}
       dataVisita={atual.data_visita}
       horaVisita={atual.hora_visita}
       subtitulo={subtitulo}

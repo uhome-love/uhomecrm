@@ -18434,6 +18434,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      encerrar_nova_negociacao: {
+        Args: { p_lead_id: string; p_motivo: string }
+        Returns: Json
+      }
       encerrar_parceria: {
         Args: { p_motivo: string; p_parceria_id: string }
         Returns: undefined

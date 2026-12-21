@@ -12,8 +12,11 @@ interface Props {
   onJornada: (dados?: JornadaPreparada) => void;
   descarte: DescartePreparado;
   onDescarte: (dados: DescartePreparado) => void;
+  /** Cliente em Ganho abrindo outra compra: formulário vazio, venda anterior intacta. */
+  novaCompra?: boolean;
+  empreendimentoSugerido?: string | null;
 }
-export function DestinoVisita({ destino, leadId, jornada, onJornada, descarte, onDescarte }: Props) {
+export function DestinoVisita({ destino, leadId, jornada, onJornada, descarte, onDescarte, novaCompra, empreendimentoSugerido }: Props) {
   const negocio = destino === "proposta" || destino === "documentacao";
   const stages = useQuery({ queryKey: ["visita-etapa-jornada", destino], enabled: negocio,
     queryFn: async () => {
@@ -25,8 +28,8 @@ export function DestinoVisita({ destino, leadId, jornada, onJornada, descarte, o
     if (!leadId) return <p role="alert" className="text-sm text-destructive">Vincule a visita ao cliente antes de iniciar um negócio.</p>;
     if (stages.isPending) return <p className="text-sm text-muted-foreground">Carregando próximo passo…</p>;
     if (stages.error || !stages.data) return <p role="alert" className="text-sm text-destructive">Não foi possível carregar a etapa.<Button variant="outline" onClick={() => void stages.refetch()}>Tentar novamente</Button></p>;
-    if (jornada) return <div className="space-y-2"><p className="text-sm text-primary">✓ Dados do negócio conferidos{jornada.unidade ? ` · Unidade ${jornada.unidade}` : ""}</p><Button variant="outline" size="sm" onClick={() => onJornada(undefined)}>Revisar dados</Button></div>;
-    return <JornadaNegocioForm key={destino} leadId={leadId} etapaId={stages.data.id} tipo={destino ?? ""} onSaved={() => {}} onCancel={() => onJornada(undefined)} onPrepare={onJornada} />;
+    if (jornada) return <div className="space-y-2"><p className="text-sm text-primary">✓ {novaCompra ? "Dados da nova compra conferidos" : "Dados do negócio conferidos"}{jornada.unidade ? ` · Unidade ${jornada.unidade}` : ""}</p><Button variant="outline" size="sm" onClick={() => onJornada(undefined)}>Revisar dados</Button></div>;
+    return <JornadaNegocioForm key={destino} leadId={leadId} etapaId={stages.data.id} tipo={destino ?? ""} novaCompra={novaCompra} empreendimentoSugerido={empreendimentoSugerido} onSaved={() => {}} onCancel={() => onJornada(undefined)} onPrepare={onJornada} />;
   }
   if (destino !== "descarte") return null;
   const motivos = descarte.tipo === "definitivo" ? DISCARD_REASONS_DEFINITIVO : DISCARD_REASONS_REENGAJAVEL;

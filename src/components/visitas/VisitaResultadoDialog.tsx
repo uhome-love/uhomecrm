@@ -70,6 +70,8 @@ interface Props {
   dataVisita?: string | null;
   horaVisita?: string | null;
   leadId?: string | null;
+  /** Empreendimento visitado: sugerido quando o cliente já comprou e abre nova compra. */
+  empreendimentoVisita?: string | null;
 }
 
 const MIN_OBS = 10;
@@ -87,9 +89,9 @@ const card = (on: boolean) =>
   `rounded-xl border p-3 text-left transition-colors min-h-[56px] ${on ? "border-primary bg-primary/10 ring-2 ring-primary/30" : "border-border bg-background"}`;
 const inputCls = "flex h-11 w-full rounded-lg border border-input bg-background px-3 text-sm";
 
-export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCliente, defaultResultado, blocking, subtitulo, dataVisita, horaVisita, leadId }: Props) {
+export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCliente, defaultResultado, blocking, subtitulo, dataVisita, horaVisita, leadId, empreendimentoVisita }: Props) {
   const visitaFutura = visitaAindaNaoAconteceu(dataVisita, horaVisita);
-  const encerrado = useClienteEncerrado(open ? leadId : null);
+  const { encerrado, jaComprou, vendas } = useClienteEncerrado(open ? leadId : null);
   const [especial, setEspecial] = useState<"reagendar" | "nao_compareceu" | null>(null);
   const [situacao, setSituacao] = useState<SituacaoVisita | null>(null);
   const [passoId, setPassoId] = useState("");
@@ -172,7 +174,10 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
     if (open && blocking) window.dispatchEvent(new Event("uhome:fechar-paineis"));
   }, [open, blocking]);
 
-  const resumo = encerrado && especial !== "reagendar" && (especial || (sit && passo)) ? "Cliente já encerrado — o registro só fecha a visita (etapa mantida)"
+  const novaCompra = jaComprou && !especial && (destino === "proposta" || destino === "documentacao");
+  const resumo = novaCompra && passo ? `Abre nova compra em ${NOME_ETAPA[destino || ""] || destino} · venda anterior mantida`
+    : jaComprou && especial === "reagendar" ? `Visita reagendada${novaData ? ` para ${novaData.split("-").reverse().join("/")} ${novaHora}` : ""} · cliente segue em Ganho`
+    : encerrado && especial !== "reagendar" && (especial || (sit && passo)) ? (jaComprou ? "Cliente já comprou — o registro só fecha a visita (segue em Ganho)" : "Cliente já encerrado — o registro só fecha a visita (etapa mantida)")
     : especial === "reagendar" ? `Vai para ${NOME_ETAPA.visita}${novaData ? ` em ${novaData.split("-").reverse().join("/")} ${novaHora}` : ""}`
     : especial === "nao_compareceu" ? "Vai para Aquecimento + follow-up"
     : sit && passo ? `Vai para ${destino === "descarte" && descarte.tipo === "definitivo" ? "Arquivo (inativação definitiva)" : NOME_ETAPA[destino || "pos_visita"] || destino} · ${sit.label}${passo.tarefa ? ` · Tarefa: ${passo.tarefa}${dataProxima ? ` em ${dataProxima.split("-").reverse().join("/")}` : ""}` : ""}`
@@ -199,6 +204,9 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
         </DialogHeader>
 
         <div className="space-y-5">
+          {jaComprou && <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-foreground">
+            Este cliente já comprou{vendas.length ? `: ${vendas.join(" · ")}` : ""}. Se ele quer outra unidade, escolha <strong>Quer avançar</strong> para abrir uma nova compra. A venda anterior não muda.
+          </p>}
           <section>
             <Label className="text-sm font-semibold">1 · {especial === "nao_compareceu" ? "O que aconteceu?" : "Como foi a visita?"}</Label>
             <Textarea value={obs} onChange={(e) => setObs(e.target.value)} rows={3} className="mt-2 text-base sm:text-sm"
@@ -229,7 +237,7 @@ export default function VisitaResultadoDialog({ open, onClose, onSubmit, nomeCli
 
           {sit && <fieldset disabled={submitting} className="space-y-4 min-w-0">
             <PassosVisita sit={sit} passo={passo} onPasso={id => { setPassoId(id); setJornada(undefined); }} perfil={perfil} onPerfil={setPerfil} destino={destino || destinoOutras} onDestino={setDestinoOutras} data={dataProxima} onData={setDataProxima} novaData={novaData} novaHora={novaHora} onNovaData={setNovaData} onNovaHora={setNovaHora} />
-            {passo && <DestinoVisita destino={destino} leadId={leadId} jornada={jornada} onJornada={setJornada} descarte={descarte} onDescarte={setDescarte} />}
+            {passo && <DestinoVisita destino={destino} leadId={leadId} novaCompra={novaCompra} empreendimentoSugerido={empreendimentoVisita} jornada={jornada} onJornada={setJornada} descarte={descarte} onDescarte={setDescarte} />}
           </fieldset>}
 
           {especial === "reagendar" && (

@@ -1,4 +1,5 @@
 // ─────────────────────────────────────────────────────────────────
+import { seloNovaCompra } from "@/lib/novaCompra";
 import { resumirInteresseDeclarado } from "@/lib/resumirInteresseDeclarado";
 // CardMinimal — Card minimalista do Pipeline v2 (Fase 5)
 //
@@ -458,6 +459,11 @@ const CardMinimal = memo(function CardMinimal({
             {!["novo_lead", "sem_contato", "descarte", "caiu", "convertido", "venda"].includes(
               stage?.tipo ?? ""
             ) && <TemperaturaChip leadId={lead.id} value={lead.temperatura} />}
+            {seloNovaCompra(lead.flag_status, stage?.tipo) && (
+              <span className="shrink-0 inline-flex items-center rounded-full bg-primary/10 px-1.5 py-px text-[11px] font-semibold text-primary" title="Cliente já comprou e está em outra negociação">
+                🔁 Nova compra
+              </span>
+            )}
             {stage?.tipo === "novo_lead" && (
               <span className="shrink-0 inline-block bg-[#4F46E5] text-white text-[11px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
                 Novo

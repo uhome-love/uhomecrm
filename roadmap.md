@@ -12,3 +12,10 @@
 - [x] Etapas A a E concluídas; pacote UHOME_SALES_MASTER_ECOSYSTEM_AUDIT_2026.zip (31 documentos + pastas) entregue nos Arquivos; nada do CRM alterado
 - [ ] Decisões do CEO listadas no documento 30 do pacote (definição oficial dos indicadores, origem/produto obrigatórios na venda, reengajamento ativo × regra manual, achados de segurança, saúde das rotinas)
 - [ ] Não verificado: destino/execução das rotinas agendadas, backups, painéis de terceiros, cruzamento por contato das 33 vendas cadastradas no ato
+
+# Segunda compra do mesmo cliente — 21/12/2026
+- [x] Servidor: cliente em Ganho abre nova compra por pedido explícito; travas de unidade repetida e de uma negociação por vez; reagendar visita; "Encerrar esta negociação" devolve ao Ganho (testado com reversão, docs/nova-compra-validacao.sql)
+- [x] Registro da visita: aviso "já comprou", formulário de nova compra com o empreendimento da visita, conferido no computador e no celular sem salvar
+- [x] Ficha do cliente: "Compras deste cliente", botão "Registrar nova compra", selo "Nova compra" no cartão, intermediação separada por compra
+- [ ] Não feito pela tela: salvar a nova compra até o Ganho com intermediação e comprovante (exige documentos reais; regra conferida só no servidor). Acompanhar a primeira venda real: Márcio Quintana / Connect JW
+- [ ] "Reativar lead" no cartão de situação de cliente em Ganho continua levando para Atendimento; decidir se deve sair de lá

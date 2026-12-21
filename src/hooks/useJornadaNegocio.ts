@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { CompraCliente } from "@/lib/novaCompra";
 
 export function useJornadaNegocio(leadId: string) {
   return useQuery({
@@ -18,7 +19,10 @@ export function useJornadaNegocio(leadId: string) {
       if (negocio.error) throw negocio.error;
       const etapa = await supabase.from("pipeline_stages").select("id,tipo,nome").eq("id", lead.data.stage_id).maybeSingle();
       if (etapa.error) throw etapa.error;
-      return { lead: lead.data, negocio: negocio.data, etapa: etapa.data, empreendimentos: empreendimentos.data ?? [] };
+      // Todas as compras ativas do cliente (vendas assinadas + negociação aberta), da mais antiga para a mais nova.
+      const compras = await supabase.from("negocios").select("id,fase,empreendimento,empreendimento_canonico_id,unidade,vgv_final,proposta_valor,vgv_estimado,data_assinatura").eq("pipeline_lead_id", leadId).eq("status", "ativo").order("created_at", { ascending: true });
+      if (compras.error) throw compras.error;
+      return { lead: lead.data, negocio: negocio.data, etapa: etapa.data, empreendimentos: empreendimentos.data ?? [], compras: (compras.data ?? []) as CompraCliente[] };
     },
     enabled: !!leadId,
   });

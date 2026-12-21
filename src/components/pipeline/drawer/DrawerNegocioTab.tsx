@@ -13,6 +13,7 @@ import { TermometroNegocio } from "./TermometroNegocio";
 import { ContratoIntermediacao } from "../negocio/ContratoIntermediacao";
 import { EditarVendaDrawer } from "@/components/vendas/EditarVendaDrawer";
 import { useUserRole } from "@/hooks/useUserRole";
+import { ComprasDoCliente } from "../negocio/ComprasDoCliente";
 
 interface Props { negocioId: string | null; pipelineLeadId?: string; corretorNome?: string }
 export default function DrawerNegocioTab({ pipelineLeadId }: Props) {
@@ -51,6 +52,7 @@ function NegocioDoCliente({ leadId }: { leadId: string }) {
     {etapa?.tipo === "contrato_gerado" && n.fase !== "ganho" && <ContratoIntermediacao leadId={leadId} />}
     {n.observacoes && <section className="space-y-1 border-t border-border pt-4"><h3 className="text-sm font-semibold">Notas do negócio</h3><p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{n.observacoes}</p></section>}
     {editavel && <Button variant="outline" className="w-full" onClick={() => setEditing(true)}><Pencil className="mr-2 size-4" />Editar informações do negócio</Button>}
+    <ComprasDoCliente leadId={leadId} compras={dados.data?.compras ?? []} etapaTipo={etapa?.tipo} onChanged={() => void dados.refetch()} />
     {n.fase === "ganho" && (isAdmin || isDiretor) && <Button variant="outline" className="w-full" onClick={() => setCorrigir(true)}><Pencil className="mr-2 size-4" />Corrigir venda</Button>}
     {n.fase === "ganho" && (isAdmin || isDiretor) && <EditarVendaDrawer open={corrigir} canEdit onOpenChange={o => { setCorrigir(o); if (!o) void dados.refetch(); }} venda={{ id: n.id, nome_cliente: n.nome_cliente ?? dados.data?.lead.nome ?? "", empreendimento: n.empreendimento, empreendimento_canonico_id: n.empreendimento_canonico_id, unidade: n.unidade, vgv_final: n.vgv_final, vgv_estimado: n.vgv_estimado, data_assinatura: n.data_assinatura ?? null, observacoes: n.observacoes }} />}
   </div>;
