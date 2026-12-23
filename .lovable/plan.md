@@ -1,140 +1,138 @@
 # Auditoria técnica e plano — Conector MCP UhomeSales
 
-Somente planejamento. Não autoriza código, migrations, ativação OAuth, alterações de dados, envio ou publicação. Substitui o plano anterior por ser uma solicitação diferente; a pendência de interesse/Fila CEO continua sem execução. Nenhuma mudança em roadmap.md neste modo.
+Somente planejamento. Não autoriza código, migrations, ativação OAuth, dados, envio ou publicação. Substitui o plano anterior por ser outra solicitação; interesse/Fila CEO continua pendente. Roadmap não foi editado neste modo.
 
-## 1. Parecer e correções da especificação
+## 1. Parecer e evidências reais
 
-Viável no stack atual, condicionado à homologação de identidade, autorização e interoperabilidade. Não exige IA própria nem migração de framework.
+Viável no stack atual, condicionado à homologação de identidade, autorização e interoperabilidade. Não exige IA própria ou migração de framework.
 
-Confirmado em 23/12/2026 por código, catálogo e policies reais:
-- React 18 + Vite 5 + React Router 6; cliente Cloud existente. Sem dependência MCP, plugin MCP ou consentimento MCP nos caminhos pesquisados.
-- OAuth server DESLIGADO, sem authorization_path ou DCR. Login atual em /auth redireciona a / e não preserva consentimento. Login/sessão existente não é autorização OAuth para agentes.
-- Profiles ativos: 1 admin, 23 corretores, 4 gerentes, 1 RH. user_roles já contém diretor; existe 1 perfil ativo com esse papel. “Não existe diretor” só vale para o texto cargo, não para autorização.
-- user_roles será autoridade de papel; profiles.cargo apenas apresentação. profiles.ativo é legível e deverá ser validado em toda chamada.
-- crm.read/crm.write NÃO são escopos comerciais nativos garantidos pelo provedor. Usar identidade OAuth e capacidades internas do conector; não apresentar aqueles nomes como grants já existentes.
-- Não criar tabelas próprias de clientes OAuth, tokens ou refresh. O provedor gerenciado possui essa responsabilidade.
-- Retirar fallback de token pessoal/sessão copiada. Cliente sem OAuth compatível fica pendente; nunca tornar dados públicos como alternativa.
-- properties tem 25.133 ativos, estoque_status nulo em todos os grupos consultados e synced_at entre 25 e 28/03/2026. Base ativa não comprova estoque/preço vigente em dezembro.
+Confirmado em 23/12/2026 por código, catálogo e policies:
+- React 18, Vite 5, React Router 6 e cliente Cloud existente. Não encontrei SDK/plugin MCP ou consentimento MCP nos caminhos pesquisados.
+- OAuth server DESLIGADO, sem consentimento/DCR configurados. /auth redireciona a / sem preservar consentimento. Sessão do CRM não equivale a autorização para agentes.
+- Profiles ativos: 1 admin, 23 corretores, 4 gerentes, 1 RH. user_roles já contém diretor, inclusive em um perfil ativo: ausência de cargo textual não significa ausência de papel.
+- profiles.ativo é legível; email/telefone/CPF têm privilégios restritos por coluna. Não usar SELECT *.
+- properties tem 25.133 ativos, estoque_status nulo nos grupos consultados e synced_at entre 25 e 28/03/2026. “Ativo” não prova estoque/preço vigente em dezembro.
 
-## 2. Arquitetura e identidade
+Correções obrigatórias: não criar tabelas próprias de clientes OAuth/tokens/refresh; não prometer crm.read/crm.write como escopos comerciais nativos; retirar fallback de token pessoal/sessão copiada; não prometer instalação/agendamento universal em um toque.
+
+## 2. Encaixe, identidade e escopo
 
 ```text
-Muse / Claude / GPT
-  → HTTPS Streamable HTTP + OAuth individual
-  → MCP gerado pelo SDK na edge function
-  → identidade + perfil ativo + papel + concessão + escopo
-  → cliente Cloud com token do usuário
-  → consultas autorizadas e transações comerciais existentes
+Muse / Claude / GPT → HTTPS Streamable HTTP + OAuth individual
+ → MCP gerado pelo SDK → identidade, perfil ativo, concessão e escopo
+ → cliente Cloud COM token do usuário → consultas/RPCs comerciais
 ```
 
-Autorar ferramentas em src/lib/mcp, uma por arquivo, registradas em index.ts, com @lovable.dev/mcp-js e mcpPlugin do stack Classic. O SDK gera supabase/functions/mcp/index.ts: não editar a função gerada nem implantá-la separadamente. Ativação do MCP acontece por publicação, só com autorização futura.
+Autorar em src/lib/mcp, uma ferramenta por arquivo, usando @lovable.dev/mcp-js e mcpPlugin Classic. SDK gera supabase/functions/mcp/index.ts: não editar nem implantar separadamente. MCP só ativa por publicação futura autorizada.
 
-MCP é adaptador, não segundo motor comercial. Não importar hooks de React para servidor. Reutilizar RPCs de jornada/visita e extrair apenas seletores puros necessários, sem copiar regras de etapa, saúde ou Roleta.
+É adaptador, não segundo motor comercial. Não importar hooks React para o servidor; reutilizar RPCs e extrair seletores puros necessários sem copiar regras de saúde, etapas, jornada ou Roleta.
 
-Identidade por chamada: sub verificado → profiles.user_id → profileId distinto → user_roles → equipe ativa. Não receber user_id/papel/gerente como autoridade do cliente. IDs de filtro enviados pelo agente só podem reduzir o escopo autorizado.
+Por chamada: sub validado → profiles.user_id → profileId distinto → user_roles → equipe ativa. Papel vem de user_roles, cargo só apresenta. Cliente não informa identidade/papel/gerente como autoridade; filtros recebidos só reduzem escopo.
 
-Escopo recomendado:
-- Corretor: dono do lead; parcerias apenas se Lucas aprovar inclusão coerente com CRM.
-- Gerente: próprios leads + corretores ativos de team_members sob sua gestão; resolver hierarquia com resolve_managed_brokers, sem aceitar gerente externo.
-- Admin/CEO: consolidado, minimizado; não significa acesso irrestrito a qualquer campo financeiro via conector.
-- Diretor: preservar papel existente e validar escopo aprovado; não promover gerente sênior implicitamente a admin.
-- RH e demais papéis: negar ferramentas comerciais por padrão.
-
-pipeline_leads/visitas usam authId; negocios usa profileId. Há compatibilidades históricas de visitas que devem ser preservadas nos seletores. has_role, can_access_lead e is_lead_in_my_team ajudam, mas algumas policies são mais amplas que a especificação.
-
-## 3. RLS: ajuda, obstáculos e bloqueios
-
-| Evidência atual | Consequência para MCP |
+| Papel | Escopo proposto |
 |---|---|
-| Leads: dono, gestor por equipe, admin/diretor e parceria | RLS reutilizável, acrescida de escopo comercial mais restrito |
-| Visitas: corretor também lê visitas de colegas da equipe | Filtrar dono explicitamente no MCP; RLS sozinha não cumpre “só seus” |
-| Anotações: gestor tem policy ampla de ALL | Não consultar/gravar sem conferir acesso ao lead |
-| Atividades/tarefas: INSERT pode exigir só created_by | Não autoriza qualquer lead; conferir vínculo e responsável |
-| properties: autenticados leem inclusive inativos | ativo=true obrigatório, lista explícita de campos; excluir jetimob_raw/comissão |
-| profiles: privilégios por coluna | SELECT * falha; nome/id/ativo são legíveis, email/CPF/telefone protegidos |
-| notifications, homi_alerts e memórias pessoais | Leitura do próprio destinatário/usuário; gerente não recebe alertas privados do time |
-| audit_log: gestor pode ler log amplo; INSERT exige user_id | Não expor tabela; auditar no servidor e limitar consultas do conector |
-| v_corretor_equipe e v_lead_timeline: security_invoker=true | Bons candidatos, ainda exigem recorte e minimização |
-| v_kpi_*, v_corretor_roleta_status e v_midia_lead_jornada sem security_invoker=true | Não presumir isolamento; examinar cada definição antes de expor |
+| Corretor | Leads próprios; parceria depende de decisão explícita |
+| Gerente | Próprios + corretores ativos de team_members sob sua gestão |
+| Admin/CEO | Consolidado minimizado, sem finanças sensíveis por padrão |
+| Diretor | Preservar papel existente; aprovar consolidado ou equipes delegadas |
+| RH/outros | Ferramentas comerciais negadas por padrão |
 
-rpc_carteira_saude fixa escopo não-admin; rpc_performance_roleta autoriza gestor/admin/diretor. rpc_metricas aceita filtros opcionais e não tem checagem explícita auth.uid na definição: não usar como contrato de segurança sozinho. Views homi_* pesquisadas não concedem SELECT a authenticated: não ampliar grants para facilitar MCP.
+Reutilizar resolve_managed_brokers/is_lead_in_my_team, incluindo diretoria_equipes quando autorizado. pipeline_leads/visitas usam authId; negocios usa profileId. Compatibilidades históricas de visitas devem ser preservadas.
 
-Gate crítico: token OAuth com papel authenticated pode alcançar Data API/RPCs fora do catálogo MCP. “Servidor só publica leitura” NÃO prova token somente leitura. Na fase 0, verificar claims e acesso direto; se necessário, restringir tokens de clientes OAuth nas policies/transações relevantes por client_id/capacidade, sem alterar sessões normais. Não liberar piloto enquanto capacidades concedidas puderem ser contornadas.
+## 3. Onde RLS ajuda e atrapalha
 
-## 4. OAuth, descoberta e interoperabilidade
-
-Fase 0 deverá ativar OAuth gerenciado, sem construir emissor/token/refresh próprios. Validar authorization code + PKCE, state, resource/audience, issuer descoberto, expiração e claim client_id; SDK mantém rejeição de tokens de sessão copiados. Verificar assinatura real/JWKS antes de planejar rotação; não foi inspecionado token neste trabalho.
-
-Criar consentimento em /.lovable/oauth/consent, usando o cliente atual e helpers de OAuth. Preservar URL completa ao passar por /auth e por qualquer signup/login habilitado, com next validado no mesmo domínio. Testar aprovação, negativa, autorização expirada, troca de conta e reconexão. A URL de autenticação configurada hoje é a publicada padrão; compatibilidade do domínio principal precisa de homologação.
-
-Descoberta e transporte ficam com SDK/provedor. Domínio da tela CRM não obriga emissor OAuth a usar o mesmo domínio. Não prometer endpoint MCP customizado sem verificar suporte.
-
-Mesmo endpoint e catálogo por usuário para três clientes, com configuração de cliente/callback própria. Claude e ChatGPT documentam MCP remoto/OAuth; Muse tem documentação de conectores, mas instalação customizada e agendamentos precisam ser comprovados na conta do Lucas. DCR é caminho inicial; registro prévio por plataforma somente se suportado pelo provedor/cliente. Sem OAuth compatível: pausar essa plataforma.
-
-Desconexão: usar concessões/revogação gerenciadas, mais bloqueio interno por usuário/client_id se necessário. Não armazenar tokens em tabela. “Imediata” significa negar próxima chamada e revalidar antes de transações; não apaga dados que já chegaram ao agente. Cache não pode prolongar autorização.
-
-## 5. Fase 1: ferramentas, fontes e varredura
-
-| Ferramenta | Reutilizar / adequar |
+| Evidência atual | Tratamento MCP |
 |---|---|
-| quem_sou_eu | profiles por colunas + user_roles + team_members; nunca devolver get_my_profile_full inteiro |
-| meu_dia | seletores de useFilaDoDia/Homi: tarefas, visitas e leads; preservar semântica da Agenda |
-| leads_sem_contato | pipeline_leads + etapa/ciclo atual; reentrada e atribuição não são cadastro antigo |
-| leads_parados | saúde canônica/ação futura; não criar corte arbitrário de X dias como mesma régua |
-| minhas_visitas | visitas do usuário/equipe e período BRT; separar agendamento, presença e feedback |
-| status_roleta | roleta_performance_status e regras canônicas; v_corretor_roleta_status é view antiga com cálculos por corretor |
-| buscar_lead | lead autorizado + v_lead_timeline curta; completar atividades, que essa view não reúne |
-| resumo_funil | v_negocios_pipeline e fatos atuais; v_kpi_negocios ainda deriva fases legadas |
-| alertas_novos | notifications/homi_alerts próprios; cursor (created_at,id), leitura sem marcar lida |
-| materiais_produto | fichas/material/documentos autorizados; só condições comprovadamente vigentes |
-| varredura_proativa | composição priorizada das fontes acima; não despejo de tabelas |
+| Leads por dono/equipe/admin/diretor/parceria | RLS reutilizável + recorte comercial mais restrito |
+| Corretor lê também visitas dos colegas da equipe | Filtrar dono: RLS sozinha não cumpre “só seus” |
+| Anotações: gestor tem ALL amplo | Validar acesso ao lead antes de ler/escrever |
+| INSERT de atividades/tarefas pode exigir só created_by | Conferir lead e responsável, não apenas autor |
+| properties autenticada inclui inativos | ativo=true e campos explícitos; sem raw/comissão |
+| notifications/homi_alerts/memória são pessoais | Não entregar ao gerente alertas privados dos outros |
+| audit_log permite leitura ampla a gestor | Não expor tabela; consultas restritas do conector |
+| v_corretor_equipe/v_lead_timeline invoker=true | Candidatos seguros com recorte e minimização |
+| v_kpi_*, status_roleta e jornada_mídia sem invoker=true | Não presumir isolamento; examinar fonte e autorização |
 
-Novas consultas delimitadas/capacidades podem ser necessárias para consolidar varredura e identidade. Não criar novas views antes de medir e verificar reutilização. Cada resposta: gerado_em, BRT, escopo, fonte, limite/cursor, cobertura e estado desconhecido quando uma fonte falhar.
+rpc_carteira_saude fixa escopo não-admin; rpc_performance_roleta autoriza gestão. rpc_metricas aceita filtros opcionais sem checagem explícita auth.uid na definição: não serve sozinho como contrato de autorização. Views homi_* pesquisadas não concedem SELECT a authenticated; não ampliar grants.
 
-Prioridade inicial determinística e explicável: visita próxima/resultado pendente, SLA de novo lead, tarefa/ação vencida, negócio parado; valor e temperatura como desempate. Não alegar probabilidade de venda sem modelo validado. Agente externo prepara texto, não MCP invoca outra IA.
+Gate crítico: token OAuth authenticated pode alcançar Data API/RPCs fora do catálogo. Catálogo só leitura NÃO prova token só leitura. Fase 0 deve testar claims e acesso direto; se necessário, restringir tokens OAuth nas policies/transações por client_id/capacidade, sem afetar sessões normais. Não liberar piloto enquanto capacidades concedidas puderem ser contornadas.
 
-Varredura é leitura sob demanda. Agendamento é do cliente externo: não prometer Muse/Claude/GPT executando cron automaticamente. Começar briefing manual; homologar uma rotina no Muse depois. Sem novidade, silêncio; dedup por entidade+estado/prazo, cursores isolados por usuário/concessão, reconciliação periódica. Não criar scheduler CRM nem push para agentes no MVP.
+## 4. OAuth, revogação e três clientes
 
-Performance: estimativas do catálogo indicam ~105 mil atividades, 87 mil tarefas e 64 mil notificações. Evitar N+1, scans de timeline/mídia globais e cálculo Roleta para todos em cada chamada. Consultas em lote, limites 20–50, janelas curtas, cursor estável e planos medidos antes de adicionar índices. Metas de homologação, não medidas atuais: ferramentas simples p95 ≤2s e varredura ≤5s. Cache separado por usuário, concessão e escopo.
+Ativar provedor OAuth gerenciado só após aprovação; não construir emissor/refresh próprios. Validar authorization code+PKCE, state, resource/audience, issuer descoberto, expiração e claim client_id. SDK rejeita sessão copiada. Assinatura real/JWKS precisam de teste; nenhum token foi inspecionado nesta auditoria.
 
-## 6. Imóveis e opções para lead
+Consentimento em /.lovable/oauth/consent, com helpers OAuth e cliente atual. Preservar URL completa ao passar por /auth e qualquer signup/login habilitado, validando next no mesmo domínio. Testar aprovar/negar, expiração, troca de conta e reconexão. Site URL atual é o endereço publicado padrão; domínio principal precisa de homologação. Domínio da tela não obriga emissor OAuth ao mesmo domínio.
 
-buscar_imoveis: filtro ativo, situação compatível e dados atualizados; poucos campos comerciais e links aprovados. opcoes_para_lead: conferir lead antes de ler perfil_interesse/lead_property_profiles/matches; cruzar property ativa e versão atual. Score explica critérios, não garante adequação ou financiamento.
+Usar identidade OAuth e capacidades internas, não escopos crm.* fictícios. Provedor gerencia concessões; conector decide ferramentas por usuário/cliente/capacidade. Desconexão usa revogação gerenciada + bloqueio interno por usuário/client_id se necessário, sem tokens em tabelas. Inativação bloqueia próxima chamada e revalida antes da transação; não apaga o que já chegou ao agente.
 
-lead-property-match usa lead_property_profiles, não perfil_interesse; código consultado usa cliente privilegiado, grava matches e não contém validação do chamador. Não chamar como ferramenta de leitura, nem copiar sua autorização. Implantação/acessibilidade real não foi testada. Risco a investigar separadamente antes de reutilização.
+Mesmo servidor para clientes compatíveis, com callbacks/registro próprios. Claude e ChatGPT documentam MCP remoto/OAuth; Muse documenta conectores, mas fluxo customizado/agendamento na conta do Lucas precisa de prova. DCR primeiro; cliente pré-registrado se suportado. Sem OAuth compatível: pausar plataforma, nunca trocar por acesso público ou sessão colada.
 
-empreendimento_fichas tem updated_at, mas não validade explícita. Até haver fonte vigente comprovada: retornar opção com “preço/estoque a confirmar”, sem promessa e sem peça com preço antigo. Renovação da sincronização/fichas é bloqueio da oferta comercial confiável, não motivo para inventar estoque.
+Fontes: [Claude OAuth](https://claude.com/docs/connectors/building/authentication), [ChatGPT MCP](https://developers.openai.com/api/docs/guides/custom-mcp-server), [Muse conectores](https://www.meta.com/help/superintelligence/1687253048996149/). Compatibilidade de transporte não garante experiência igual.
 
-## 7. Fase 3: escrita interna
+## 5. Ferramentas de leitura e varredura
 
-Começar nota/follow-up confirmado + criar tarefa; depois próxima ação/conclusão; mover etapa/visita/negócio só após homologação específica.
+| Ferramenta | Fonte / ressalva |
+|---|---|
+| quem_sou_eu | Colunas públicas profiles + roles + equipe; nunca devolver get_my_profile_full inteiro |
+| meu_dia | Seletores Agenda/Homi: tarefas, visitas e leads; manter semântica da Agenda |
+| leads_sem_contato | Pipeline e ciclo atual, não só data antiga de cadastro |
+| leads_parados | Saúde canônica e ação futura; não régua nova de X dias |
+| minhas_visitas | Visitas autorizadas/BRT; separar agendamento, presença e feedback |
+| status_roleta | roleta_performance_status e regras canônicas; view antiga não é régua única |
+| buscar_lead | Lead autorizado + timeline curta, completando atividades ausentes da view |
+| resumo_funil | v_negocios_pipeline/fatos atuais; v_kpi_negocios deriva fases legadas |
+| alertas_novos | notifications/homi_alerts próprios; cursor (created_at,id), sem marcar lida |
+| materiais_produto | Fichas/materiais/documentos autorizados; condições só vigentes |
+| varredura_proativa | Composição priorizada dessas fontes, não despejo de tabelas |
 
-Transação única: validar usuário ativo/concessão/escopo → reservar idempotência → bloquear entidade → comparar versão esperada → chamar regra comercial → audit_log → guardar resultado → commit. Mesma chave+mesma intenção devolve resultado; mesma chave+payload diferente recusa. Concorrência na reserva exige unicidade (usuário,cliente,ferramenta,chave), não “ler antes e inserir depois”.
+Novas consultas delimitadas para identidade/varredura podem ser necessárias; só criar views após medir e verificar reutilização. Respostas incluem gerado_em, BRT, escopo, fonte, limite/cursor, cobertura e desconhecido quando uma fonte falha.
 
-Audit_log tem request_id, mas a unicidade encontrada é específica de lia_recuperacao, não genérica. Planejar registro mínimo de execução idempotente sem tokens, após buscar estrutura reutilizável; auditoria e execução na mesma transação. Log com IDs/antes/depois minimizados, não transcrição de conversas, CPF ou credenciais.
+Prioridade inicial explicável: visita próxima/resultado pendente, SLA de lead novo, tarefa/ação vencida e negócio parado; temperatura/valor como desempate. Não alegar probabilidade de venda validada. Agente externo prepara texto, MCP não invoca outra IA.
 
-RegistrarAtividadeModal hoje encadeia várias escritas; não copiar como transação atômica. Jornada/resultado de visita já têm RPCs com locks e validação; reaproveitar. homi_registrar_atividade usa chave estática e identidade por telefone: incompatível com OAuth individual, não reutilizar sua autorização.
+Proatividade: leitura sob demanda primeiro; agendamento pertence ao cliente externo. Homologar briefing manual, depois rotina no Muse. Não prometer cron/push universal. Sem novidade, silêncio; dedup entidade+estado/prazo, cursores por usuário/concessão e reconciliação periódica. Não criar scheduler CRM no MVP.
 
-Concluir tarefa exige tipo de contato e observação ≥10 letras. Visita futura não pode ser realizada; Ganho/nova compra e documentos seguem regras atuais. Confirmação humana precisa estar vinculada ao payload/versão: boolean aprovado informado pelo modelo não prova aprovação. Sem UI/receipt confiável do cliente, usar confirmação na tela CRM.
+Performance: catálogo estima ~105 mil atividades, 87 mil tarefas e 64 mil notificações. Evitar N+1, timeline/mídia global e Roleta calculada para todos por chamada. Lotes, limites 20–50, janelas curtas, cursor estável e planos medidos antes de índices. Metas a validar: p95 ≤2s simples/≤5s varredura. Cache isolado por usuário/concessão/escopo; nunca prolongar autorização.
 
-## 8. Entregas, esforço e homologação
+## 6. Imóveis e sugestões
 
-Estimativas de engenharia, não prazo contratual; incluem testes, excluem esperas do provedor e aprovações.
+buscar_imoveis filtra ativo/situação compatível, data da fonte e poucos campos comerciais. opcoes_para_lead verifica lead antes de perfil_interesse/lead_property_profiles/matches e cruza property ativa atual. Score explica critérios, não garante adequação/financiamento.
+
+lead-property-match usa lead_property_profiles, não perfil_interesse. Código consultado usa cliente privilegiado, grava matches e não contém validação do chamador: não chamar como leitura nem copiar autorização. Implantação/acessibilidade real não testadas; investigar separadamente antes de reutilizar.
+
+Fichas têm updated_at, não validade explícita. Até fonte vigente comprovada: “preço/estoque a confirmar”, sem promessa ou peça com preço antigo. Renovação da sincronização/ficha bloqueia oferta confiável, não o MVP básico de leitura.
+
+## 7. Escrita fase 3 e ação externa fase 4
+
+Começar follow-up/nota confirmado + criar tarefa; depois próxima ação/conclusão; etapas/visitas/negócios só após homologação específica.
+
+Transação: perfil ativo/concessão/escopo → reserva idempotente → lock entidade → versão esperada → regra comercial → audit_log → resultado → commit. Unicidade (usuário,cliente,ferramenta,chave); mesma chave/payload retorna resultado, payload diferente recusa. Não usar “consultar e depois inserir” como proteção concorrente.
+
+audit_log tem request_id, mas índice único encontrado é específico de lia_recuperacao. Planejar registro mínimo idempotente após buscar reutilização, sem tokens. Audit+execução no mesmo commit, IDs/antes/depois minimizados, sem transcrição, CPF ou credenciais.
+
+RegistrarAtividadeModal encadeia várias escritas, não é transação atômica. Jornada/resultado de visita têm RPCs com locks/validação: reutilizar. homi_registrar_atividade usa chave estática/identidade por telefone, incompatível com OAuth individual.
+
+Conclusão de tarefa exige contato+observação ≥10 letras. Visita futura não vira realizada; Ganho/nova compra/documentos mantêm regras atuais. boolean “aprovado” do modelo não prova pessoa: confirmação vinculada ao payload/versão por UI/receipt confiável; senão, confirmar na tela CRM.
+
+Envio externo requer canal oficial, aprovação por mensagem, opt-out e idempotência de envio distinta do registro. Nunca registrar rascunho como contato enviado. Automação de cadência, redistribuição, Roleta, contrato e finanças ficam fora do MVP.
+
+## 8. Fases homologáveis, esforço e menor MVP
+
+Estimativas de engenharia, não prazo contratual; excluem espera de provedor/aprovações.
 
 | Fase | Viabilidade / entrega | Esforço |
 |---|---|---|
 | 0 | Condicional: OAuth, consentimento, identidade, revogação e isolamento direto/MCP | 4–7 dias úteis |
-| 1 | Leitura e varredura com fontes canônicas, piloto Lucas | 4–7 dias |
-| 2 | Kit, teste instalação e 3–5 pessoas | 2–4 dias + piloto 2–4 semanas |
-| 3 | Escrita confirmada, atômica e idempotente | 6–10 dias |
-| 4 | Envio aprovado por canal oficial, opt-out e dedup | 5–8 dias |
+| 1 | Leitura/varredura com fontes canônicas, teste Lucas | 4–7 dias |
+| 2 | Kit, teste instalação, 3–5 pessoas | 2–4 dias + piloto 2–4 semanas |
+| 3 | Escrita confirmada, atômica/idempotente | 6–10 dias |
+| 4 | Envio aprovado/opt-out/dedup | 5–8 dias |
 
-Menor MVP: quem_sou_eu, meu_dia e buscar_lead, com resposta de pendências priorizadas. Lucas testa admin e corretor de teste; depois acrescentar alertas/varredura completa. Busca com preço vigente, finanças, escrita e envios ficam fora do primeiro MVP. Cada entrega aprovada antes da próxima; mockups de consentimento/conexões/confirmar ações precedem código.
+Menor MVP: quem_sou_eu, meu_dia e buscar_lead, com pendências priorizadas. Lucas testa admin e corretor de teste; depois alertas/varredura completa. Busca com preço vigente, finanças, escrita e envio ficam fora. Mockups de consentimento/conexões/confirmação precedem código; cada entrega aprovada antes da próxima.
 
-Homologação: usuários A/B/gerente/admin, leads is_teste; tentativas de ID alheio, troca de cargo/equipe, inativação, token expirado/revogado e Data API direta. Operacional exclui testes; ambiente de homologação permite só testes, definido no servidor. Conferir telas e dados em desktop/390px, sem salvar em lead real. Cenários monetários/visitas/parcerias não podem sofrer regressão.
+Homologar usuários A/B/gerente/admin e leads is_teste: ID alheio, troca de cargo/equipe, inativação, expiração/revogação e Data API direta. Operacional exclui testes; homologação permite só testes, definido no servidor. Conferir telas e banco em desktop/390px, nunca salvar em lead real. Testar regressão de tarefas, visitas, etapas e parcerias. Kit pronto só se corretor instalar sem ajuda em menos de 5 minutos e receber dados corretos.
 
-## 9. Decisões e limitações
+## 9. Decisões e limites
 
-Lucas: parcerias entram no escopo do corretor? Diretor mantém consolidado ou só equipes delegadas? Quais pessoas do piloto, horários e primeiras escritas? Qual política de vigência e quem atualiza fichas? Muse é obrigatório para liberar MVP ou Claude/GPT podem validar transporte primeiro?
+Lucas: incluir parcerias no escopo? Diretor consolidado ou equipes delegadas? Pessoas do piloto, horários/primeiras escritas? Política de vigência e responsável por fichas? Muse obrigatório para liberar MVP ou Claude/GPT podem validar transporte primeiro?
 
-Não comprovado: OAuth real/PKCE/refresh/revogação por cliente, suporte da conta Muse, latência, implantação do handler de matching, segurança de todos os RPCs fora do catálogo e fluxo de aprovação externo. Não houve conexão de agente, envio de dado a terceiros, teste com token, escrita, migração, ativação ou publicação. Comercialização multi-imobiliária exige isolamento por empresa próprio; não está aprovada nem demonstrada neste CRM.
+Não comprovado: OAuth real/PKCE/refresh/revogação por cliente, conta Muse, latência, implantação do matching, segurança de todos os RPCs fora do catálogo e aprovação externa. Não houve conexão de agente, envio de dado a terceiros, teste com token, escrita, migration, ativação ou publicação. Venda multi-imobiliária exige isolamento por empresa próprio; não está aprovada nem demonstrada aqui.
