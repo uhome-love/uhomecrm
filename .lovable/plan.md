@@ -1,12 +1,12 @@
 # Auditoria técnica e plano — Conector MCP UhomeSales
 
-Somente planejamento: sem código, migrations, ativação, dados, envio ou publicação. Substitui o plano anterior; interesse/Fila CEO segue pendente.
+Somente planejamento: sem código, migrations, ativação, dados, envio ou publicação. Interesse/Fila CEO segue pendente.
 
 ## 1. Parecer e evidências reais
 
 Viável, condicionado a identidade, autorização e interoperabilidade. Sem IA própria.
 
-Evidências de código, catálogo e policies em 23/12/2026:
+Evidências em 23/12/2026:
 - React 18, Vite 5, React Router 6 e cliente Cloud existente. Não encontrei SDK/plugin MCP ou consentimento MCP nos caminhos pesquisados.
 - OAuth server DESLIGADO, sem consentimento/DCR configurados. /auth redireciona a / sem preservar consentimento. Sessão do CRM não equivale a autorização para agentes.
 - Profiles ativos: 1 admin, 23 corretores, 4 gerentes, 1 RH. user_roles já contém diretor, inclusive em um perfil ativo: ausência de cargo textual não significa ausência de papel.
