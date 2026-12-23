@@ -1,96 +1,138 @@
-# Origem do interesse obrigatória antes da distribuição
+# Auditoria técnica e plano — Conector MCP UhomeSales
 
-## Objetivo e decisões
+Somente planejamento: sem código, migrations, ativação, dados, envio ou publicação. Interesse/Fila CEO segue pendente.
 
-Preservar toda entrada legítima, identificar sua origem e seu interesse e impedir que um novo lead sem interesse identificado seja entregue pela Roleta.
+## 1. Parecer e evidências reais
 
-Lucas decidiu: quando não for possível descobrir o interesse, o lead fica na Fila CEO; o CEO define o produto e distribui manualmente.
+Viável, condicionado a identidade, autorização e interoperabilidade. Sem IA própria.
 
-Como a pergunta de alcance foi pulada, este plano adota a proteção para novas entradas de todos os canais, não apenas WhatsApp. Não fará limpeza em massa de clientes antigos nem removerá responsáveis de leads em atendimento.
+Evidências em 23/12/2026:
+- React 18, Vite 5, React Router 6 e cliente Cloud existente. Não encontrei SDK/plugin MCP ou consentimento MCP nos caminhos pesquisados.
+- OAuth server DESLIGADO, sem consentimento/DCR configurados. /auth redireciona a / sem preservar consentimento. Sessão do CRM não equivale a autorização para agentes.
+- Profiles ativos: 1 admin, 23 corretores, 4 gerentes, 1 RH. user_roles já contém diretor, inclusive em um perfil ativo: ausência de cargo textual não significa ausência de papel.
+- profiles.ativo é legível; email/telefone/CPF têm privilégios restritos por coluna. Não usar SELECT *.
+- properties tem 25.133 ativos, estoque_status nulo nos grupos consultados e synced_at entre 25 e 28/03/2026. “Ativo” não prova estoque/preço vigente em dezembro.
 
-Origem e interesse são informações diferentes: “WhatsApp / Reengajamento” identifica o canal; “Open Arvoredo” identifica o produto. Registrar ambos com a evidência disponível, sem inventar uma campanha ou um anúncio.
+Correções obrigatórias: não criar tabelas próprias de clientes OAuth/tokens/refresh; não prometer crm.read/crm.write como escopos comerciais nativos; retirar fallback de token pessoal/sessão copiada; não prometer instalação/agendamento universal em um toque.
 
-## O que foi conferido
-
-- Fernanda, lead `38bec937-18a7-4b3b-9759-69f465bb80a9`, está aceita por um corretor, com origem “Reengajamento (Nutrição)” e sem campanha, empreendimento ou canônico.
-- O caminho de remetente desconhecido no WhatsApp cria o lead com interesse possivelmente nulo e chama a distribuição depois da tentativa de completar os dados.
-- A descoberta atual consulta a referência da mensagem e disparos pelo telefone; o caminho também consulta a Base Única.
-- O motor de distribuição tem caminhos de segmento geral para entradas sem campanha reconhecida; não basta preencher um aviso na tela.
-- A Fila CEO usa `aceite_status='pendente_distribuicao'`. Sua apresentação possui fallback “Avulso” e permite incluir não identificados.
-- A investigação anterior encontrou o botão “Sim! Gostaria de ir amanha” apenas no convite `openarvoredo_convite`, mas não encontrou o envio para Fernanda. Isso é evidência indireta de Open Arvoredo, não prova do anúncio ou da entrega original.
-
-## Fase 0 — desenho e aprovação antes de alterar o CRM
-
-Preparar um mockup isolado, no computador e no celular, e apresentar ao Lucas. A aprovação deste plano não substitui a aprovação visual; nenhuma mudança no aplicativo será feita antes dela.
-
-Proposta de apresentação:
+## 2. Encaixe, identidade e escopo
 
 ```text
-Fila CEO
-┌────────────────────────────────────────────┐
-│ Cliente de exemplo                         │
-│ Origem: WhatsApp                            │
-│ ⚠ Interesse não identificado               │
-│ Resposta preservada no histórico            │
-│                                            │
-│ Produto: [ Selecionar empreendimento ▾ ]    │
-│ [Confirmar interesse]                       │
-│ [Distribuir] indisponível até confirmar      │
-└────────────────────────────────────────────┘
+Muse / Claude / GPT → HTTPS Streamable HTTP + OAuth individual
+ → MCP gerado pelo SDK → identidade, perfil ativo, concessão e escopo
+ → cliente Cloud COM token do usuário → consultas/RPCs comerciais
 ```
 
-O selo de pendência será distinto de um interesse declarado de região/tipo de imóvel. Não transformar “Avulso” ou o nome do canal em interesse fictício.
+Usar src/lib/mcp, @lovable.dev/mcp-js e mcpPlugin Classic. SDK gera supabase/functions/mcp/index.ts; não editar/deployar separadamente. Ativação por publicação futura autorizada.
 
-## Fase 1 — identificação confiável no WhatsApp
+Adaptador, não segundo motor: reutilizar RPCs/seletores puros, sem hooks React ou cópia de regras.
 
-1. Resolver o interesse antes de solicitar distribuição: referência exata da mensagem, envio correspondente, resposta estruturada exclusiva de um template e cadastro anterior compatível.
-2. Usar o texto de botão como evidência apenas quando o mapeamento for exclusivo e verificável. Botões genéricos como “Sim, quero informações” não identificam produto.
-3. Com disparos de produtos diferentes e sem referência suficiente, deixar pendente; nunca escolher o último produto arbitrariamente.
-4. Preservar a resposta original e registrar método/evidência da identificação no histórico. Não afirmar que houve um envio registrado quando não há.
-5. Gravar o interesse e a campanha coerentes com o produto identificado, resolvendo o canônico quando aplicável. Interesse declarado de região ou tipo de imóvel permanece legítimo, mesmo sem canônico.
-6. Preservar opt-out, negativas e regras atuais para mensagens neutras; não criar leads novos por “Olá” ou por uma recusa.
+Por chamada: sub → profiles.user_id → profileId distinto → user_roles → equipe ativa. Cargo só apresenta; filtros recebidos só reduzem escopo.
 
-## Fase 2 — proteção central para todas as entradas
+| Papel | Escopo proposto |
+|---|---|
+| Corretor | Leads próprios; parceria depende de decisão explícita |
+| Gerente | Próprios + corretores ativos de team_members sob sua gestão |
+| Admin/CEO | Consolidado minimizado, sem finanças sensíveis por padrão |
+| Diretor | Preservar papel existente; aprovar consolidado ou equipes delegadas |
+| RH/outros | Ferramentas comerciais negadas por padrão |
 
-1. Mapear criação, reativação e atribuição em WhatsApp, Meta, site, portais, importações e cadastro manual antes de modificar cada caminho.
-2. Aplicar uma regra única no servidor: nova entrada destinada à distribuição sem interesse válido fica na Fila CEO, com motivo explícito de interesse pendente.
-3. Impedir tanto distribuição automática quanto despacho forçado pela Roleta enquanto faltar interesse. O CEO poderá preencher primeiro e despachar pela ação manual existente.
-4. Preservar o lead e a mensagem; não rejeitar a captura nem apagar dados. Gravar a pendência sem multiplicar avisos ou histórico em tentativas repetidas.
-5. Manter clientes já atribuídos com seus responsáveis; uma resposta sem contexto não apaga interesse anterior nem retira o cliente do corretor. Clientes encerrados seguem suas regras de reentrada existentes.
-6. Não mudar credenciamento, alocação, turnos, gates ou rateios da Roleta. Não criar rotina de redistribuição automática.
+Reutilizar resolve_managed_brokers/is_lead_in_my_team e diretoria_equipes. Pipeline/visitas usam authId; negócios profileId. Preservar compatibilidades históricas.
 
-## Fase 3 — Fila CEO e caso Fernanda
+## 3. Onde RLS ajuda e atrapalha
 
-- Mostrar “Interesse não identificado” e o canal conhecido, sem mascarar o problema como “Avulso”.
-- Permitir ao CEO confirmar o interesse na apresentação aprovada, pela autorização existente; só depois liberar distribuição.
-- Revalidar o caso Fernanda. Se a exclusividade do botão continuar comprovada, corrigir apenas seu interesse para Open Arvoredo, campanha coerente e canônico correspondente, com anotação de identificação pelo botão.
-- Preservar o corretor, a etapa, o aceite e as atividades da Fernanda. Não redistribuir nem transferir para Fila CEO o lead que já está aceito.
-- Se a evidência for ambígua, não gravar Open Arvoredo como certeza; mostrar a hipótese e manter a correção pendente de confirmação.
-- Não fazer backfill em massa de outros leads antigos.
+| Evidência atual | Tratamento MCP |
+|---|---|
+| Leads por dono/equipe/admin/diretor/parceria | RLS reutilizável + recorte comercial mais restrito |
+| Corretor lê também visitas dos colegas da equipe | Filtrar dono: RLS sozinha não cumpre “só seus” |
+| Anotações: gestor tem ALL amplo | Validar acesso ao lead antes de ler/escrever |
+| INSERT de atividades/tarefas pode exigir só created_by | Conferir lead e responsável, não apenas autor |
+| properties autenticada inclui inativos | ativo=true e campos explícitos; sem raw/comissão |
+| notifications/homi_alerts/memória são pessoais | Não entregar ao gerente alertas privados dos outros |
+| audit_log permite leitura ampla a gestor | Não expor tabela; consultas restritas do conector |
+| v_corretor_equipe/v_lead_timeline invoker=true | Candidatos seguros com recorte e minimização |
+| v_kpi_*, status_roleta e jornada_mídia sem invoker=true | Não presumir isolamento; examinar fonte e autorização |
 
-## Fase 4 — validação ponta a ponta
+rpc_carteira_saude/rpc_performance_roleta têm autorização. rpc_metricas aceita filtros opcionais sem auth.uid explícito: não confiar sozinho. Views homi_* sem SELECT authenticated: não ampliar grants.
 
-Adicionar testes pequenos para:
+Gate crítico: catálogo só leitura NÃO prova token só leitura na Data API/RPC. Testar acesso direto e, se necessário, restringir tokens OAuth por client_id/capacidade sem afetar sessões normais. Sem isso, não liberar piloto.
 
-- Botão exclusivo identifica o produto; botão genérico não identifica.
-- Referência exata prevalece sobre disparos de outro produto; ambiguidade fica pendente.
-- Nova entrada sem interesse fica na Fila CEO e não recebe corretor pela Roleta, inclusive com pedido forçado.
-- Interesse legítimo de região/tipo de imóvel não é confundido com ausência de interesse.
-- CEO confirma produto e consegue distribuir pelas regras existentes.
-- Negativa/opt-out não vira lead novo; entrada repetida não duplica lead nem aviso.
-- Resposta de cliente ativo preserva responsável e interesse anterior.
-- Capturas válidas com interesse identificado continuam funcionando nos canais mapeados.
+## 4. OAuth, revogação e três clientes
 
-Conferir o diff, os testes, os registros do servidor e o preview no computador e em 390px. Usar leads de teste para salvar e distribuir; nas fichas reais, apenas leitura e Cancelar. Confirmar no banco que a correção específica de Fernanda preservou responsável, etapa e histórico. Somente declarar concluído após as verificações; publicação separada.
+OAuth gerenciado após aprovação; sem emissor/refresh próprio. Testar code+PKCE, state, resource/audience, issuer, expiração e client_id. Rejeitar sessão copiada. Assinatura/JWKS ainda não testados.
 
-## Detalhes técnicos
+Consentimento em /.lovable/oauth/consent. /auth e signup/login preservam next validado. Testar aprovar/negar, expiração e troca de conta. Site URL atual é o publicado padrão; homologar domínio principal. Emissor não precisa do domínio da tela.
 
-- Reutilizar `pipeline_leads`, `pipeline_atividades`, `distribuicao_historico` e a autorização existente. Não criar tabela nova sem necessidade comprovada.
-- Revisar `whatsapp-webhook`, os resolvers compartilhados, `distribuir_lead_atomico`, `distribute-lead` e `FilaCeoDispatchModal`, incluindo seus caminhos alternativos de atribuição.
-- A identificação deve devolver evidência e estado resolvido/pendente; uma falha de consulta não pode ser tratada como prova de um produto.
-- A proteção deve ser autoritativa no servidor, não apenas um botão desabilitado. Se houver atribuição direta fora do motor, adequar o caminho equivalente sem interferir em transferências legítimas de carteiras existentes.
-- Separar alterações de esquema/funções de correções de dados. Respeitar limite de migrations e realizar uma fase por vez.
+Identidade OAuth + capacidades internas, não grants crm.* fictícios. Revogação gerenciada + bloqueio por usuário/client_id se necessário. Sem tokens em tabelas. Inativação nega próxima chamada e revalida transação; não apaga dados já entregues.
 
-## Fora do escopo
+Mesmo servidor, callbacks próprios. Claude/ChatGPT documentam MCP/OAuth; Muse precisa de prova na conta Lucas. DCR primeiro, pré-registro se suportado. Sem OAuth: pausar plataforma, nunca acesso público/sessão colada.
 
-Limpeza histórica em massa, mudança de dono da Fernanda, envios de mensagens, IA para adivinhar interesse, alteração da distribuição de produtos identificados ou das regras comerciais atuais.
+Fontes: [Claude](https://claude.com/docs/connectors/building/authentication), [GPT](https://developers.openai.com/api/docs/guides/custom-mcp-server), [Muse](https://www.meta.com/help/superintelligence/1687253048996149/).
+
+## 5. Ferramentas de leitura e varredura
+
+| Ferramenta | Fonte / ressalva |
+|---|---|
+| quem_sou_eu | Colunas públicas profiles + roles + equipe; nunca devolver get_my_profile_full inteiro |
+| meu_dia | Seletores Agenda/Homi: tarefas, visitas e leads; manter semântica da Agenda |
+| leads_sem_contato | Pipeline e ciclo atual, não só data antiga de cadastro |
+| leads_parados | Saúde canônica e ação futura; não régua nova de X dias |
+| minhas_visitas | Visitas/BRT: agenda, presença e feedback |
+| status_roleta | roleta_performance_status e regras canônicas; view antiga não é régua única |
+| buscar_lead | Lead/timeline autorizados + atividades |
+| resumo_funil | v_negocios_pipeline/fatos atuais; v_kpi_negocios deriva fases legadas |
+| alertas_novos | notifications/homi_alerts próprios; cursor (created_at,id), sem marcar lida |
+| materiais_produto | Fichas/materiais autorizados vigentes |
+| varredura_proativa | Composição priorizada das fontes |
+
+Consultas novas só se necessário. Respostas: gerado_em/BRT, escopo, fonte, cursor/cobertura/falhas.
+
+Priorizar visita/feedback, SLA, tarefa vencida e negócio parado; valor/temperatura desempatem. Não inventar probabilidade de venda. Agente externo prepara texto, não MCP.
+
+Proatividade: briefing manual primeiro, rotina Muse depois. Agendamento é do cliente externo; sem cron/push universal. Dedup por entidade+estado/prazo e cursores por usuário/concessão. Sem novidade, silêncio.
+
+Catálogo: ~105 mil atividades, 87 mil tarefas, 64 mil notificações. Evitar N+1/scans globais; lotes 20–50, janelas curtas e cursor. Medir antes de índices. Metas, não medições: p95 2s simples/5s varredura. Cache por usuário/concessão/escopo.
+
+## 6. Imóveis e sugestões
+
+buscar_imoveis: ativo/situação/data da fonte/campos mínimos. opcoes_para_lead verifica lead antes dos perfis/matches e revalida property. Score não garante financiamento.
+
+lead-property-match usa lead_property_profiles, grava com cliente privilegiado e não valida chamador no código: não reutilizar como leitura. Implantação/acessibilidade não testadas.
+
+Fichas têm updated_at, não validade explícita. Sem fonte vigente: “preço/estoque a confirmar”, sem promessa/peça com preço antigo. Bloqueia oferta, não briefing.
+
+## 7. Escrita fase 3 e ação externa fase 4
+
+Começar nota/follow-up+tarefa; depois próxima ação/conclusão; etapas/visitas só após homologação.
+
+Transação: ativo/concessão/escopo → reserva única → lock/versão → regra → audit_log/resultado → commit. Chave (usuário,cliente,ferramenta,idempotência): mesmo payload repete resultado; diferente recusa.
+
+audit_log.request_id não tem unicidade MCP: índice encontrado é da Lia. Planejar registro mínimo idempotente reutilizável, sem tokens; auditoria no mesmo commit, sem conversa/CPF/credenciais.
+
+RegistrarAtividadeModal não é atômico. Reutilizar RPCs jornada/visita com locks. homi_registrar_atividade por chave/telefone não atende OAuth individual.
+
+Tarefa exige contato+observação ≥10 letras; visita futura não vira realizada; preservar Ganho/documentos. Boolean do modelo não prova aprovação: UI/receipt vinculado a payload/versão ou confirmação no CRM.
+
+Envio: canal oficial, aprovação individual, opt-out e dedup separado do registro. Rascunho não é contato enviado. Cadência automática/redistribuição/Roleta/contrato/finanças fora do MVP.
+
+## 8. Fases homologáveis, esforço e menor MVP
+
+Estimativas, não prazo contratual; excluem esperas.
+
+| Fase | Viabilidade / entrega | Esforço |
+|---|---|---|
+| 0 | Condicional: OAuth, consentimento, identidade, revogação e isolamento direto/MCP | 4–7 dias úteis |
+| 1 | Leitura/varredura com fontes canônicas, teste Lucas | 4–7 dias |
+| 2 | Kit, teste instalação, 3–5 pessoas | 2–4 dias + piloto 2–4 semanas |
+| 3 | Escrita confirmada, atômica/idempotente | 6–10 dias |
+| 4 | Envio aprovado/opt-out/dedup | 5–8 dias |
+
+MVP: quem_sou_eu, meu_dia, buscar_lead e pendências priorizadas. Lucas testa admin/corretor de teste. Depois alertas/varredura completa. Preço, escrita/envio fora. Mockups e aprovação por entrega antes de código.
+
+Homologar A/B/gerente/admin com is_teste: ID alheio, cargo/equipe/inativação, expiração/revogação e Data API direta. Operacional exclui testes; homologação só testes por regra do servidor. Desktop/390px e regressão comercial, sem salvar lead real. Kit: instalação <5min sem suporte e briefing correto.
+
+## 9. Decisões e limites
+
+Lucas: parcerias no escopo? Diretor global ou equipes? Piloto/horários/escritas? Vigência e responsável por fichas? Muse obrigatório ou Claude/GPT podem validar primeiro?
+
+Não comprovado: OAuth/refresh/revogação real, conta Muse, latência, matching implantado, todos os RPCs e aprovação externa. Sem conexão, dados a terceiros, token, escrita, migration, ativação/publicação. Multi-imobiliária exige isolamento próprio, não demonstrado/aprovado.
