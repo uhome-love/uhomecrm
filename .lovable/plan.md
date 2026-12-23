@@ -4,7 +4,7 @@ Somente planejamento: sem código, migrations, ativação, dados, envio ou publi
 
 ## 1. Parecer e evidências reais
 
-Viável no stack atual, condicionado à homologação de identidade, autorização e interoperabilidade. Não exige IA própria ou migração de framework.
+Viável, condicionado a identidade, autorização e interoperabilidade. Sem IA própria.
 
 Evidências de código, catálogo e policies em 23/12/2026:
 - React 18, Vite 5, React Router 6 e cliente Cloud existente. Não encontrei SDK/plugin MCP ou consentimento MCP nos caminhos pesquisados.
@@ -67,7 +67,7 @@ Identidade OAuth + capacidades internas, não grants crm.* fictícios. Revogaç�
 
 Mesmo servidor, callbacks próprios. Claude/ChatGPT documentam MCP/OAuth; Muse precisa de prova na conta Lucas. DCR primeiro, pré-registro se suportado. Sem OAuth: pausar plataforma, nunca acesso público/sessão colada.
 
-Fontes: [Claude OAuth](https://claude.com/docs/connectors/building/authentication), [ChatGPT MCP](https://developers.openai.com/api/docs/guides/custom-mcp-server), [Muse conectores](https://www.meta.com/help/superintelligence/1687253048996149/). Compatibilidade de transporte não garante experiência igual.
+Fontes: [Claude](https://claude.com/docs/connectors/building/authentication), [GPT](https://developers.openai.com/api/docs/guides/custom-mcp-server), [Muse](https://www.meta.com/help/superintelligence/1687253048996149/).
 
 ## 5. Ferramentas de leitura e varredura
 
@@ -77,15 +77,15 @@ Fontes: [Claude OAuth](https://claude.com/docs/connectors/building/authenticatio
 | meu_dia | Seletores Agenda/Homi: tarefas, visitas e leads; manter semântica da Agenda |
 | leads_sem_contato | Pipeline e ciclo atual, não só data antiga de cadastro |
 | leads_parados | Saúde canônica e ação futura; não régua nova de X dias |
-| minhas_visitas | Visitas autorizadas/BRT; separar agendamento, presença e feedback |
+| minhas_visitas | Visitas/BRT: agenda, presença e feedback |
 | status_roleta | roleta_performance_status e regras canônicas; view antiga não é régua única |
-| buscar_lead | Lead autorizado + timeline curta, completando atividades ausentes da view |
+| buscar_lead | Lead/timeline autorizados + atividades |
 | resumo_funil | v_negocios_pipeline/fatos atuais; v_kpi_negocios deriva fases legadas |
 | alertas_novos | notifications/homi_alerts próprios; cursor (created_at,id), sem marcar lida |
-| materiais_produto | Fichas/materiais/documentos autorizados; condições só vigentes |
-| varredura_proativa | Composição priorizada dessas fontes, não despejo de tabelas |
+| materiais_produto | Fichas/materiais autorizados vigentes |
+| varredura_proativa | Composição priorizada das fontes |
 
-Novas consultas delimitadas podem ser necessárias; views só após medir reutilização. Respostas: gerado_em/BRT, escopo, fonte, cursor/cobertura e falhas explícitas.
+Consultas novas só se necessário. Respostas: gerado_em/BRT, escopo, fonte, cursor/cobertura/falhas.
 
 Priorizar visita/feedback, SLA, tarefa vencida e negócio parado; valor/temperatura desempatem. Não inventar probabilidade de venda. Agente externo prepara texto, não MCP.
 
@@ -117,7 +117,7 @@ Envio: canal oficial, aprovação individual, opt-out e dedup separado do regist
 
 ## 8. Fases homologáveis, esforço e menor MVP
 
-Estimativas de engenharia, não prazo contratual; excluem espera de provedor/aprovações.
+Estimativas, não prazo contratual; excluem esperas.
 
 | Fase | Viabilidade / entrega | Esforço |
 |---|---|---|
@@ -133,6 +133,6 @@ Homologar A/B/gerente/admin com is_teste: ID alheio, cargo/equipe/inativação, 
 
 ## 9. Decisões e limites
 
-Lucas: incluir parcerias no escopo? Diretor consolidado ou equipes delegadas? Pessoas do piloto, horários/primeiras escritas? Política de vigência e responsável por fichas? Muse obrigatório para liberar MVP ou Claude/GPT podem validar transporte primeiro?
+Lucas: parcerias no escopo? Diretor global ou equipes? Piloto/horários/escritas? Vigência e responsável por fichas? Muse obrigatório ou Claude/GPT podem validar primeiro?
 
 Não comprovado: OAuth/refresh/revogação real, conta Muse, latência, matching implantado, todos os RPCs e aprovação externa. Sem conexão, dados a terceiros, token, escrita, migration, ativação/publicação. Multi-imobiliária exige isolamento próprio, não demonstrado/aprovado.
