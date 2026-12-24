@@ -18283,6 +18283,11 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      conector_pre_request: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      conector_sessao_ativa: { Args: { p_sessao: string }; Returns: boolean }
       confirmar_venda: {
         Args: {
           p_comprovante_path: string
@@ -19554,6 +19559,24 @@ export type Database = {
           similarity: number
         }[]
       }
+      mcp_buscar_lead: {
+        Args: { p_lead_id?: string; p_termo?: string }
+        Returns: Json
+      }
+      mcp_contexto: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          auth_id: string
+          cargo: string
+          corretores: string[]
+          nome: string
+          papeis: string[]
+          papel: string
+          profile_id: string
+        }[]
+      }
+      mcp_meu_dia: { Args: { p_corretor_id?: string }; Returns: Json }
+      mcp_quem_sou_eu: { Args: Record<PropertyKey, never>; Returns: Json }
       midia_funil: {
         Args: {
           p_canal?: string

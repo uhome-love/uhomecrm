@@ -8,6 +8,7 @@ import {
   escolherModelo, imovelLembrete, paramsModelo, textoFinal, converterEmpreendimento, recuperaVigente, hojeBRT,
   type Alias, type Canonico, type ModeloKey, type CaminhoLembrete,
 } from "../_shared/liaRecuperaModelos.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -33,6 +34,7 @@ async function todas<T>(fn: (from: number, to: number) => PromiseLike<{ data: T[
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");

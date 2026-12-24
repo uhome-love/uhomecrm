@@ -1,6 +1,7 @@
 // natal-central-limpeza — apaga os materiais da Campanha Natal 2026 (bucket + tabela).
 // Roda sozinha só a partir de 27/12/2026 (BRT). Antes disso, só admin/diretor com {forcar:true}.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -10,6 +11,7 @@ const BUCKET = "campanha-natal";
 const DATA_LIMPEZA = "2026-12-27";
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const json = (o: unknown, status = 200) =>
     new Response(JSON.stringify(o), { status, headers: { ...cors, "Content-Type": "application/json" } });

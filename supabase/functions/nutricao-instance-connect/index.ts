@@ -3,6 +3,7 @@
 // Requer usuário autenticado (admin/gestor).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.8";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -17,6 +18,7 @@ function json(body: unknown, status = 200) {
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {

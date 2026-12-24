@@ -16,6 +16,7 @@ import { avaliarTravasDeSaida, type Trava } from "./travas.ts";
 import { alertarAdminsLia } from "../_shared/liaAlert.ts";
 import { LIA_PROMPT_B64 } from "./prompt/lia-canoas-v3.1.b64.ts";
 import { contatoPodeReceber } from "../_shared/contatoEnvio.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -584,6 +585,7 @@ async function despacharTurno(
 
 // ── HTTP ───────────────────────────────────────────────────────────────────
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const supabase = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });

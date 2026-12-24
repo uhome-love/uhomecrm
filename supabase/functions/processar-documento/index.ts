@@ -6,6 +6,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { embedTexts } from "../_shared/homi-brain.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 async function extractTextFromPdf(pdfBytes: Uint8Array): Promise<string> {
   const decoder = new TextDecoder("latin1");
@@ -44,6 +45,7 @@ const CHUNK_SIZE = 900;
 const OVERLAP = 120;
 
 serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;

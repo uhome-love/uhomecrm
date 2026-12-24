@@ -1,6 +1,7 @@
 // List approved WhatsApp message templates from Meta Graph API
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const GRAPH = "https://graph.facebook.com/v21.0";
 
@@ -31,6 +32,7 @@ async function fetchAllTemplates(wabaId: string, token: string): Promise<MetaTem
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   // Auth check

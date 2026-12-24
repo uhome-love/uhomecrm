@@ -1,3 +1,4 @@
+import { recusarConector } from "../_shared/oauthGuard.ts";
 // Tests the CRM ↔ Site bridge without ever exposing the SYNC_SECRET.
 // Returns only metadata: presence of secrets, masked fingerprint, ping result.
 
@@ -20,6 +21,7 @@ async function fingerprint(value: string): Promise<string> {
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders })
   }

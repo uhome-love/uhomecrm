@@ -2,6 +2,7 @@
 // Fila: google_ads_conversoes (1 por lead, preenchida por trigger em visitas).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const CUSTOMER_ID = "1041226095";
 const CONVERSION_ACTION_ID = "7903119344";
@@ -15,6 +16,7 @@ export function formatarDataBRT(iso: string): string {
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   const json = (b: unknown, s = 200) =>
     new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });

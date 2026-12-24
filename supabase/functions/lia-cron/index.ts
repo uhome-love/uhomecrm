@@ -16,6 +16,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { capturarLeadLia } from "../_shared/liaCapture.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -102,6 +103,7 @@ async function isAdmin(req: Request): Promise<boolean> {
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   const action = new URL(req.url).searchParams.get("action") || "poll";

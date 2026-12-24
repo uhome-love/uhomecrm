@@ -10,6 +10,7 @@
  */
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -22,6 +23,7 @@ const json = (o: unknown) =>
   new Response(JSON.stringify(o), { headers: { ...cors, "Content-Type": "application/json" } });
 
 serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
     // exige usuário logado (bloqueia chamada só com a anon key pública)

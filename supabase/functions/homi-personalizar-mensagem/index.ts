@@ -8,8 +8,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { withCorsAndErrorHandling, requireApiKey, callAI } from "../_shared/ai-helpers.ts";
 import { requireRealUser } from "../_shared/ai-auth.ts";
 import { jsonResponse, errorResponse } from "../_shared/cors.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 Deno.serve(withCorsAndErrorHandling("homi-personalizar-mensagem", async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   const _auth = await requireRealUser(req, {});
   if (_auth.error) return _auth.error;
 

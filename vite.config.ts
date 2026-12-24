@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
 import fs from "fs";
+import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/supabase/vite";
 
 // Inline plugin: generates /version.json with build timestamp
 function versionPlugin(): Plugin {
@@ -31,6 +32,7 @@ export default defineConfig(({ mode }) => ({
     react(),
     mode === "development" && componentTagger(),
     mode === "production" && versionPlugin(),
+    mcpPlugin(),
   ].filter(Boolean),
   resolve: {
     dedupe: ['react', 'react-dom'],

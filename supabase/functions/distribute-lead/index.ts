@@ -1,5 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { notifyLeadDistribuido } from "../_shared/lead-notify.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 // Logger de ops_events em escopo de módulo (usado também por distributeViaRPC).
 function logOps(level: string, category: string, message: string, ctx?: Record<string, unknown>, errorDetail?: string) {
@@ -18,6 +19,7 @@ const corsHeaders = {
 };
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

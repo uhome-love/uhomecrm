@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const SITE_URL = Deno.env.get("SITE_SUPABASE_URL") || "https://huigglwvvzuwwyqvpmec.supabase.co";
 const SITE_ANON = Deno.env.get("SITE_SUPABASE_ANON_KEY") || "";
@@ -109,6 +110,7 @@ function mapSiteImovelRow(row: any) {
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

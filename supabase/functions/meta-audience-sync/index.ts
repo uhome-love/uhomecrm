@@ -7,6 +7,7 @@
 // Auth: JWT de admin/diretor  OU  header x-cron-secret === CAPI_CRON_SECRET.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -32,6 +33,7 @@ type Definicao = {
 };
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const started = Date.now();

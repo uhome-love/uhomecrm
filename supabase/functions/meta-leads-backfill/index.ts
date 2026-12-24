@@ -18,6 +18,7 @@
  * Modo "test": valida token e lista páginas/forms sem reprocessar.
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -259,6 +260,7 @@ async function alertTokenExpired(supabase: any, reason: string) {
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const json = (data: unknown, status = 200) =>

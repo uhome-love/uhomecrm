@@ -11,6 +11,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { embedTexts, type HomiSourceType } from "../_shared/homi-brain.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 interface SourceDoc {
   source_type: HomiSourceType;
@@ -327,6 +328,7 @@ async function indexDoc(sb: any, doc: SourceDoc): Promise<number> {
 }
 
 serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);

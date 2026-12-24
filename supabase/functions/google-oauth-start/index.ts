@@ -1,6 +1,7 @@
 // google-oauth-start — gera URL de autorização Google
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, handleCors, jsonResponse, errorResponse } from "../_shared/cors.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const SCOPES = [
   "https://www.googleapis.com/auth/calendar.events",
@@ -8,6 +9,7 @@ const SCOPES = [
 ].join(" ");
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") return handleCors();
   try {
     const auth = req.headers.get("Authorization");

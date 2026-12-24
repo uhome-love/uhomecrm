@@ -14,6 +14,7 @@
  */
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { claimsDeConector } from "./oauthGuard.ts";
 import { corsHeaders } from "./cors.ts";
 
 function deny(message: string, status: number): Response {
@@ -74,6 +75,10 @@ export async function requireRealUser(
   // Credencial de sistema assinada (o gateway pode trocar a chave por um JWT service_role equivalente).
   if (opts.allowServiceRole && !error && claims?.role === "service_role") {
     return { userId: null, roles: [], isServiceRole: true, error: null };
+  }
+  // Conector externo (MCP) é somente leitura: nunca age pelas funções do CRM.
+  if (!error && claimsDeConector(claims)) {
+    return { userId: null, roles: [], isServiceRole: false, error: deny("Forbidden", 403) };
   }
   if (error || !claims?.sub || claims.role !== "authenticated") {
     return { userId: null, roles: [], isServiceRole: false, error: deny("Unauthorized", 401) };

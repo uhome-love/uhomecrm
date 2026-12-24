@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "sdk_version": "3.7.3",
+  "path": "/functions/v1/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://hunbxqzhvuemgntklyzb.supabase.co/auth/v1",
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "uhome-sales-crm",
+      "version": "0.1.0",
+      "title": "Uhome Sales CRM"
+    },
+    "tools": [
+      {
+        "name": "quem_sou_eu",
+        "title": "Quem sou eu",
+        "description": "Mostra quem está conectado ao UhomeSales: nome, cargo, alcance dos dados (próprios, equipe ou empresa) e, para gerentes, os corretores da equipe. Somente leitura.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "meu_dia",
+        "title": "Meu dia",
+        "description": "Varredura do dia no UhomeSales, em ordem de prioridade: visitas sem resultado registrado, visitas de hoje, leads novos ou sem contato, tarefas vencidas e tarefas de hoje. Traz o resumo em números e até 30 pendências. Corretor vê só as suas; gerente vê a equipe; diretor e administrador veem a empresa. Somente leitura: não altera nada no CRM. Horários em Brasília.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "corretor_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Opcional, para gerente, diretor ou administrador: limita a varredura a um corretor do seu alcance."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "buscar_lead",
+        "title": "Buscar lead",
+        "description": "Procura leads do UhomeSales dentro do alcance de quem conectou. Com `termo` (nome ou os 4 dígitos finais do telefone) devolve até 10 leads com etapa, corretor e empreendimento. Com `lead_id` devolve a ficha resumida: etapa, tarefas pendentes, visitas e histórico recente. O telefone aparece só com os 4 dígitos finais. Somente leitura.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "termo": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 80,
+              "description": "Nome do cliente (mínimo 3 letras) ou 4 dígitos finais do telefone."
+            },
+            "lead_id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Identificador do lead devolvido por uma busca anterior ou por meu_dia."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}

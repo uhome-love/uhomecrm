@@ -21,10 +21,10 @@
 - [ ] "Reativar lead" no cartão de situação de cliente em Ganho continua levando para Atendimento; decidir se deve sair de lá
 
 # MCP — Fase 0 + MVP de leitura aprovado em 23/12/2026
-- [x] Revalidado o bloqueio inicial: OAuth não fornece permissão comercial só leitura; há funções existentes que autenticam usuário e gravam com cliente privilegiado, fora do helper compartilhado.
-- [ ] Decisão de Lucas antes de ativar OAuth: autorizar proteção transversal dos tokens OAuth na Data API/RPC e nas funções existentes; proteger apenas o catálogo MCP não atende à homologação exigida.
-- [ ] Mockup e aprovação do consentimento/retorno de login antes de alterar as telas.
-- [ ] Após resolver o bloqueio: OAuth gerenciado, consentimento e retorno de login; sem armazenamento próprio de tokens.
-- [ ] Servidor MCP remoto com quem_sou_eu, meu_dia e buscar_lead; somente leitura e escopo por ferramenta.
-- [ ] Homologar usuário e lead de teste: isolamento, escrita negada também fora do MCP, inativação e revogação imediata.
-- [ ] Instruções do primeiro teste de Lucas; sem kit, rollout, escrita, mensagens ou publicação automática.
+- [x] Proteção transversal autorizada por Lucas (23/12): token de agente só alcança as três consultas, em modo somente leitura; funções do CRM e arquivos recusam; revogação e inativação valem na chamada seguinte (docs/mcp-homologacao-fase0.md)
+- [x] Autorização OAuth ativada; servidor do conector com quem_sou_eu, meu_dia e buscar_lead escrito e exercitado em ambiente local com token real
+- [ ] Aprovação de Lucas do desenho da tela "Conectar agente" (Arquivos: mockup-consentimento-conector.png); depois construir a tela e o retorno do login
+- [ ] Publicar para o servidor do conector entrar no ar (decisão de Lucas; leva junto as mudanças ainda não publicadas)
+- [ ] Após publicar: conferir o conector no endereço oficial e o primeiro teste de Lucas (Claude/GPT/Muse)
+- [ ] Não homologado: gerente com equipe real, diretor, leitura em tempo real com token de agente
+- [ ] Dois clientes de teste "Homologacao Conector (teste)" ficaram registrados no serviço de autorização, sem acesso (revogados)

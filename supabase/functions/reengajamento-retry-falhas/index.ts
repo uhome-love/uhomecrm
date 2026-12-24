@@ -13,6 +13,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { isCampaignDispatchEnabled } from "../_shared/campaign-gate.ts";
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,6 +27,7 @@ const last8 = (raw: string | null | undefined): string => {
 
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }

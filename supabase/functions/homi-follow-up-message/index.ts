@@ -3,6 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { searchMateriaisForHomi } from '../_shared/materiais-context.ts';
 import { requireRealUser } from '../_shared/ai-auth.ts';
+import { recusarConector } from "../_shared/oauthGuard.ts";
 
 // Gera 3 variações de mensagem de follow-up personalizadas para um lead,
 // usando contexto do CRM (perfil, histórico WhatsApp, motivo de descarte)
@@ -20,6 +21,7 @@ interface Payload {
 }
 
 Deno.serve(async (req) => {
+  { const __conector = recusarConector(req); if (__conector) return __conector; }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
   const _auth = await requireRealUser(req, {});

@@ -12,6 +12,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { errorResponse } from "./cors.ts";
+import { claimsDeConector } from "./oauthGuard.ts";
 
 export interface AuthResult {
   userId: string;
@@ -43,6 +44,10 @@ export async function requireAuth(req: Request): Promise<AuthResult | AuthError>
   const { data, error } = await supabase.auth.getClaims(token);
   if (error || !data?.claims) {
     return { userId: null, error: errorResponse("Unauthorized", 401) };
+  }
+  // Conector externo (MCP) é somente leitura: nunca age pelas funções do CRM.
+  if (claimsDeConector(data.claims as Record<string, unknown>)) {
+    return { userId: null, error: errorResponse("Forbidden", 403) };
   }
 
   return { userId: data.claims.sub as string, error: null };
