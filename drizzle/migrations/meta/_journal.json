@@ -1002,6 +1002,13 @@
       "when": 1798663485640,
       "tag": "0142_campanha_summer_2027_acessos_minimos",
       "breakpoints": true
+    },
+    {
+      "idx": 143,
+      "version": "7",
+      "when": 1798668097511,
+      "tag": "0143_summer_inicio_01_janeiro",
+      "breakpoints": true
     }
   ]
 }

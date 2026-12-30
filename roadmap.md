@@ -37,7 +37,7 @@
 - [x] Produtos: High Garden Petrópolis cadastrado em S3 - Alto Padrão e Grand Park Moinhos ativado em S1 - Moradia, com apelidos só das variações do nome
 - [x] Meta por equipe definitiva: R$ 7 mi cada (soma 21 mi; Uhome 20 mi)
 - [x] Início da contagem em 01/01/2027 (era 04/01): telas, textos e testes; semanas e quiz sem mudança; aviso de sexta só a partir de 04/01; conferido no navegador em 31/12, 01/01, 04/01 e 08/01
-- [ ] Banco: migration `campanha_summer_2027_inicio_01_01` (placar e mural a partir de 01/01), aplicar depois das 19h BRT de 30/12
+- [x] Banco: migration `summer_inicio_01_janeiro` aplicada após 19h BRT de 30/12; só 3 datas nas 2 funções, com SECURITY DEFINER, search_path e permissões preservados
 - [ ] Placar da TV: o Summer entrou como faixa no placar do dia; tela inteira igual ao desenho 02 depende de decisão do Lucas
 - [ ] NÃO publicar sem ordem do Lucas (30/12/2026; leva junto o conector de agentes ainda sem a tela "Conectar agente")
 - [x] Validação final de 30/12/2026 no navegador (1280 e 390 px, quinta e sexta simuladas): 8 abas, cards sem logo, mensagens, quiz completo, 4 perfis, mural/comemoração/TV com vendas simuladas, sons, login, TV e fora do período
