@@ -3,12 +3,15 @@ import bruto from "./conteudo.json";
 export interface ProdutoSummer {
   id: string; nome: string; construtora: string; bairro: string; gancho: string; resumo: string; mensagem: string;
   cards: { post: string; story: string; whatsapp: string };
+  /** Uma mensagem por semana da campanha (índice 0 = semana de 04/01). Só para copiar. */
+  disparos_semana: string[];
+  dia_do_disparo: string;
 }
 export interface TextoSummer { titulo: string; quando: string; texto: string }
-export interface SemanaSummer { periodo: string; tema: string; disparo: string }
+export interface SemanaSummer { periodo: string; tema: string; disparo: string; treino_parceiro: string; treino_produto: string }
 
 export const conteudo = bruto as {
-  motivo: string; aviso: string;
+  motivo: string; aviso: string; sexta: string;
   produtos: ProdutoSummer[]; mensagens: TextoSummer[]; base_antiga: TextoSummer[]; semanas: SemanaSummer[];
 };
 

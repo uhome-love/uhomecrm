@@ -14,7 +14,18 @@
     "post": "cards/open-bosque_feed.jpg",
     "story": "cards/open-bosque_story.jpg",
     "whatsapp": "cards/open-bosque_disparo.jpg"
-   }
+   },
+   "disparos_semana": [
+    "☀️ O Open Bosque entrou nas condições de verão.\nSão 1 e 2 dormitórios no Passo d'Areia, até 28/02.\nTu paga aluguel hoje ou mora com a família?",
+    "[Nome], imagina teu primeiro apê do lado do Parque do Arvoredo 🌳\nChimarrão no fim da tarde e casa no teu nome.\n1 ou 2 dormitórios, qual combina contigo?",
+    "Pouca gente pensa nisso: o aluguel nunca vira patrimônio.\nNo Open Bosque, o que tu paga fica teu.\nQuer que eu faça a conta contigo?",
+    "[Nome], o Open Bosque seria para sair do aluguel ou para sair da casa dos pais?\nCada caso tem um caminho diferente na entrada. Me conta o teu?",
+    "Sábado eu estou no Open Bosque, no Passo d'Areia ☀️\nEm 30 minutos tu conhece tudo e tira as dúvidas.\nFica melhor 10h ou 15h?",
+    "Carnaval passou, e o plano do primeiro apê continua? 🙂\nA condição de verão do Open Bosque vai até 28/02.\nVamos ver juntos nesta semana?",
+    "[Nome], sexta, 19/02, tem coquetel de verão aqui na Uhome 🥂\nTu conversa com calma sobre o Open Bosque e sai com a tua simulação.\nTe coloco na lista?",
+    "[Nome], a condição de verão do Open Bosque termina neste domingo, 28/02.\nSe ele ainda está nos teus planos, este é o momento de ver.\nConsegue hoje ou amanhã?"
+   ],
+   "dia_do_disparo": "Terça"
   },
   {
    "id": "open-arvoredo",
@@ -28,7 +39,18 @@
     "post": "cards/open-arvoredo_feed.jpg",
     "story": "cards/open-arvoredo_story.jpg",
     "whatsapp": "cards/open-arvoredo_disparo.jpg"
-   }
+   },
+   "disparos_semana": [
+    "☀️ O Open Arvoredo está com condição de verão até 28/02.\n2 e 3 dormitórios no Passo d'Areia, com piscina no condomínio.\nTu procura 2 ou 3?",
+    "[Nome], pensa num sábado de calor com a piscina no teu condomínio 🏊\nE as crianças brincando no playground.\nQuem vai morar contigo?",
+    "Um detalhe do Open Arvoredo que faz diferença:\npiscina, quadra e playground sem sair do condomínio.\nQual deles a tua família usaria mais?",
+    "[Nome], o que pesa mais para ti hoje: um quarto a mais ou o lazer do condomínio?\nNo Open Arvoredo dá para comparar 2 e 3 dormitórios. Te mostro?",
+    "Sábado tem visita ao Open Arvoredo ☀️\nTraz a família, que a opinião de todo mundo conta.\n10h30 ou 16h?",
+    "De volta do Carnaval? 🙂\nO Open Arvoredo segue com a condição de verão até 28/02.\nQual dia desta semana tu consegue visitar?",
+    "[Nome], sexta, 19/02, tem coquetel de verão na Uhome 🥂\nVou deixar separadas as plantas de 2 e 3 dormitórios do Open Arvoredo para ti.\nPosso confirmar?",
+    "[Nome], domingo, 28/02, acaba a condição de verão do Open Arvoredo.\nVale ver antes de decidir.\nHoje ou amanhã, qual fica melhor?"
+   ],
+   "dia_do_disparo": "Terça"
   },
   {
    "id": "casa-tua",
@@ -42,7 +64,18 @@
     "post": "cards/casa-tua_feed.jpg",
     "story": "cards/casa-tua_story.jpg",
     "whatsapp": "cards/casa-tua_disparo.jpg"
-   }
+   },
+   "disparos_semana": [
+    "☀️ O Casa Tua Porto Alegre entrou nas condições de verão.\nCasas de 2 e 3 dormitórios com pátio e churrasqueira, no Alto Petrópolis.\nHoje tu mora em casa ou em apartamento?",
+    "[Nome], domingo, churrasco no teu pátio e o cachorro solto 🔥🐶\nNo Casa Tua isso é rotina.\nQuem não pode faltar nesse churrasco?",
+    "Casa tem fama de dar trabalho com segurança.\nNo Casa Tua, tu tem casa com pátio dentro de condomínio fechado.\nQuer conhecer por dentro?",
+    "[Nome], o que te faria trocar o apê por uma casa: o pátio, o silêncio ou o espaço?\nTe mostro qual casa do Casa Tua combina com isso.",
+    "Sábado é o melhor dia para ver casa: dá para sentir o pátio e o sol ☀️\nTe espero no Casa Tua, no Alto Petrópolis.\n10h ou 15h?",
+    "Passou o feriado apertado no apê? 😅\nO Casa Tua tem casa com pátio e a condição de verão vai até 28/02.\nVamos ver nesta semana?",
+    "[Nome], sexta, 19/02, tem coquetel de verão na Uhome 🥂\nÉ a chance de falar do Casa Tua e sair com a proposta na mão.\nTe coloco na lista?",
+    "[Nome], a condição de verão do Casa Tua termina em 28/02, neste domingo.\nSe a casa com pátio ainda é o plano, vamos ver agora?\nHoje ou amanhã?"
+   ],
+   "dia_do_disparo": "Quarta"
   },
   {
    "id": "orygem",
@@ -56,7 +89,18 @@
     "post": "cards/orygem_feed.jpg",
     "story": "cards/orygem_story.jpg",
     "whatsapp": "cards/orygem_disparo.jpg"
-   }
+   },
+   "disparos_semana": [
+    "☀️ O Orygem está com condição de verão até 28/02.\nCasas de 3 e 4 dormitórios com terraço e clube, no Teresópolis.\nO que não pode faltar na tua próxima casa?",
+    "[Nome], acordar com mata nativa em volta e ainda estar em Porto Alegre 🌿\nÉ assim no Orygem.\nTu usaria mais o terraço ou o pátio?",
+    "Sabia que o Orygem tem mais de 13 mil m² de mata preservada dentro do condomínio?\nÉ difícil achar isso na cidade.\nQuer ver de perto?",
+    "[Nome], tua família precisa de 3 ou 4 dormitórios?\nNo Orygem, as casas vão de 153 a 192 m² de área total.\nTe mostro a que combina contigo?",
+    "Sábado eu te mostro o Orygem com calma ☀️\nTraz as crianças para conhecer a área verde.\n10h ou 15h30?",
+    "Depois do Carnaval vem a vontade de mais espaço, né? 🙂\nO Orygem tem terraço, pátio e 2 vagas na frente.\nQual dia desta semana tu consegue ir?",
+    "[Nome], sexta, 19/02, tem coquetel de verão na Uhome 🥂\nVamos falar das casas do Orygem que ainda estão disponíveis.\nPosso te esperar?",
+    "[Nome], domingo termina a condição de verão do Orygem.\nA entrega está prevista para dezembro de 2027, dá para se organizar bem.\nVamos ver hoje ou amanhã?"
+   ],
+   "dia_do_disparo": "Quarta"
   },
   {
    "id": "view-360",
@@ -70,7 +114,18 @@
     "post": "cards/view-360_feed.jpg",
     "story": "cards/view-360_story.jpg",
     "whatsapp": "cards/view-360_disparo.jpg"
-   }
+   },
+   "disparos_semana": [
+    "☀️ O View 360 entrou nas condições de verão, até 28/02.\nStudios, 1 e 2 dormitórios pertinho do Moinhos.\nTu procura para morar ou para investir?",
+    "[Nome], fim de tarde na piscina do rooftop, pertinho do Moinhos 🌇\nNo View 360 é só subir o elevador.\nTu te imagina morando sozinho ou a dois?",
+    "Curiosidade: o View 360 dá vida nova a um antigo hospital e à capela dele 👀\nE embaixo vai ter um boulevard com gastronomia.\nQuer ver como vai ficar?",
+    "[Nome], pensando em investir ou em morar no View 360?\nPara cada caso eu indico uma planta diferente. Me conta?",
+    "Sábado te mostro o View 360 e a região ☀️\nVendo a rua, tu entende a localização.\n11h ou 16h?",
+    "Voltou do Carnaval com planos novos? 🙂\nO View 360 tem studios, academia e coworking no prédio.\nVamos conversar nesta semana?",
+    "[Nome], sexta, 19/02, tem coquetel de verão na Uhome 🥂\nVou ter as plantas do View 360 para te mostrar.\nTe coloco na lista?",
+    "[Nome], a condição de verão do View 360 acaba neste domingo, 28/02.\nQuer que eu te mostre o que ainda está disponível?\nHoje ou amanhã?"
+   ],
+   "dia_do_disparo": "Quinta"
   },
   {
    "id": "high-garden",
@@ -84,7 +139,18 @@
     "post": "cards/high-garden_feed.jpg",
     "story": "cards/high-garden_story.jpg",
     "whatsapp": "cards/high-garden_disparo.jpg"
-   }
+   },
+   "disparos_semana": [
+    "☀️ O High Garden Petrópolis está nas condições de verão, até 28/02.\nDe 87 a 140 m², com até 3 suítes.\nTu já conhece essa parte do Petrópolis?",
+    "[Nome], um fim de tarde no rooftop, sem sair do Petrópolis 🌇\nÉ esse o clima do High Garden.\nHoje tu mora no bairro ou quer vir para cá?",
+    "No High Garden Petrópolis tem piscina interna e externa.\nOu seja, dá para usar o ano inteiro.\nIsso faria diferença na tua rotina?",
+    "[Nome], o que tu procura no próximo apartamento: mais área, mais suítes ou um bairro melhor?\nPosso te mostrar a planta do High Garden que atende isso.",
+    "Tenho um horário de apresentação do High Garden Petrópolis neste sábado ☀️\nÉ com calma, só para ti.\n10h ou 11h30?",
+    "[Nome], voltando do feriado, separei as plantas do High Garden Petrópolis para te apresentar.\nA condição de verão vai até 28/02.\nQual dia fica bom?",
+    "[Nome], sexta, 19/02, a Uhome recebe alguns clientes para um coquetel de verão 🥂\nVou reservar um tempo para o High Garden contigo.\nPosso confirmar?",
+    "[Nome], a condição de verão do High Garden Petrópolis termina neste domingo.\nSe ele está entre as tuas opções, vale ver antes.\nHoje ou amanhã?"
+   ],
+   "dia_do_disparo": "Quinta"
   },
   {
    "id": "grand-park-moinhos",
@@ -98,7 +164,18 @@
     "post": "cards/grand-park-moinhos_feed.jpg",
     "story": "cards/grand-park-moinhos_story.jpg",
     "whatsapp": "cards/grand-park-moinhos_disparo.jpg"
-   }
+   },
+   "disparos_semana": [
+    "☀️ O Grand Park Moinhos, em Canoas, está com condição de verão.\n2 dormitórios com suíte, pronto para morar.\nQuer que eu veja quanto dá para financiar com a tua renda?",
+    "[Nome], tem gente esperando a obra. Tu pode usar a piscina ainda neste verão 🏊\nO Grand Park Moinhos está pronto.\nQuando tu gostaria de mudar?",
+    "O Grand Park Moinhos entra no Minha Casa Minha Vida.\nVale fazer a simulação antes de achar que não dá.\nTe ajudo com a tua? É rápido.",
+    "[Nome], hoje o que mais te segura: a entrada ou a parcela?\nMe conta, que eu vejo o caminho para o Grand Park Moinhos.",
+    "Sábado tu pode visitar o apartamento pronto, em Canoas ☀️\nO que tu vê é o que tu leva.\n10h ou 15h?",
+    "Carnaval passou. Bora resolver a casa própria? 🙂\nO Grand Park Moinhos está pronto e tem condição até 28/02.\nQual dia tu consegue visitar?",
+    "[Nome], sexta, 19/02, tem coquetel de verão na Uhome 🥂\nTraz os documentos, que a gente já faz a tua simulação do Grand Park.\nTe espero?",
+    "[Nome], a condição de verão do Grand Park Moinhos termina domingo, 28/02.\nSe tu quer mudar logo, vamos ver agora.\nHoje ou amanhã?"
+   ],
+   "dia_do_disparo": "Terça"
   },
   {
    "id": "golden-lake",
@@ -112,7 +189,18 @@
     "post": "cards/golden-lake_feed.jpg",
     "story": "cards/golden-lake_story.jpg",
     "whatsapp": "cards/golden-lake_disparo.jpg"
-   }
+   },
+   "disparos_semana": [
+    "☀️ O Golden Lake, de frente pro Guaíba, está nas condições de verão.\nPlantas a partir de 127 m², no Cristal.\nPosso te mostrar pessoalmente nesta semana?",
+    "[Nome], pôr do sol no Guaíba, visto da tua sala 🌅\nNo Golden Lake, a vista é para sempre.\nTu já esteve lá no fim da tarde?",
+    "O Golden Lake é um bairro privativo dentro do Cristal.\nPouca gente conhece por dentro.\nQuer que eu te receba lá?",
+    "[Nome], para a tua família, faz mais sentido uma planta de 127 m² ou acima de 190 m²?\nTe apresento as duas opções do Golden Lake.",
+    "Sábado, no fim da tarde, é a melhor hora para ver o Golden Lake 🌅\nReservo um horário só para ti.\n16h30 ou 17h30?",
+    "[Nome], agora que o feriado passou, consigo te receber no Golden Lake com calma.\nA condição de verão vai até 28/02.\nQual dia é melhor?",
+    "[Nome], sexta, 19/02, a Uhome faz um coquetel de verão para poucos clientes 🥂\nGostaria de conversar contigo sobre o Golden Lake.\nPosso reservar teu lugar?",
+    "[Nome], a condição de verão do Golden Lake termina neste domingo, 28/02.\nSe fizer sentido, vejo o que consigo para ti até lá.\nPodemos falar hoje?"
+   ],
+   "dia_do_disparo": "Quinta"
   }
  ],
  "mensagens": [
@@ -198,42 +286,59 @@
   {
    "periodo": "04 a 10/01",
    "tema": "Largada",
-   "disparo": "1º toque na base toda"
+   "disparo": "A condição chegou",
+   "treino_parceiro": "Open",
+   "treino_produto": "Open Bosque"
   },
   {
    "periodo": "11 a 17/01",
    "tema": "Semana Open",
-   "disparo": "Open Bosque e Open Arvoredo"
+   "disparo": "A vida que combina",
+   "treino_parceiro": "Open",
+   "treino_produto": "Open Arvoredo"
   },
   {
    "periodo": "18 a 24/01",
    "tema": "Semana Encorp",
-   "disparo": "Casa Tua e Orygem"
+   "disparo": "O detalhe que ninguém te contou",
+   "treino_parceiro": "Encorp",
+   "treino_produto": "Casa Tua Porto Alegre"
   },
   {
    "periodo": "25 a 31/01",
    "tema": "Semana MGF",
-   "disparo": "View 360"
+   "disparo": "Morar ou decidir",
+   "treino_parceiro": "MGF",
+   "treino_produto": "View 360"
   },
   {
    "periodo": "01 a 07/02",
    "tema": "Semana Melnick",
-   "disparo": "Grand Park Moinhos e High Garden"
+   "disparo": "Visita de sábado",
+   "treino_parceiro": "Melnick",
+   "treino_produto": "Grand Park Moinhos"
   },
   {
    "periodo": "08 a 14/02",
    "tema": "Golden Lake e Carnaval",
-   "disparo": "Golden Lake, para a base de alto padrão"
+   "disparo": "Depois do Carnaval",
+   "treino_parceiro": "Multiplan",
+   "treino_produto": "Golden Lake"
   },
   {
    "periodo": "15 a 21/02",
    "tema": "Coquetel de verão",
-   "disparo": "Convite para quem já visitou"
+   "disparo": "Convite do coquetel",
+   "treino_parceiro": "Encorp",
+   "treino_produto": "Orygem"
   },
   {
    "periodo": "22 a 28/02",
    "tema": "Última onda",
-   "disparo": "Quem tem proposta aberta"
+   "disparo": "Últimos dias",
+   "treino_parceiro": "Melnick",
+   "treino_produto": "High Garden Petrópolis"
   }
- ]
+ ],
+ "sexta": "Sexta do call: todo mundo ligando junto, com picolé e energético."
 }

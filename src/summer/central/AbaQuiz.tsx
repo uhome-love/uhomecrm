@@ -212,6 +212,7 @@ export function AbaQuiz() {
       <div className="summer-ceu rounded-2xl p-4">
         <p className="text-xs font-bold uppercase tracking-wide opacity-70">Treino da semana {semana.semana}{treino ? ` · ${treino.periodo}` : ""}</p>
         <p className="summer-titulo text-lg font-extrabold">{semana.tema}</p>
+        {treino && <p className="text-sm font-semibold">Treino com {treino.treino_parceiro} · {treino.treino_produto}</p>}
         {treino && <p className="text-sm">Foco: {treino.tema} · {treino.disparo}</p>}
         <p className="mt-1 text-xs opacity-80">Treinamento com a construtora, quiz no final e prêmio oferecido pela construtora para o vencedor. Quiz: {rotulo[semana.status]}.</p>
       </div>

@@ -30,7 +30,7 @@ function VisaoGeral({ userId, perfil }: { userId?: string; perfil: "direcao" | "
   return (
     <div className="space-y-4">
       {ehSexta(hoje) && hoje >= SUMMER_INICIO && hoje <= SUMMER_FIM && (
-        <p className="summer-areia rounded-2xl px-4 py-3 text-sm font-bold">🍦⚡ Sexta do picolé e energético: hoje tem para o time todo.</p>
+        <p className="summer-areia rounded-2xl px-4 py-3 text-sm font-bold">🍦⚡ {conteudo.sexta}</p>
       )}
       {perfil === "direcao" && <MissaoSummerEmpresa />}
       {perfil === "gerente" && <CorridaSummerEquipe gerenteId={userId} />}
