@@ -35,7 +35,7 @@ export function PainelLoginSummer() {
       </div>
       <img src="/summer/homi_verao.webp" alt="Homi de verão, com óculos e colar havaiano" className="absolute bottom-[3%] right-[3%] z-10 w-[46%] max-w-[460px] drop-shadow-2xl" />
 
-      <h1 className="summer-titulo relative z-10 mb-[22%] max-w-[44%] text-[clamp(30px,3.3vw,52px)] font-extrabold leading-[1.04] tracking-tight">
+      <h1 className="summer-titulo relative z-10 mb-[max(22%,calc(20vh-30px))] max-w-[44%] text-[clamp(30px,3.3vw,52px)] font-extrabold leading-[1.04] tracking-tight">
         O sol sobe quando a gente vende.
       </h1>
     </aside>

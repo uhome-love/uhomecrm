@@ -91,9 +91,9 @@ export function FaixasPlacarSummer({ somLigado = true }: { somLigado?: boolean }
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
         {equipes.map((e) => (
           <div key={e.id} style={caixa}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6 }}>
-              <b style={{ fontSize: 15 }}>Equipe {e.nome}</b>
-              <span style={{ fontSize: 14, fontWeight: 800 }}>{brlCurto(e.vgv)} <small style={{ fontWeight: 500, opacity: 0.7 }}>de {miCurto(e.meta)}</small></span>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", columnGap: 6 }}>
+              <b style={{ fontSize: 15, whiteSpace: "nowrap" }}>Equipe {e.nome}</b>
+              <span style={{ fontSize: 14, fontWeight: 800, whiteSpace: "nowrap" }}>{brlCurto(e.vgv)} <small style={{ fontWeight: 500, opacity: 0.7 }}>de {miCurto(e.meta)} mi</small></span>
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 3, minHeight: 24, margin: "5px 0" }}>
               {Array.from({ length: Math.min(e.vendas, 14) }).map((_, i) => <img key={i} src={guardaSol(e.cor)} alt="" aria-hidden style={{ height: 22, width: 22 }} />)}

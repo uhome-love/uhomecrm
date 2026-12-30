@@ -30,7 +30,7 @@ export function AbaPremios({ vgv }: { vgv?: number }) {
             <li className="py-2.5">Os degraus valem para o VGV de cada corretor na campanha</li>
             <li className="py-2.5">Bateu R$ 20 milhões: Churrasco Uhome</li>
             <li className="py-2.5">Toda semana: treino com uma construtora, quiz no final e prêmio oferecido pela construtora para o vencedor</li>
-            <li className="py-2.5">Toda sexta: picolé e energético</li>
+            <li className="py-2.5">Toda sexta: call do time, com picolé e energético</li>
             <li className="py-2.5">Cada venda: guarda-sol no mural, colar havaiano, chapéu e foto</li>
             <li className="py-2.5">Cada equipe pode ter prêmios próprios, criados pelo gerente</li>
           </ul>
@@ -38,7 +38,7 @@ export function AbaPremios({ vgv }: { vgv?: number }) {
         <article className="summer-areia flex flex-col justify-between rounded-2xl p-5">
           <div>
             <h3 className="summer-titulo text-base font-extrabold">🎁 Kit Verão do cliente</h3>
-            <p className="mt-1 text-sm opacity-80">Uma bebida e dois copos da Uhome para quem compra.</p>
+            <p className="mt-1 text-sm opacity-80">Sacola, bebida e copos da Uhome para quem compra.</p>
           </div>
           <img src={kit.url} alt="Kit Verão Uhome: sacola, bebida e dois copos" loading="lazy" className="mt-3 max-h-52 self-end object-contain" />
         </article>

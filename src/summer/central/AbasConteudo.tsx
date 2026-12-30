@@ -90,7 +90,7 @@ function DisparoDaSemana() {
   return (
     <section aria-label="Disparo da semana">
       <h3 className="summer-titulo text-base font-extrabold text-foreground">Disparo da semana</h3>
-      <p className="mb-2 text-xs text-muted-foreground">Copie a mensagem e envie você mesmo no dia indicado. Nada é enviado automaticamente.</p>
+      <p className="mb-2 text-xs text-muted-foreground">Um disparo por semana, toda quinta às 10h. Cada cliente recebe só a mensagem do produto que ele procurou. Nada é enviado automaticamente.</p>
       <div className="mb-3 flex flex-wrap gap-2" role="tablist" aria-label="Semanas do disparo">
         {conteudo.semanas.map((_, i) => (
           <button key={i} type="button" role="tab" aria-selected={i + 1 === semana} onClick={() => setSemana(i + 1)}
@@ -107,7 +107,6 @@ function DisparoDaSemana() {
           return (
             <article key={p.id} className="rounded-2xl border bg-card p-4">
               <h4 className="summer-titulo text-sm font-extrabold text-foreground">{p.nome}</h4>
-              <p className="text-xs text-muted-foreground">Dia do disparo: {p.dia_do_disparo}</p>
               <p className="mt-2 whitespace-pre-line rounded-xl bg-muted/50 p-3 text-sm">{texto}</p>
               <Button size="sm" variant="outline" className="mt-3" onClick={() => copiarTexto(texto)} aria-label={`Copiar disparo da semana ${semana}: ${p.nome}`}>
                 <Copy className="mr-1.5 h-4 w-4" />Copiar
