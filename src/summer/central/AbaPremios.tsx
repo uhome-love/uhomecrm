@@ -29,7 +29,7 @@ export function AbaPremios({ vgv }: { vgv?: number }) {
             <li className="py-2.5">Vale venda assinada de 04/01 a 28/02, de qualquer produto</li>
             <li className="py-2.5">Os degraus valem para o VGV de cada corretor na campanha</li>
             <li className="py-2.5">Bateu R$ 20 milhões: Churrasco Uhome</li>
-            <li className="py-2.5">Toda semana: treino com uma construtora, quiz no final e prêmio para o vencedor</li>
+            <li className="py-2.5">Toda semana: treino com uma construtora, quiz no final e prêmio oferecido pela construtora para o vencedor</li>
             <li className="py-2.5">Toda sexta: picolé e energético</li>
             <li className="py-2.5">Cada venda: guarda-sol no mural, colar havaiano, chapéu e foto</li>
             <li className="py-2.5">Cada equipe pode ter prêmios próprios, criados pelo gerente</li>

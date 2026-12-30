@@ -36,10 +36,10 @@ describe("período do Summer (BRT)", () => {
 describe("metas e prêmios", () => {
   it("meta da Uhome é R$ 20 milhões e as três equipes somam a meta", () => {
     expect(META_UHOME).toBe(20_000_000);
-    expect(Object.values(META_EQUIPE).reduce((s, e) => s + e.meta, 0)).toBe(META_UHOME);
-    expect(META_EQUIPE["fb61ecda-5c4b-49d7-bda7-ccf9b589da07"].meta).toBe(7_500_000);
+    expect(Object.values(META_EQUIPE).reduce((s, e) => s + e.meta, 0)).toBe(21_000_000);
+    expect(META_EQUIPE["fb61ecda-5c4b-49d7-bda7-ccf9b589da07"].meta).toBe(7_000_000);
     expect(META_EQUIPE["b3a1c3a4-f109-40ae-b5d4-15eff3a541ab"].meta).toBe(7_000_000);
-    expect(META_EQUIPE["7a270cc1-a457-4a02-8a62-462ba5a98937"].meta).toBe(5_500_000);
+    expect(META_EQUIPE["7a270cc1-a457-4a02-8a62-462ba5a98937"].meta).toBe(7_000_000);
   });
   it("degraus: 500 mil cinema, 1 milhão ingresso, 2 milhões ingresso e 2 noites", () => {
     expect(DEGRAUS.map((d) => d.vgv)).toEqual([500_000, 1_000_000, 2_000_000]);

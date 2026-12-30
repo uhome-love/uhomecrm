@@ -1,4 +1,4 @@
 - Summer 2027 campaign code lives only in `src/summer/` (small images in `public/summer/`, cards and sounds as `.asset.json` pointers here), gated by `isSummer()` in BRT (2027-01-04 to 2027-02-28), an admin-only per-device preview (`?summer=previa`) and a per-device effects toggle; existing pages only import small wrappers. Why: temporary theme must be removable by deleting the folder without touching business logic.
 - Never import `quiz.json` or any answer key into the frontend; quiz questions, scoring and timing live only in the database functions `summer_quiz_*`. Why: the ranking gives prizes.
-- Team targets live only in `META_EQUIPE` in `config.ts`. Why: the split still awaits the owner's final ok.
+- Team targets live only in `META_EQUIPE` in `config.ts`. Why: one place to change the owner's split; the team targets may add up to more than the company target.
 - Do not edit `src/natal/`, `metricasSSOT`, `rpc_metricas` or `rpc_placar_do_dia` from here; read-only use is fine.

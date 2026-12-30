@@ -23,13 +23,13 @@ export const TEXTO_CONQUISTADO = "Conquistado, liberado quando a comissão entra
 
 export type CorEquipe = "azul" | "amarelo" | "verde";
 /**
- * Meta por equipe, pela conta (user_id) do gerente. LUGAR ÚNICO: a divisão ainda espera o ok final do Lucas.
- * A soma precisa dar META_UHOME.
+ * Meta por equipe, pela conta (user_id) do gerente. LUGAR ÚNICO para trocar.
+ * Decisão do Lucas em 30/12/2026: R$ 7 mi para cada equipe. A soma (21 mi) passa de propósito da META_UHOME (20 mi).
  */
 export const META_EQUIPE: Record<string, { nome: string; meta: number; cor: CorEquipe }> = {
-  "fb61ecda-5c4b-49d7-bda7-ccf9b589da07": { nome: "Bruno", meta: 7_500_000, cor: "azul" },
+  "fb61ecda-5c4b-49d7-bda7-ccf9b589da07": { nome: "Bruno", meta: 7_000_000, cor: "azul" },
   "b3a1c3a4-f109-40ae-b5d4-15eff3a541ab": { nome: "Gabriel", meta: 7_000_000, cor: "amarelo" },
-  "7a270cc1-a457-4a02-8a62-462ba5a98937": { nome: "Junior", meta: 5_500_000, cor: "verde" },
+  "7a270cc1-a457-4a02-8a62-462ba5a98937": { nome: "Junior", meta: 7_000_000, cor: "verde" },
 };
 export const COR_HEX: Record<CorEquipe, string> = { azul: "#4969FF", amarelo: "#FFC23D", verde: "#12B5A6" };
 export const guardaSol = (cor: CorEquipe = "azul") => `/summer/guarda_sol_${cor}.svg`;

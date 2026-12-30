@@ -34,8 +34,8 @@
 - [x] Fase 1: tema, sol da meta, missão do corretor, corrida da equipe, missão da Uhome, placar da TV, comemoração, login, prévia só de admin
 - [x] Fase 2: página /campanha-summer com as 8 abas
 - [x] Fase 3: quiz com uma tentativa, nota e tempo no servidor (roteiro em docs/summer-validacao.sql)
-- [ ] Produtos: cadastrar High Garden Petrópolis e ativar Grand Park Moinhos — aguarda Lucas confirmar os segmentos (S3 - Alto Padrão e S1 - Moradia) e os nomes dos formulários do Meta
-- [ ] Divisão da meta por equipe (7,5 / 7,0 / 5,5 mi) é provisória até o ok do Lucas (src/summer/config.ts)
+- [x] Produtos: High Garden Petrópolis cadastrado em S3 - Alto Padrão e Grand Park Moinhos ativado em S1 - Moradia, com apelidos só das variações do nome
+- [x] Meta por equipe definitiva: R$ 7 mi cada (soma 21 mi; Uhome 20 mi)
 - [ ] Placar da TV: o Summer entrou como faixa no placar do dia; tela inteira igual ao desenho 02 depende de decisão do Lucas
-- [ ] Publicar antes de 04/01 (decisão do Lucas; leva junto o conector de agentes ainda sem a tela "Conectar agente")
+- [ ] NÃO publicar sem ordem do Lucas (30/12/2026; leva junto o conector de agentes ainda sem a tela "Conectar agente")
 - [ ] Não conferido: gravação com token real do conector (bloqueio vale por construção), som da onda numa venda real, compartilhamento de card no WhatsApp em celular real

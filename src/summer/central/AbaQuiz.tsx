@@ -51,7 +51,7 @@ function Gestao({ semana }: { semana: SemanaQuiz }) {
   return (
     <div className="rounded-2xl border border-dashed bg-card p-4">
       <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Gestão do quiz · semana {semana.semana}</p>
-      <label htmlFor="premio-quiz" className="mt-2 block text-sm font-semibold">Prêmio da semana</label>
+      <label htmlFor="premio-quiz" className="mt-2 block text-sm font-semibold">Prêmio da semana (oferecido pela construtora)</label>
       <div className="mt-1 flex flex-wrap gap-2">
         <Input id="premio-quiz" value={texto} maxLength={200} placeholder="Ex.: Vale-jantar para dois" className="min-w-[200px] flex-1"
           onChange={(e) => setTexto(e.target.value)} disabled={semana.status === "encerrado"} />
@@ -213,7 +213,7 @@ export function AbaQuiz() {
         <p className="text-xs font-bold uppercase tracking-wide opacity-70">Treino da semana {semana.semana}{treino ? ` · ${treino.periodo}` : ""}</p>
         <p className="summer-titulo text-lg font-extrabold">{semana.tema}</p>
         {treino && <p className="text-sm">Foco: {treino.tema} · {treino.disparo}</p>}
-        <p className="mt-1 text-xs opacity-80">Treinamento com a construtora, quiz no final e prêmio para o vencedor. Quiz: {rotulo[semana.status]}.</p>
+        <p className="mt-1 text-xs opacity-80">Treinamento com a construtora, quiz no final e prêmio oferecido pela construtora para o vencedor. Quiz: {rotulo[semana.status]}.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">

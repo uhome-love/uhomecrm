@@ -12,13 +12,13 @@ Produtos: Open Bosque, Open Arvoredo, Casa Tua Porto Alegre, Orygem, View 360, H
 - Uhome bateu R$ 20 milhões: Churrasco Uhome.
 - Cada equipe pode ter prêmios próprios, criados pelo gerente.
 - Cliente que compra: Kit Verão Uhome (uma bebida e dois copos personalizados).
-- Toda semana: treinamento com uma construtora, quiz no final e prêmio para o vencedor.
+- Toda semana: treinamento com uma construtora, quiz no final e prêmio para o vencedor, oferecido pela construtora (gerente, diretora ou admin escreve o prêmio).
 - Toda sexta: picolé e energético. Cada venda: guarda-sol no mural, colar havaiano, chapéu e foto.
 
 ## Onde está cada coisa
 
 - Código: só em `src/summer/` (regras em `src/summer/AGENTS.md`). Imagens pequenas em `public/summer/`; cards e sons são ponteiros `.asset.json` dentro de `src/summer/`.
-- Datas, metas, degraus e a meta de cada equipe: `src/summer/config.ts`. A divisão por equipe (`META_EQUIPE`: Bruno 7,5 mi, Gabriel 7,0 mi, Junior 5,5 mi) ainda espera o ok final do Lucas e fica só ali.
+- Datas, metas, degraus e a meta de cada equipe: `src/summer/config.ts`. A divisão por equipe (`META_EQUIPE`) é R$ 7 mi para cada uma (Bruno, Gabriel e Junior), decidida pelo Lucas em 30/12/2026, e fica só ali. A soma dá 21 mi e a meta da Uhome continua 20 mi.
 - Prévia antes de 04/01: só admin, por aparelho, com `?summer=previa` (e `?summer=off` para desligar).
 - Banco: `docs/campanhas/summer-2027-banco.sql` (aplicado como migration `campanha_summer_2027`) mais o ajuste de acessos `campanha_summer_2027_acessos_minimos`.
 - Quiz: perguntas e gabarito ficam só no banco (`summer_quiz_perguntas`), nunca no site. Nota e tempo são calculados nas funções `summer_quiz_abrir` e `summer_quiz_enviar`. Gerente, diretora e admin respondem, mas ficam fora do ranking.
