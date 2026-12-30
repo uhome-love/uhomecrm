@@ -1,138 +1,199 @@
-# Auditoria técnica e plano — Conector MCP UhomeSales
+# Campanha Summer Uhome 2027
 
-Somente planejamento: sem código, migrations, ativação, dados, envio ou publicação. Interesse/Fila CEO segue pendente.
+Nada foi construído. Li o pacote (8 telas, 24 cards, 2 sons, `conteudo.json`, `quiz.json`) e comparei com o Natal e com o banco. As telas de `telas/` são o desenho a seguir, sem redesenho.
 
-## 1. Parecer e evidências reais
+## O que encontrei no CRM real
 
-Viável, condicionado a identidade, autorização e interoperabilidade. Sem IA própria.
+- O Natal se liga a 15 arquivos existentes por imports pequenos. O Summer segue o mesmo caminho, ao lado, sem editar `src/natal/`.
+- **Comissão recebida: não existe dado confiável hoje.** O lugar certo seria `negocios_recebimentos` (parcela recebida) e `financeiro_repasses` (repasse pago ao corretor), mas há 0 parcelas recebidas (52 pendentes, 11 canceladas) e 0 repasses. Além disso, essas tabelas só são lidas por admin e diretora. Portanto a tela usa apenas **"Conquistado, liberado quando a comissão entrar"**; "Liberado" não aparece.
+- A proteção do conector de agentes é uma lista fechada de três consultas. Tabela ou função nova já nasce bloqueada para o token de leitura, sem mexer na proteção.
+- A TV (`/placar-do-dia`) abre sem login; o placar do Natal é liberado para visitante e só traz totais. O do Summer segue igual.
+- Academia: as perguntas (com a resposta certa) são lidas por qualquer usuário logado e a nota é calculada no navegador. **Não serve para premiação**; o quiz do Summer terá tabelas próprias.
+- Produtos: 6 dos 8 já estão ativos. "Grand Park Moinhos" existe, inativo, no segmento S1 - Moradia. "High Garden Petrópolis" não existe; os outros High Garden estão em S3 - Alto Padrão.
+- As 150 linhas de venda de 2026 têm equipe; "Outras vendas" fica pronto, mas deve aparecer vazio.
 
-Evidências em 23/12/2026:
-- React 18, Vite 5, React Router 6 e cliente Cloud existente. Não encontrei SDK/plugin MCP ou consentimento MCP nos caminhos pesquisados.
-- OAuth server DESLIGADO, sem consentimento/DCR configurados. /auth redireciona a / sem preservar consentimento. Sessão do CRM não equivale a autorização para agentes.
-- Profiles ativos: 1 admin, 23 corretores, 4 gerentes, 1 RH. user_roles já contém diretor, inclusive em um perfil ativo: ausência de cargo textual não significa ausência de papel.
-- profiles.ativo é legível; email/telefone/CPF têm privilégios restritos por coluna. Não usar SELECT *.
-- properties tem 25.133 ativos, estoque_status nulo nos grupos consultados e synced_at entre 25 e 28/03/2026. “Ativo” não prova estoque/preço vigente em dezembro.
-
-Correções obrigatórias: não criar tabelas próprias de clientes OAuth/tokens/refresh; não prometer crm.read/crm.write como escopos comerciais nativos; retirar fallback de token pessoal/sessão copiada; não prometer instalação/agendamento universal em um toque.
-
-## 2. Encaixe, identidade e escopo
+## Arquivos novos
 
 ```text
-Muse / Claude / GPT → HTTPS Streamable HTTP + OAuth individual
- → MCP gerado pelo SDK → identidade, perfil ativo, concessão e escopo
- → cliente Cloud COM token do usuário → consultas/RPCs comerciais
+src/summer/
+  AGENTS.md            regra: tudo do Summer aqui, removível
+  config.ts            datas, metas, degraus, META_EQUIPE (lugar único), isSummer(), prévia, efeitos
+  useSummer.ts         ativo / efeitos / movimento (reduzir movimento)
+  summer.css           cores e faixa listrada
+  SolDaMeta.tsx        sol do horizonte ao topo em 800 ms
+  TemaSummer.tsx       faixa do topo, símbolo ao lado do logo, PreviaSummer (lê ?summer=previa)
+  CarregandoSummer.tsx, loginSummer.ts, EfeitosSummerToggle.tsx
+  missao.ts, useMissaoSummer.ts, MissaoSummerCard.tsx, MetaSummerDialog.tsx
+  CorridaSummerEquipe.tsx, MissaoSummerEmpresa.tsx
+  PlacarSummer.tsx     peças da TV (sol, guarda-sóis por equipe, sons)
+  ComemoracaoVendaSummer.tsx, mural.ts, useMuralSummer.ts
+  central/  CampanhaSummerPage.tsx, menuSummer.tsx, AbaVisaoGeral, AbaMural, AbaQuiz,
+            AbaProdutos, AbaCards, AbaMensagens, AbaPremios, AbaPremiosEquipe,
+            useQuizSummer.ts, usePremiosEquipe.ts, conteudo.json
+  cards/*.asset.json (24) e sons (2)   imagens e sons hospedados fora do repositório
+  *.test.ts            datas, prévia, degraus, mural, ranking
+public/summer/         símbolos, guarda-sóis, chapéu, colar, Homi de verão, kit
+docs/campanhas/summer-2027.md   contexto, prêmios e como remover
+docs/summer-validacao.sql       cenários do quiz e permissões (com desfazer no fim)
 ```
 
-Usar src/lib/mcp, @lovable.dev/mcp-js e mcpPlugin Classic. SDK gera supabase/functions/mcp/index.ts; não editar/deployar separadamente. Ativação por publicação futura autorizada.
+`quiz.json` **não entra no site**: ele traz o gabarito. As perguntas vão direto para o banco.
 
-Adaptador, não segundo motor: reutilizar RPCs/seletores puros, sem hooks React ou cópia de regras.
+## Arquivos existentes tocados (só imports pequenos)
 
-Por chamada: sub → profiles.user_id → profileId distinto → user_roles → equipe ativa. Cargo só apresenta; filtros recebidos só reduzem escopo.
-
-| Papel | Escopo proposto |
+| Arquivo | Motivo |
 |---|---|
-| Corretor | Leads próprios; parceria depende de decisão explícita |
-| Gerente | Próprios + corretores ativos de team_members sob sua gestão |
-| Admin/CEO | Consolidado minimizado, sem finanças sensíveis por padrão |
-| Diretor | Preservar papel existente; aprovar consolidado ou equipes delegadas |
-| RH/outros | Ferramentas comerciais negadas por padrão |
+| `src/App.tsx` | tela de carregamento de verão |
+| `src/components/AppLayout.tsx` | faixa do topo, comemoração de venda, leitura da prévia |
+| `src/components/layout/Sidebar.tsx`, `mobile/MobileMaisMenu.tsx` | item "Campanha Summer 2027" e símbolo ao lado do logo |
+| `src/config/pageRegistry.ts` | rota `/campanha-summer` (sem RH) |
+| `src/components/ui/GreetingBar.tsx`, `src/pages/CorretorDashboard.tsx` | Homi de verão e "Minha Missão Summer" |
+| `src/pages/GerenteCockpit.tsx` | Corrida Summer da equipe |
+| `src/pages/DiretoraDashboard.tsx`, `src/components/ceo/dashboard/DesktopHeader.tsx` | Missão Summer da Uhome |
+| `src/components/auth/AuthBrandPanel.tsx` | só a decoração do painel do login |
+| `src/pages/PlacarDoDia.tsx` | visual e sons do Placar Summer |
+| `src/pages/Configuracoes.tsx` | botão de efeitos do Summer |
 
-Reutilizar resolve_managed_brokers/is_lead_in_my_team e diretoria_equipes. Pipeline/visitas usam authId; negócios profileId. Preservar compatibilidades históricas.
+Não mudam: `src/natal/`, `rpc_metricas`, `metricasSSOT` (só leitura dele), `rpc_placar_do_dia`, roleta, pipeline, permissões, login, conector e a proteção de 23/12.
 
-## 3. Onde RLS ajuda e atrapalha
+## Como cada regra será atendida
 
-| Evidência atual | Tratamento MCP |
-|---|---|
-| Leads por dono/equipe/admin/diretor/parceria | RLS reutilizável + recorte comercial mais restrito |
-| Corretor lê também visitas dos colegas da equipe | Filtrar dono: RLS sozinha não cumpre “só seus” |
-| Anotações: gestor tem ALL amplo | Validar acesso ao lead antes de ler/escrever |
-| INSERT de atividades/tarefas pode exigir só created_by | Conferir lead e responsável, não apenas autor |
-| properties autenticada inclui inativos | ativo=true e campos explícitos; sem raw/comissão |
-| notifications/homi_alerts/memória são pessoais | Não entregar ao gerente alertas privados dos outros |
-| audit_log permite leitura ampla a gestor | Não expor tabela; consultas restritas do conector |
-| v_corretor_equipe/v_lead_timeline invoker=true | Candidatos seguros com recorte e minimização |
-| v_kpi_*, status_roleta e jornada_mídia sem invoker=true | Não presumir isolamento; examinar fonte e autorização |
+- **Datas:** `isSummer()` com `todayBRT()`, de 2027-01-04 a 2027-02-28. Fora disso nada aparece.
+- **Prévia:** `?summer=previa` liga só se o usuário logado for admin, e vale só naquele aparelho; `?summer=off` desliga. Para qualquer outro papel o aparelho é limpo a cada carregamento. A tela de login (sem usuário) segue o aparelho, e é só decoração. Antes de 04/01 os números aparecem zerados.
+- **Efeitos:** botão próprio em Configurações e respeito a "reduzir movimento"; sons seguem o botão de som da TV.
+- **VGV do corretor e das equipes:** mesma fonte das métricas atuais, só leitura, no período da campanha. Gerente não disputa os degraus de corretor.
+- **Prévia do mural e comemoração:** sem valores, sem nome de cliente.
+- **Quiz:** perguntas e respostas só no banco. Abrir o quiz marca o início no servidor e devolve as perguntas sem gabarito, com opções embaralhadas. Enviar calcula nota e tempo no servidor e só então mostra o gabarito. Uma linha por pessoa por semana. Semanas 7 e 8: as 10 perguntas são sorteadas uma vez, na liberação, e ficam iguais para todos. Quem tem papel de gerente, diretora ou admin responde, mas fica fora do ranking. Quem abre e não envia até o encerramento fica sem nota.
 
-rpc_carteira_saude/rpc_performance_roleta têm autorização. rpc_metricas aceita filtros opcionais sem auth.uid explícito: não confiar sozinho. Views homi_* sem SELECT authenticated: não ampliar grants.
+## Banco: uma migration, só acrescentando
 
-Gate crítico: catálogo só leitura NÃO prova token só leitura na Data API/RPC. Testar acesso direto e, se necessário, restringir tokens OAuth por client_id/capacidade sem afetar sessões normais. Sem isso, não liberar piloto.
+```sql
+-- 1) Metas (espelho de campanha_natal_metas)
+create table public.campanha_summer_metas (
+  user_id uuid primary key, meta_vgv numeric not null default 1000000,
+  meta_visitas_semana integer not null default 3, updated_at timestamptz not null default now());
+alter table public.campanha_summer_metas enable row level security;
+create policy "summer metas: dono le" on public.campanha_summer_metas for select to authenticated using (auth.uid() = user_id);
+create policy "summer metas: gestor le equipe" on public.campanha_summer_metas for select to authenticated
+  using (exists (select 1 from team_members tm where tm.gerente_id = auth.uid() and tm.user_id = campanha_summer_metas.user_id and tm.status = 'ativo'));
+create policy "summer metas: direcao le tudo" on public.campanha_summer_metas for select to authenticated
+  using (has_role(auth.uid(),'admin') or has_role(auth.uid(),'diretor'));
+create policy "summer metas: dono insere" on public.campanha_summer_metas for insert to authenticated with check (auth.uid() = user_id);
+create policy "summer metas: dono altera" on public.campanha_summer_metas for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
-## 4. OAuth, revogação e três clientes
+-- 2) Quiz
+create table public.summer_quiz_semanas (
+  semana int primary key, tema text not null, inicio date not null,
+  sortear_de int[], sortear_qtd int,
+  status text not null default 'fechado' check (status in ('fechado','aberto','encerrado')),
+  premio text, perguntas_ids uuid[] not null default '{}',
+  aberto_em timestamptz, aberto_por uuid, encerrado_em timestamptz, encerrado_por uuid);
+create table public.summer_quiz_perguntas (
+  id uuid primary key default gen_random_uuid(), semana_origem int not null references public.summer_quiz_semanas(semana),
+  ordem int not null, pergunta text not null, opcoes jsonb not null, correta text not null);
+create table public.summer_quiz_respostas (
+  id uuid primary key default gen_random_uuid(), semana int not null references public.summer_quiz_semanas(semana),
+  user_id uuid not null, iniciado_em timestamptz not null default now(), enviado_em timestamptz,
+  respostas jsonb, acertos int, total int, tempo_ms int, unique (semana, user_id));
+create index on public.summer_quiz_perguntas (semana_origem);
+alter table public.summer_quiz_semanas enable row level security;
+alter table public.summer_quiz_perguntas enable row level security;
+alter table public.summer_quiz_respostas enable row level security;
+create policy summer_quiz_semanas_ler on public.summer_quiz_semanas for select to authenticated using (true);
+create policy summer_quiz_perguntas_direcao on public.summer_quiz_perguntas for select to authenticated
+  using ((select has_role((select auth.uid()),'admin')) or (select has_role((select auth.uid()),'diretor')));
+create policy summer_quiz_respostas_dono on public.summer_quiz_respostas for select to authenticated using (user_id = (select auth.uid()));
+-- sem política de escrita: tudo passa pelas funções abaixo
 
-OAuth gerenciado após aprovação; sem emissor/refresh próprio. Testar code+PKCE, state, resource/audience, issuer, expiração e client_id. Rejeitar sessão copiada. Assinatura/JWKS ainda não testados.
+-- 3) Prêmios da equipe
+create table public.summer_premios_equipe (
+  id uuid primary key default gen_random_uuid(), gerente_id uuid not null,
+  titulo text not null, descricao text, criterio text,
+  status text not null default 'ativo' check (status in ('ativo','encerrado')),
+  encerrado_em timestamptz, created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+create index on public.summer_premios_equipe (gerente_id, created_at desc);
+alter table public.summer_premios_equipe enable row level security;
+create policy summer_premios_ler on public.summer_premios_equipe for select to authenticated using (
+  gerente_id = (select auth.uid())
+  or gerente_id in (select tm.gerente_id from team_members tm where tm.user_id = (select auth.uid()) and tm.status = 'ativo')
+  or (select has_role((select auth.uid()),'admin')) or (select has_role((select auth.uid()),'diretor')));
+create policy summer_premios_criar on public.summer_premios_equipe for insert to authenticated
+  with check (gerente_id = (select auth.uid()) and (select has_role((select auth.uid()),'gestor')));
+create policy summer_premios_editar on public.summer_premios_equipe for update to authenticated
+  using (gerente_id = (select auth.uid()) and (select has_role((select auth.uid()),'gestor')))
+  with check (gerente_id = (select auth.uid()));
+-- sem DELETE: prêmio é encerrado, não apagado
 
-Consentimento em /.lovable/oauth/consent. /auth e signup/login preservam next validado. Testar aprovar/negar, expiração e troca de conta. Site URL atual é o publicado padrão; homologar domínio principal. Emissor não precisa do domínio da tela.
+-- 4) Funções (todas SECURITY DEFINER, search_path = public, sem telefone nem nome de cliente)
+-- rpc_placar_summer() -> jsonb  [anon + authenticated, como rpc_placar_natal]
+--   vgv_campanha, equipes [{gerente_id, equipe, vgv, vendas}], outras {vgv, vendas}, top_semana (3 nomes curtos)
+--   fonte: v_fato_venda e v_fato_visita, 2027-01-04 até min(hoje BRT, 2027-02-28)
+-- summer_mural_vendas() -> tabela  [authenticated]  cópia de natal_mural_vendas com as datas do Summer
+--   e a coluna gerente_id (cor do guarda-sol); limite 300
+-- summer_quiz_estado() -> jsonb  semanas, status, prêmio e o meu resultado
+-- summer_quiz_liberar(p_semana, p_premio) / summer_quiz_premio(p_semana, p_premio) / summer_quiz_encerrar(p_semana)
+--   só gestor, diretor ou admin; liberar sorteia e grava perguntas_ids (semanas 7 e 8) uma única vez
+-- summer_quiz_abrir(p_semana) -> jsonb  exige status 'aberto'; cria a linha (início no servidor) se não existir;
+--   devolve perguntas sem "correta", opções em ordem embaralhada por pessoa; recusa se já enviou
+-- summer_quiz_enviar(p_semana, p_respostas jsonb) -> jsonb  exige 'aberto' e linha sem envio; trava a linha,
+--   calcula acertos e tempo (now() - iniciado_em), grava e devolve nota + gabarito
+-- summer_quiz_ranking(p_semana) -> tabela  nome curto, foto, acertos, total, tempo;
+--   ordem: acertos desc, tempo asc; exclui quem tem papel gestor, diretor ou admin
+-- revoke execute ... from public, anon (exceto o placar); grant execute ... to authenticated
 
-Identidade OAuth + capacidades internas, não grants crm.* fictícios. Revogação gerenciada + bloqueio por usuário/client_id se necessário. Sem tokens em tabelas. Inativação nega próxima chamada e revalida transação; não apaga dados já entregues.
+-- 5) Conteúdo inicial: 8 semanas e 30 perguntas de quiz.json
 
-Mesmo servidor, callbacks próprios. Claude/ChatGPT documentam MCP/OAuth; Muse precisa de prova na conta Lucas. DCR primeiro, pré-registro se suportado. Sem OAuth: pausar plataforma, nunca acesso público/sessão colada.
+-- 6) Produtos
+update public.empreendimentos_canonicos set ativo = true, updated_at = now()
+ where id = 'f0652eb8-57cb-47d1-8a7d-49fb669228bd';              -- Grand Park Moinhos (segue em S1 - Moradia)
+insert into public.empreendimentos_canonicos (nome, construtora, segmento_id, ativo, origem)
+ select 'High Garden Petrópolis','Melnick','5311aaaa-0000-4000-8000-000000000005', true, 'cadastro'  -- S3 - Alto Padrão
+ where not exists (select 1 from public.empreendimentos_canonicos where nome = 'High Garden Petrópolis');
+-- apelidos (campanha, formulario, empreendimento_texto), só os que ainda não existem:
+--   "High Garden Petrópolis", "High Garden Petropolis", "HighGardenPetropolis", "Grand Park Moinhos", "GrandParkMoinhos"
+```
 
-Fontes: [Claude](https://claude.com/docs/connectors/building/authentication), [GPT](https://developers.openai.com/api/docs/guides/custom-mcp-server), [Muse](https://www.meta.com/help/superintelligence/1687253048996149/).
+**Segmento sugerido (confirmar antes de gravar):** High Garden Petrópolis em **S3 - Alto Padrão**, igual aos outros High Garden; Grand Park Moinhos continua em **S1 - Moradia**, como já está cadastrado.
 
-## 5. Ferramentas de leitura e varredura
+**Quem pode o quê**
 
-| Ferramenta | Fonte / ressalva |
-|---|---|
-| quem_sou_eu | Colunas públicas profiles + roles + equipe; nunca devolver get_my_profile_full inteiro |
-| meu_dia | Seletores Agenda/Homi: tarefas, visitas e leads; manter semântica da Agenda |
-| leads_sem_contato | Pipeline e ciclo atual, não só data antiga de cadastro |
-| leads_parados | Saúde canônica e ação futura; não régua nova de X dias |
-| minhas_visitas | Visitas/BRT: agenda, presença e feedback |
-| status_roleta | roleta_performance_status e regras canônicas; view antiga não é régua única |
-| buscar_lead | Lead/timeline autorizados + atividades |
-| resumo_funil | v_negocios_pipeline/fatos atuais; v_kpi_negocios deriva fases legadas |
-| alertas_novos | notifications/homi_alerts próprios; cursor (created_at,id), sem marcar lida |
-| materiais_produto | Fichas/materiais autorizados vigentes |
-| varredura_proativa | Composição priorizada das fontes |
+| | Corretor | Gerente | Diretora / Admin | RH |
+|---|---|---|---|---|
+| Minha meta | a própria | a própria; lê a da equipe | lê todas | não usa |
+| Quiz: responder | sim, 1 vez | sim, fora do ranking | sim, fora do ranking | não vê a página |
+| Quiz: liberar, prêmio, encerrar | não | sim | sim | não |
+| Resposta certa antes do envio | não | não | só direto no banco | não |
+| Prêmios da equipe | vê os da própria equipe | cria, edita e encerra os seus | veem todos | não |
+| Placar e mural | vê, sem valores no mural | vê | vê | não |
 
-Consultas novas só se necessário. Respostas: gerado_em/BRT, escopo, fonte, cursor/cobertura/falhas.
+## Ordem de entrega
 
-Priorizar visita/feedback, SLA, tarefa vencida e negócio parado; valor/temperatura desempatem. Não inventar probabilidade de venda. Agente externo prepara texto, não MCP.
+1. **Fase 1 (pronta para 04/01):** migration + tema, missão, corrida, placar da TV e comemoração.
+2. **Fase 2:** página `/campanha-summer` com as 8 abas (o quiz aparece como "em breve" até a fase 3).
+3. **Fase 3:** quiz, antes do primeiro treino da semana 1.
 
-Proatividade: briefing manual primeiro, rotina Muse depois. Agendamento é do cliente externo; sem cron/push universal. Dedup por entidade+estado/prazo e cursores por usuário/concessão. Sem novidade, silêncio.
+## Riscos
 
-Catálogo: ~105 mil atividades, 87 mil tarefas, 64 mil notificações. Evitar N+1/scans globais; lotes 20–50, janelas curtas e cursor. Medir antes de índices. Metas, não medições: p95 2s simples/5s varredura. Cache por usuário/concessão/escopo.
+- **Prazo:** faltam 4 dias para 04/01. Se a fase 2 não fechar a tempo, a campanha abre com a fase 1 e a página entra em seguida.
+- **Publicação leva junto o conector de agentes** (trabalho de 23 e 24/12): ele entraria no ar sem a tela "Conectar agente", que ainda espera sua aprovação. Sem a tela ninguém conclui uma conexão, mas é decisão sua publicar assim. Pela marca da versão no ar (21/12, 13h58), a segunda compra do mesmo cliente e o ranking sem gerentes já estão publicados.
+- **Ativar os dois produtos** faz com que apareçam nas listas de produto e que leads deles passem a ser distribuídos pela Roleta do segmento. É o pedido, mas muda a distribuição.
+- **Apelidos do Meta:** o pacote não traz os nomes dos formulários. Cadastro as variações do nome; lead de formulário com nome diferente chegaria sem produto e ficaria na Fila CEO.
+- `PlacarDoDia.tsx` é grande e já tem trechos do Natal dentro; o Summer entra do mesmo jeito, sem mexer na consulta do placar.
+- Cards e sons ficam hospedados fora do repositório (9 MB), e não em `public/summer/`, para não pesar o projeto. Continuam removíveis com a pasta.
+- Três testes antigos do projeto já falham por apontarem para arquivos que não existem mais; não fazem parte desta entrega.
 
-## 6. Imóveis e sugestões
+## Como testar
 
-buscar_imoveis: ativo/situação/data da fonte/campos mínimos. opcoes_para_lead verifica lead antes dos perfis/matches e revalida property. Score não garante financiamento.
+Sempre com usuários de teste e prévia de admin; nenhuma venda ou lead real é alterado.
 
-lead-property-match usa lead_property_profiles, grava com cliente privilegiado e não valida chamador no código: não reutilizar como leitura. Implantação/acessibilidade não testadas.
+- **Fase 1** — Corretor: card da missão, sol em 0%, 62% e 100%, degraus, "Minha meta", versão recolhida em 390 px. Gerente: corrida da equipe em % da meta. Diretora e admin: missão da Uhome com as três equipes e "Outras vendas". TV: placar sem login, guarda-sóis por cor, sons com o botão de som. Datas: 03/01, 04/01, 28/02 e 01/03 em teste automático; corretor e gerente tentando `?summer=previa` sem efeito; efeitos desligados e "reduzir movimento".
+- **Fase 2** — Cada papel abre a página (RH não vê o item nem a rota). Mural com 0, 36 e 37 vendas simuladas. Baixar card e abrir WhatsApp, copiar mensagem, aviso de sexta. Gerente cria, edita e encerra prêmio; corretor de outra equipe não vê; gerente não edita prêmio de outro.
+- **Fase 3** — Roteiro no banco, desfeito no fim: liberar, abrir, enviar, segunda tentativa recusada, envio após encerrar recusado, empate decidido pelo tempo, gerente fora do ranking, semanas 7 e 8 iguais para dois usuários. Na tela: conferir que as perguntas chegam sem a resposta certa. Token de leitura do conector: tentativa de gravar meta, prêmio e resposta do quiz recusada.
+- Em todas: computador e celular de 390 px, build e testes do projeto.
 
-Fichas têm updated_at, não validade explícita. Sem fonte vigente: “preço/estoque a confirmar”, sem promessa/peça com preço antigo. Bloqueia oferta, não briefing.
+## Dúvidas (nenhuma trava o início)
 
-## 7. Escrita fase 3 e ação externa fase 4
-
-Começar nota/follow-up+tarefa; depois próxima ação/conclusão; etapas/visitas só após homologação.
-
-Transação: ativo/concessão/escopo → reserva única → lock/versão → regra → audit_log/resultado → commit. Chave (usuário,cliente,ferramenta,idempotência): mesmo payload repete resultado; diferente recusa.
-
-audit_log.request_id não tem unicidade MCP: índice encontrado é da Lia. Planejar registro mínimo idempotente reutilizável, sem tokens; auditoria no mesmo commit, sem conversa/CPF/credenciais.
-
-RegistrarAtividadeModal não é atômico. Reutilizar RPCs jornada/visita com locks. homi_registrar_atividade por chave/telefone não atende OAuth individual.
-
-Tarefa exige contato+observação ≥10 letras; visita futura não vira realizada; preservar Ganho/documentos. Boolean do modelo não prova aprovação: UI/receipt vinculado a payload/versão ou confirmação no CRM.
-
-Envio: canal oficial, aprovação individual, opt-out e dedup separado do registro. Rascunho não é contato enviado. Cadência automática/redistribuição/Roleta/contrato/finanças fora do MVP.
-
-## 8. Fases homologáveis, esforço e menor MVP
-
-Estimativas, não prazo contratual; excluem esperas.
-
-| Fase | Viabilidade / entrega | Esforço |
-|---|---|---|
-| 0 | Condicional: OAuth, consentimento, identidade, revogação e isolamento direto/MCP | 4–7 dias úteis |
-| 1 | Leitura/varredura com fontes canônicas, teste Lucas | 4–7 dias |
-| 2 | Kit, teste instalação, 3–5 pessoas | 2–4 dias + piloto 2–4 semanas |
-| 3 | Escrita confirmada, atômica/idempotente | 6–10 dias |
-| 4 | Envio aprovado/opt-out/dedup | 5–8 dias |
-
-MVP: quem_sou_eu, meu_dia, buscar_lead e pendências priorizadas. Lucas testa admin/corretor de teste. Depois alertas/varredura completa. Preço, escrita/envio fora. Mockups e aprovação por entrega antes de código.
-
-Homologar A/B/gerente/admin com is_teste: ID alheio, cargo/equipe/inativação, expiração/revogação e Data API direta. Operacional exclui testes; homologação só testes por regra do servidor. Desktop/390px e regressão comercial, sem salvar lead real. Kit: instalação <5min sem suporte e briefing correto.
-
-## 9. Decisões e limites
-
-Lucas: parcerias no escopo? Diretor global ou equipes? Piloto/horários/escritas? Vigência e responsável por fichas? Muse obrigatório ou Claude/GPT podem validar primeiro?
-
-Não comprovado: OAuth/refresh/revogação real, conta Muse, latência, matching implantado, todos os RPCs e aprovação externa. Sem conexão, dados a terceiros, token, escrita, migration, ativação/publicação. Multi-imobiliária exige isolamento próprio, não demonstrado/aprovado.
+1. Segmentos: confirma High Garden Petrópolis em S3 - Alto Padrão e Grand Park Moinhos em S1 - Moradia?
+2. Tem os nomes dos formulários e campanhas do Meta desses dois produtos? Sem eles, cadastro só as variações do nome.
+3. Na hora de publicar: pode ir junto o conector de agentes, ainda sem a tela de conexão?
+4. A divisão 7,5 / 7,0 / 5,5 mi por equipe segue como provisória até o seu ok.
