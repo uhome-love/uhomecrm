@@ -7,6 +7,7 @@ import { Inbox } from "lucide-react";
 import type { CeoDashboardController } from "@/hooks/useCeoDashboardController";
 import { GreetingBar } from "@/components/ui/GreetingBar";
 import { MissaoNatalEmpresa } from "@/natal/MissaoNatalEmpresa";
+import { MissaoSummerEmpresa } from "@/summer/MissaoSummerEmpresa";
 import GlobalDateFilterBar from "@/components/GlobalDateFilterBar";
 import MobilePeriodSelector from "./MobilePeriodSelector";
 
@@ -25,6 +26,7 @@ return <>      {/* ═══ GREETING ═══ */}
         refreshTime={format(lastUpdate, "HH:mm")}
       />
 
+      <MissaoSummerEmpresa recolhivel />
       <MissaoNatalEmpresa recolhivel />
 
       {/* ═══ DATE FILTER + ACTION BUTTONS ═══ */}

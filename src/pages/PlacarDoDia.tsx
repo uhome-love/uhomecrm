@@ -2,6 +2,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isNatal } from "@/natal/config";
+import { isSummer } from "@/summer/config";
+import { PlacarSummerDecor, FaixasPlacarSummer, tocarVisitaMarcadaSummer, SUMMER_FUNDO, SUMMER_CONFETE, SUMMER_TITULO_GRAD } from "@/summer/PlacarSummer";
 import { PlacarNatalDecor, tocarVisitaMarcadaNatal, FaixasPlacarNatal, BarraOuroTv, NATAL_FUNDO, NATAL_CONFETE, NATAL_NOTAS_MARCADA, NATAL_NOTAS_REALIZADA, NATAL_TITULO_GRAD, NATAL_OURO } from "@/natal/PlacarNatal";
 
 const DEFAULT_META = 20;
@@ -130,6 +132,7 @@ function Confetti({ active, cores = null }) {
 
 export default function PlacarDoDia() {
   const natal = isNatal();
+  const summer = !natal && isSummer();
   const [dados, setDados] = useState(emptyPorEquipe());
   const [ultimaAtualizacao, setUltimaAtualizacao] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -186,6 +189,7 @@ export default function PlacarDoDia() {
       if (!audioCtxRef.current) audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
       const ctx = audioCtxRef.current;
       if (natal && tipo !== "realizada") { tocarVisitaMarcadaNatal(ctx); return; }
+      if (summer && tipo !== "realizada") { tocarVisitaMarcadaSummer(); return; }
       const gainNode = ctx.createGain();
       gainNode.connect(ctx.destination);
       // Realizada = conquista maior: mais alto, sequência mais longa e brilhante
@@ -452,7 +456,7 @@ export default function PlacarDoDia() {
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
-        background: natal ? NATAL_FUNDO : "linear-gradient(135deg, #0a0a1a 0%, #0f0f2e 50%, #0a0a1a 100%)",
+        background: natal ? NATAL_FUNDO : summer ? SUMMER_FUNDO : "linear-gradient(135deg, #0a0a1a 0%, #0f0f2e 50%, #0a0a1a 100%)",
         fontFamily: "'Bebas Neue', 'Impact', sans-serif",
         color: "#fff",
         padding: 0,
@@ -460,12 +464,13 @@ export default function PlacarDoDia() {
         position: "relative",
       }}>
         {natal && <PlacarNatalDecor />}
+        {summer && <PlacarSummerDecor />}
         {!somLiberado && (
           <div role="status" style={{ position: "absolute", bottom: 16, right: 16, zIndex: 50, background: "rgba(0,0,0,0.7)", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 12, padding: "8px 14px", fontSize: 16 }}>
             🔔 Toque OK no controle para ativar o som
           </div>
         )}
-        <Confetti active={metaGeralAtingida} cores={natal ? NATAL_CONFETE : null} />
+        <Confetti active={metaGeralAtingida} cores={natal ? NATAL_CONFETE : summer ? SUMMER_CONFETE : null} />
 
         {/* Anúncio no meio da tela */}
         {announcement && (() => {
@@ -538,7 +543,7 @@ export default function PlacarDoDia() {
 
 
         {/* Header */}
-        <div style={{ textAlign: "center", padding: natal ? "28px 24px 4px" : "6px 24px 4px", minHeight: natal ? 96 : undefined, borderBottom: "1px solid #ffffff14", flexShrink: 0, position: "relative", zIndex: 1 }}>
+        <div style={{ textAlign: "center", padding: natal || summer ? "28px 24px 4px" : "6px 24px 4px", minHeight: natal || summer ? 96 : undefined, borderBottom: "1px solid #ffffff14", flexShrink: 0, position: "relative", zIndex: 1 }}>
           <div style={{ fontSize: 9, letterSpacing: 4, color: "#ffffff44", fontFamily: "monospace", marginBottom: 1 }}>
             UHOME NEGÓCIOS IMOBILIÁRIOS
           </div>
@@ -547,11 +552,11 @@ export default function PlacarDoDia() {
             letterSpacing: 4,
             margin: 0,
             lineHeight: 1.1,
-            background: natal ? NATAL_TITULO_GRAD : "linear-gradient(90deg, #F59E0B, #EF4444, #9333EA)",
+            background: natal ? NATAL_TITULO_GRAD : summer ? SUMMER_TITULO_GRAD : "linear-gradient(90deg, #F59E0B, #EF4444, #9333EA)",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
             textTransform: "uppercase",
-          }}>{natal ? "🎄 Placar de Natal 🎄" : "⚡ Placar do Dia ⚡"}</h1>
+          }}>{natal ? "🎄 Placar de Natal 🎄" : summer ? "☀️ Placar Summer ☀️" : "⚡ Placar do Dia ⚡"}</h1>
           <p style={{
             fontSize: "clamp(8px, 1vw, 11px)",
             letterSpacing: 6,
@@ -832,6 +837,7 @@ export default function PlacarDoDia() {
         </div>
 
         {natal && <FaixasPlacarNatal />}
+        {summer && <FaixasPlacarSummer somLigado={somLiberado} />}
 
         {/* Footer */}
         <div style={{

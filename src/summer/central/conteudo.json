@@ -1,0 +1,239 @@
+{
+ "motivo": "No verão o mercado desacelera e as construtoras abrem condições especiais até 28/02.",
+ "aviso": "Antes de falar valor, confere a condição da semana com o teu gerente.",
+ "produtos": [
+  {
+   "id": "open-bosque",
+   "nome": "Open Bosque",
+   "construtora": "Open",
+   "bairro": "Passo d'Areia",
+   "gancho": "Sair do aluguel também é plano de verão.",
+   "resumo": "1 e 2 dormitórios ao lado do Parque do Arvoredo",
+   "mensagem": "☀️ O Open Bosque entrou nas condições de verão da Uhome.\nSão 1 e 2 dormitórios no Passo d'Areia, do lado do Parque do Arvoredo.\nTu está pagando aluguel hoje ou mora com a família?",
+   "cards": {
+    "post": "cards/open-bosque_feed.jpg",
+    "story": "cards/open-bosque_story.jpg",
+    "whatsapp": "cards/open-bosque_disparo.jpg"
+   }
+  },
+  {
+   "id": "open-arvoredo",
+   "nome": "Open Arvoredo",
+   "construtora": "Open",
+   "bairro": "Passo d'Areia",
+   "gancho": "E se a piscina ficasse no teu condomínio?",
+   "resumo": "2 e 3 dormitórios com piscina, quadra e playground",
+   "mensagem": "☀️ Verão com piscina no condomínio: o Open Arvoredo, no Passo d'Areia, está com condição especial.\nTu procura 2 ou 3 dormitórios?",
+   "cards": {
+    "post": "cards/open-arvoredo_feed.jpg",
+    "story": "cards/open-arvoredo_story.jpg",
+    "whatsapp": "cards/open-arvoredo_disparo.jpg"
+   }
+  },
+  {
+   "id": "casa-tua",
+   "nome": "Casa Tua Porto Alegre",
+   "construtora": "Encorp",
+   "bairro": "Alto Petrópolis",
+   "gancho": "Verão em casa pede pátio. O teu cabe o quê?",
+   "resumo": "Casas de 2 e 3 dormitórios com pátio e churrasqueira",
+   "mensagem": "☀️ Casa com pátio e churrasqueira no Alto Petrópolis: o Casa Tua está com condição especial de verão.\nHoje tu mora em casa ou em apartamento?",
+   "cards": {
+    "post": "cards/casa-tua_feed.jpg",
+    "story": "cards/casa-tua_story.jpg",
+    "whatsapp": "cards/casa-tua_disparo.jpg"
+   }
+  },
+  {
+   "id": "orygem",
+   "nome": "Orygem",
+   "construtora": "Encorp",
+   "bairro": "Teresópolis",
+   "gancho": "Tu já viu casa com clube e mata nativa em Porto Alegre?",
+   "resumo": "Casas de 3 e 4 dormitórios com terraço, pátio e 2 vagas",
+   "mensagem": "☀️ Casas com terraço e clube, cercadas de mata nativa, no Teresópolis: o Orygem está com condição especial de verão.\nO que não pode faltar na tua próxima casa?",
+   "cards": {
+    "post": "cards/orygem_feed.jpg",
+    "story": "cards/orygem_story.jpg",
+    "whatsapp": "cards/orygem_disparo.jpg"
+   }
+  },
+  {
+   "id": "view-360",
+   "nome": "View 360",
+   "construtora": "MGF",
+   "bairro": "São Geraldo",
+   "gancho": "Duvido tu achar um rooftop melhor para o fim de tarde.",
+   "resumo": "Studios, 1 e 2 dormitórios pertinho do Moinhos",
+   "mensagem": "☀️ Piscina no rooftop, pertinho do Moinhos: o View 360 está com condição especial de verão.\nTu procura para morar ou para investir?",
+   "cards": {
+    "post": "cards/view-360_feed.jpg",
+    "story": "cards/view-360_story.jpg",
+    "whatsapp": "cards/view-360_disparo.jpg"
+   }
+  },
+  {
+   "id": "high-garden",
+   "nome": "High Garden Petrópolis",
+   "construtora": "Melnick",
+   "bairro": "Petrópolis",
+   "gancho": "Um fim de tarde assim, sem sair do Petrópolis.",
+   "resumo": "Até 3 suítes, de 87 a 140 m², com 2 vagas",
+   "mensagem": "☀️ O High Garden Petrópolis, lançamento da Melnick, está nas condições de verão da Uhome.\nSão plantas de 87 a 140 m², com até 3 suítes.\nTu já conhece essa parte do Petrópolis?",
+   "cards": {
+    "post": "cards/high-garden_feed.jpg",
+    "story": "cards/high-garden_story.jpg",
+    "whatsapp": "cards/high-garden_disparo.jpg"
+   }
+  },
+  {
+   "id": "grand-park-moinhos",
+   "nome": "Grand Park Moinhos",
+   "construtora": "Melnick",
+   "bairro": "Canoas",
+   "gancho": "Essa piscina tu aproveita ainda neste verão.",
+   "resumo": "2 dormitórios com suíte, pronto para morar",
+   "mensagem": "☀️ Pronto para morar e com piscina: o Grand Park Moinhos, em Canoas, está com condição especial de verão.\nSão 2 dormitórios com suíte, no Minha Casa Minha Vida.\nQuer que eu veja quanto dá para financiar com a tua renda?",
+   "cards": {
+    "post": "cards/grand-park-moinhos_feed.jpg",
+    "story": "cards/grand-park-moinhos_story.jpg",
+    "whatsapp": "cards/grand-park-moinhos_disparo.jpg"
+   }
+  },
+  {
+   "id": "golden-lake",
+   "nome": "Golden Lake",
+   "construtora": "Multiplan",
+   "bairro": "Cristal",
+   "gancho": "De frente pro rio, com vista eterna.",
+   "resumo": "Plantas a partir de 127 m² no bairro Cristal",
+   "mensagem": "☀️ O Golden Lake, de frente pro Guaíba, está nas condições de verão da Uhome.\nAs plantas começam em 127 m².\nPosso te mostrar pessoalmente nesta semana?",
+   "cards": {
+    "post": "cards/golden-lake_feed.jpg",
+    "story": "cards/golden-lake_story.jpg",
+    "whatsapp": "cards/golden-lake_disparo.jpg"
+   }
+  }
+ ],
+ "mensagens": [
+  {
+   "titulo": "Por que agora? (a explicação da campanha)",
+   "quando": "Quando o cliente pergunta o que mudou",
+   "texto": "No verão muita gente viaja e o mercado fica mais calmo. As construtoras precisam continuar vendendo, então abrem condições especiais no começo do ano.\nA gente juntou as melhores até 28/02.\nQuer que eu te mostre a do [Empreendimento]?"
+  },
+  {
+   "titulo": "Lead novo",
+   "quando": "WhatsApp, assim que o lead chegar",
+   "texto": "Oi, [Nome]! Aqui é [Corretor], da Uhome ☀️\nVi que tu te interessou pelo [Empreendimento].\nO que mais chamou a tua atenção nele?"
+  },
+  {
+   "titulo": "Convite para a visita",
+   "quando": "Depois que ele respondeu",
+   "texto": "[Responde em 1 frase o que ele perguntou.]\nO melhor é tu ver de perto, e a condição de verão vale até 28/02.\nFica melhor [dia] às [hora] ou [dia] às [hora]?"
+  },
+  {
+   "titulo": "Confirmação da visita",
+   "quando": "Na véspera e na manhã do dia",
+   "texto": "Oi, [Nome]! Nossa visita no [Empreendimento] é [amanhã/hoje] às [hora] ☀️\nJá deixei tudo separado para ti. Posso confirmar?"
+  },
+  {
+   "titulo": "Faltou na visita",
+   "quando": "No mesmo dia",
+   "texto": "[Nome], senti tua falta hoje! Aconteceu alguma coisa?\nConsigo te encaixar [dia] às [hora] ou [dia] às [hora]. Qual fica melhor?"
+  },
+  {
+   "titulo": "Depois da visita",
+   "quando": "No dia seguinte",
+   "texto": "Oi, [Nome]! O que mais pesou para ti depois da visita: o valor, o imóvel ou o momento?"
+  },
+  {
+   "titulo": "Proposta pronta",
+   "quando": "Em até 24 horas",
+   "texto": "[Nome], tua proposta está pronta! ☀️\nEm 15 minutos eu te explico a condição de verão e tiro as tuas dúvidas.\nPode ser hoje às [hora] ou amanhã às [hora]?"
+  },
+  {
+   "titulo": "\"Vou esperar passar o Carnaval\"",
+   "quando": "Objeção",
+   "texto": "Entendo, todo mundo pensa assim. E é por isso que agora está mais fácil negociar: tem menos gente comprando.\nQue tal ver antes, sem compromisso, e decidir com calma?\n[dia] às [hora] ou [dia] às [hora]?"
+  },
+  {
+   "titulo": "\"Está caro\"",
+   "quando": "Objeção",
+   "texto": "Faz sentido olhar com calma. Neste começo de ano as construtoras estão mais abertas a conversar sobre entrada e parcelas.\nMontamos uma simulação juntos na visita? [dia] às [hora] ou [dia] às [hora]?"
+  },
+  {
+   "titulo": "Áudio de 25 segundos",
+   "quando": "Grava uma vez e só encaminha",
+   "texto": "Oi, [Nome]! Aqui é [Corretor], da Uhome. Te mando esse áudio rapidinho porque o [Empreendimento] entrou nas condições de verão. O mercado fica mais calmo nessa época, e a construtora abriu uma condição especial até 28 de fevereiro. Queria muito te mostrar de perto. Fica melhor [dia] às [hora] ou [dia] às [hora]?"
+  },
+  {
+   "titulo": "Depois da assinatura",
+   "quando": "No dia",
+   "texto": "Parabéns pela conquista, [Nome]! 🎉🏡\nTeu Kit Verão Uhome já está reservado, eu te aviso o dia da entrega.\nSe alguém da família ou um amigo também procura imóvel, me indica: a condição vale para ele até 28/02."
+  }
+ ],
+ "base_antiga": [
+  {
+   "titulo": "1º toque",
+   "quando": "Terça, 10h",
+   "texto": "Oi, [Nome]! Aqui é [Corretor], da Uhome ☀️\nUm tempo atrás tu procurou imóvel com a gente. Ainda está nos teus planos?"
+  },
+  {
+   "titulo": "Respondeu que sim",
+   "quando": "Na hora",
+   "texto": "Que bom! No começo do ano o mercado fica mais calmo por causa do verão, e as construtoras abriram condições especiais até 28/02.\nTu prefere apartamento ou casa?"
+  },
+  {
+   "titulo": "2º toque",
+   "quando": "3 dias depois, com o card do produto",
+   "texto": "[Nome], lembrei de ti por causa deste aqui ☀️\nO [Empreendimento] entrou nas condições de verão.\nQuer que eu te conte como funciona?"
+  },
+  {
+   "titulo": "3º toque",
+   "quando": "7 dias depois, último",
+   "texto": "[Nome], vou parar de te chamar para não incomodar 🙂\nPosso te avisar só se aparecer uma condição que combine contigo?"
+  }
+ ],
+ "semanas": [
+  {
+   "periodo": "04 a 10/01",
+   "tema": "Largada",
+   "disparo": "1º toque na base toda"
+  },
+  {
+   "periodo": "11 a 17/01",
+   "tema": "Semana Open",
+   "disparo": "Open Bosque e Open Arvoredo"
+  },
+  {
+   "periodo": "18 a 24/01",
+   "tema": "Semana Encorp",
+   "disparo": "Casa Tua e Orygem"
+  },
+  {
+   "periodo": "25 a 31/01",
+   "tema": "Semana MGF",
+   "disparo": "View 360"
+  },
+  {
+   "periodo": "01 a 07/02",
+   "tema": "Semana Melnick",
+   "disparo": "Grand Park Moinhos e High Garden"
+  },
+  {
+   "periodo": "08 a 14/02",
+   "tema": "Golden Lake e Carnaval",
+   "disparo": "Golden Lake, para a base de alto padrão"
+  },
+  {
+   "periodo": "15 a 21/02",
+   "tema": "Coquetel de verão",
+   "disparo": "Convite para quem já visitou"
+  },
+  {
+   "periodo": "22 a 28/02",
+   "tema": "Última onda",
+   "disparo": "Quem tem proposta aberta"
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+/* Campanha Summer Uhome 2027. Cores fixas da campanha; o azul principal do CRM não muda. */
+:root {
+  --summer-azul: #4969FF;
+  --summer-oceano: #12285C;
+  --summer-areia: #F7EFE0;
+  --summer-sol: #FFC23D;
+  --summer-agua: #12B5A6;
+  --summer-ceu: #DCE6FF;
+}
+
+/* Faixa listrada do topo */
+.summer-faixa {
+  height: 8px;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(90deg, var(--summer-azul) 0 34px, #fff 34px 68px);
+}
+@media (max-width: 767px) { .summer-faixa { height: 6px; background-size: auto; } }
+
+.summer-borda { box-shadow: inset 0 0 0 1px rgb(73 105 255 / 0.28), 0 10px 30px -18px rgb(18 40 92 / 0.45); }
+.summer-chip { background: #FFE6A8; color: #5C3D00; }
+.summer-titulo { font-family: Montserrat, system-ui, sans-serif; }
+
+/* Painéis claros da campanha: texto oceano, mesmo no tema escuro */
+.summer-areia { background: var(--summer-areia); color: var(--summer-oceano); }
+.summer-ceu { background: var(--summer-ceu); color: var(--summer-oceano); }
+.summer-oceano { background: var(--summer-oceano); color: #fff; }
+.summer-azul { background: var(--summer-azul); color: #fff; }
+
+/* Fundo de raios (banner da página, saudação e comemoração) */
+.summer-raios {
+  color: #fff;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 120%, rgb(255 255 255 / 0.09) 0deg 9deg, transparent 9deg 18deg),
+    var(--summer-azul);
+}
+
+/* Sol da meta */
+.summer-ceu-sol { background: linear-gradient(180deg, var(--summer-ceu) 0%, #EDE6DA 55%, #FBE7BE 100%); }
+.summer-sol-disco {
+  background: var(--summer-sol);
+  box-shadow: 0 0 0 14px rgb(255 194 61 / 0.28);
+  color: var(--summer-oceano);
+}
+.summer-mar { background: var(--summer-azul); }
+
+.summer-barra-trilho { background: rgb(73 105 255 / 0.14); }
+.summer-barra { background: var(--summer-azul); transition: width 0.8s ease; }
+
+.summer-confete {
+  position: absolute; top: -12px; width: 9px; height: 15px; border-radius: 3px; opacity: 0.95;
+  animation: summer-cair 3.4s linear forwards;
+}
+.summer-confete:nth-child(4n) { background: var(--summer-sol); }
+.summer-confete:nth-child(4n + 1) { background: #fff; }
+.summer-confete:nth-child(4n + 2) { background: var(--summer-agua); }
+.summer-confete:nth-child(4n + 3) { background: var(--summer-ceu); }
+@keyframes summer-cair { to { transform: translateY(110vh) rotate(540deg); opacity: 0; } }
+
+.summer-flutua { animation: summer-flutua 2.6s ease-in-out infinite; }
+@keyframes summer-flutua { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.summer-carregando { animation: summer-carregando 1.3s ease-in-out infinite; }
+@keyframes summer-carregando { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+.summer-vaga { border: 2px dashed rgb(160 120 60 / 0.4); border-radius: 9999px; }
+.summer-mural { background: #EBDCBB; }
+
+@media (prefers-reduced-motion: reduce) {
+  .summer-flutua, .summer-carregando, .summer-confete { animation: none; }
+  .summer-barra { transition: none; }
+}

@@ -18,6 +18,8 @@ import { cn } from "@/lib/utils";
 import { useSidebar } from "@/components/ui/sidebar";
 import UhomeLogo from "@/components/UhomeLogo";
 import { withNatalMenu } from "@/natal/central/menuNatal";
+import { ROTA_SUMMER, withSummerMenu } from "@/summer/central/menuSummer";
+import { SimboloSummer } from "@/summer/TemaSummer";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import MobileMaisMenu from "@/components/layout/mobile/MobileMaisMenu";
@@ -113,8 +115,9 @@ export default function Sidebar({
   const rawGroups = showCorretorMode
     ? [baseGroups[0], MODO_CORRETOR_GROUP, ...baseGroups.slice(1)]
     : baseGroups;
-  const comNatal = withNatalMenu(rawGroups, role);
-  const natalItem = comNatal.flatMap(g => g.items).find(i => i.path === "/campanha-natal");
+  const comNatal = withSummerMenu(withNatalMenu(rawGroups, role), role);
+  const ehCampanha = (p: string) => p === "/campanha-natal" || p === ROTA_SUMMER;
+  const natalItem = comNatal.flatMap(g => g.items).find(i => ehCampanha(i.path));
   const { data: contadores } = useMenuContadores(userId);
   const contador = (path: string) => {
     const n = path === "/tarefas" ? contadores?.tarefas : path === "/agenda-visitas" ? contadores?.visitas : undefined;
@@ -122,7 +125,7 @@ export default function Sidebar({
   };
   const groups = comNatal.map(g => ({
     ...g,
-    items: g.items.filter(i => i.path !== "/campanha-natal").map(item =>
+    items: g.items.filter(i => !ehCampanha(i.path)).map(item =>
       item.path === "/whatsapp" && !isManagerRole && whatsappUnread > 0
         ? { ...item, badge: whatsappUnread > 9 ? "9+" : whatsappUnread }
         : contador(item.path) !== undefined ? { ...item, badge: contador(item.path) } : item
@@ -171,8 +174,9 @@ export default function Sidebar({
   const renderFullNav = () => (
     <>
       <div className="px-5 pt-5 pb-4">
-        <div className="relative inline-block">
+        <div className="relative inline-flex items-center gap-2.5">
           <UhomeLogo size="md" />
+          <SimboloSummer texto={false} />
         </div>
       </div>
       {natalItem && (

@@ -988,6 +988,20 @@
       "when": 1798078285869,
       "tag": "0140_conector_mcp_revogacao_imediata",
       "breakpoints": true
+    },
+    {
+      "idx": 141,
+      "version": "7",
+      "when": 1798662285018,
+      "tag": "0141_campanha_summer_2027",
+      "breakpoints": true
+    },
+    {
+      "idx": 142,
+      "version": "7",
+      "when": 1798663485640,
+      "tag": "0142_campanha_summer_2027_acessos_minimos",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import { NeveSuave } from "@/natal/NeveSuave";
 import { CorridaNatalEquipe } from "@/natal/CorridaNatalEquipe";
+import { CorridaSummerEquipe } from "@/summer/CorridaSummerEquipe";
 import PainelComAbas from "@/components/performance/PainelComAbas";
 // ─────────────────────────────────────────────────────────────────
 // GerenteCockpit — dashboard do GERENTE (o time dele). Rota /gerente/cockpit.
@@ -135,6 +136,7 @@ function GerenteCockpitVisaoGeral() {
           subtitle={`Time bom é time que anda junto — bora fechar o mês.${data ? ` · ${data.corretores_total} corretores` : ""}`}
           showFilter={false}
         />
+        <CorridaSummerEquipe gerenteId={user?.id} recolhivel />
         <CorridaNatalEquipe gerenteId={user?.id} recolhivel />
 
         {isLoading || !data || !d ? (

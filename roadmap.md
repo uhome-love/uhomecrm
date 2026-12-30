@@ -28,3 +28,14 @@
 - [ ] Após publicar: conferir o conector no endereço oficial e o primeiro teste de Lucas (Claude/GPT/Muse)
 - [ ] Não homologado: gerente com equipe real, diretor, leitura em tempo real com token de agente
 - [ ] Dois clientes de teste "Homologacao Conector (teste)" ficaram registrados no serviço de autorização, sem acesso (revogados)
+
+# Campanha Summer 2027 — plano aprovado em 30/12/2026
+- [x] Banco: metas, quiz (8 semanas, 30 perguntas), prêmios da equipe, placar e mural; acessos mínimos aplicados
+- [x] Fase 1: tema, sol da meta, missão do corretor, corrida da equipe, missão da Uhome, placar da TV, comemoração, login, prévia só de admin
+- [x] Fase 2: página /campanha-summer com as 8 abas
+- [x] Fase 3: quiz com uma tentativa, nota e tempo no servidor (roteiro em docs/summer-validacao.sql)
+- [ ] Produtos: cadastrar High Garden Petrópolis e ativar Grand Park Moinhos — aguarda Lucas confirmar os segmentos (S3 - Alto Padrão e S1 - Moradia) e os nomes dos formulários do Meta
+- [ ] Divisão da meta por equipe (7,5 / 7,0 / 5,5 mi) é provisória até o ok do Lucas (src/summer/config.ts)
+- [ ] Placar da TV: o Summer entrou como faixa no placar do dia; tela inteira igual ao desenho 02 depende de decisão do Lucas
+- [ ] Publicar antes de 04/01 (decisão do Lucas; leva junto o conector de agentes ainda sem a tela "Conectar agente")
+- [ ] Não conferido: gravação com token real do conector (bloqueio vale por construção), som da onda numa venda real, compartilhamento de card no WhatsApp em celular real

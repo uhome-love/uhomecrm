@@ -5,6 +5,7 @@ import { useNatal } from "@/natal/useNatal";
 import { NeveSuave } from "@/natal/NeveSuave";
 import { GorroNatal } from "@/natal/TemaNatal";
 import { diasAte18 } from "@/natal/config";
+import { ChipDiasSummer, HomiSummer } from "@/summer/TemaSummer";
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 
@@ -214,10 +215,12 @@ export function GreetingBar({
         {natal.efeitos && (
           <span className="natal-chip-ouro mt-1.5 hidden md:inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold">🎁 Faltam {diasAte18()} dias para 18/12</span>
         )}
+        <ChipDiasSummer className="mt-1.5 inline-block" />
       </div>
       {natal.efeitos && (
         <img src="/natal/homi_noel.png" alt="" aria-hidden className="pointer-events-none relative z-10 -my-6 hidden h-[92px] flex-shrink-0 select-none self-end sm:block" />
       )}
+      <HomiSummer className="relative z-10 -my-5 hidden h-[96px] flex-shrink-0 self-end sm:block" />
 
       {natal.efeitos && (
         <span className="natal-chip-ouro relative z-10 inline-flex h-[34px] items-center whitespace-nowrap rounded-full px-3 text-[12px] font-bold md:hidden">🎁 Faltam {diasAte18()} dias · 18/12</span>

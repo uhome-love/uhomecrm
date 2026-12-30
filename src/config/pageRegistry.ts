@@ -118,12 +118,14 @@ export const PAGE_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
   "lia-hub": lazyRetry(() => import("@/pages/admin/LiaHub")),
   "design-system": lazyRetry(() => import("@/pages/admin/DesignSystemPage")),
   "central-natal": lazyRetry(() => import("@/natal/central/CampanhaNatalPage")),
+  "central-summer": lazyRetry(() => import("@/summer/central/CampanhaSummerPage")),
 };
 
 // ─── ROUTE → TAB CONFIG ──────────────────────────────────────────────────────
 export const ROUTE_TO_TAB: Record<string, TabRouteConfig> = {
   "/":                      { key: "home",                 label: "Home",                icon: "LayoutGrid",    closable: false },
   "/campanha-natal":        { key: "central-natal",        label: "Campanha Natal 2026", icon: "Gift",          roles: ["corretor", "gestor", "diretor", "admin", "backoffice"] },
+  "/campanha-summer":       { key: "central-summer",       label: "Campanha Summer 2027", icon: "Sun",          roles: ["corretor", "gestor", "diretor", "admin", "backoffice"] },
   "/corretor":              { key: "corretor",             label: "Minha Rotina",        icon: "LayoutGrid",    closable: false },
   "/relatorio-geral":       { key: "relatorio-geral",      label: "Raio-X do Time",      icon: "ChartColumn",     roles: ["gestor", "admin", "diretor"] },
   "/raio-x-corretor":       { key: "raio-x-corretor",      label: "Raio-X do Corretor",  icon: "UserSearch",    roles: ["gestor", "admin", "diretor"] },

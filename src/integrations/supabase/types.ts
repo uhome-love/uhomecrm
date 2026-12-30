@@ -1533,6 +1533,28 @@ export type Database = {
         }
         Relationships: []
       }
+      campanha_summer_metas: {
+        Row: {
+          meta_vgv: number
+          meta_visitas_semana: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          meta_vgv?: number
+          meta_visitas_semana?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          meta_vgv?: number
+          meta_visitas_semana?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ceo_metas_mensais: {
         Row: {
           created_at: string
@@ -14875,6 +14897,170 @@ export type Database = {
           },
         ]
       }
+      summer_premios_equipe: {
+        Row: {
+          created_at: string
+          criterio: string | null
+          descricao: string | null
+          encerrado_em: string | null
+          gerente_id: string
+          id: string
+          status: string
+          titulo: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          criterio?: string | null
+          descricao?: string | null
+          encerrado_em?: string | null
+          gerente_id: string
+          id?: string
+          status?: string
+          titulo: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          criterio?: string | null
+          descricao?: string | null
+          encerrado_em?: string | null
+          gerente_id?: string
+          id?: string
+          status?: string
+          titulo?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      summer_quiz_perguntas: {
+        Row: {
+          correta: string
+          id: string
+          opcoes: NonNullable<Json>
+          ordem: number
+          pergunta: string
+          semana_origem: number
+        }
+        ComputedFields: never
+        Insert: {
+          correta: string
+          id?: string
+          opcoes: NonNullable<Json>
+          ordem: number
+          pergunta: string
+          semana_origem: number
+        }
+        Update: {
+          correta?: string
+          id?: string
+          opcoes?: NonNullable<Json>
+          ordem?: number
+          pergunta?: string
+          semana_origem?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "summer_quiz_perguntas_semana_origem_fkey"
+            columns: ["semana_origem"]
+            isOneToOne: false
+            referencedRelation: "summer_quiz_semanas"
+            referencedColumns: ["semana"]
+          },
+        ]
+      }
+      summer_quiz_respostas: {
+        Row: {
+          acertos: number | null
+          enviado_em: string | null
+          id: string
+          iniciado_em: string
+          respostas: Json | null
+          semana: number
+          tempo_ms: number | null
+          total: number | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acertos?: number | null
+          enviado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          respostas?: Json | null
+          semana: number
+          tempo_ms?: number | null
+          total?: number | null
+          user_id: string
+        }
+        Update: {
+          acertos?: number | null
+          enviado_em?: string | null
+          id?: string
+          iniciado_em?: string
+          respostas?: Json | null
+          semana?: number
+          tempo_ms?: number | null
+          total?: number | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "summer_quiz_respostas_semana_fkey"
+            columns: ["semana"]
+            isOneToOne: false
+            referencedRelation: "summer_quiz_semanas"
+            referencedColumns: ["semana"]
+          },
+        ]
+      }
+      summer_quiz_semanas: {
+        Row: {
+          aberto_em: string | null
+          aberto_por: string | null
+          encerrado_em: string | null
+          encerrado_por: string | null
+          inicio: string
+          perguntas_ids: string[]
+          premio: string | null
+          semana: number
+          sortear_de: number[] | null
+          sortear_qtd: number | null
+          status: string
+          tema: string
+        }
+        ComputedFields: never
+        Insert: {
+          aberto_em?: string | null
+          aberto_por?: string | null
+          encerrado_em?: string | null
+          encerrado_por?: string | null
+          inicio: string
+          perguntas_ids?: string[]
+          premio?: string | null
+          semana: number
+          sortear_de?: number[] | null
+          sortear_qtd?: number | null
+          status?: string
+          tema: string
+        }
+        Update: {
+          aberto_em?: string | null
+          aberto_por?: string | null
+          encerrado_em?: string | null
+          encerrado_por?: string | null
+          inicio?: string
+          perguntas_ids?: string[]
+          premio?: string | null
+          semana?: number
+          sortear_de?: number[] | null
+          sortear_qtd?: number | null
+          status?: string
+          tema?: string
+        }
+        Relationships: []
+      }
       system_flags: {
         Row: {
           flag_name: string
@@ -20224,6 +20410,7 @@ export type Database = {
       rpc_placar_do_dia: { Args: Record<PropertyKey, never>; Returns: Json }
       rpc_placar_mutirao: { Args: { p_sessao_id?: string }; Returns: Json }
       rpc_placar_natal: { Args: Record<PropertyKey, never>; Returns: Json }
+      rpc_placar_summer: { Args: Record<PropertyKey, never>; Returns: Json }
       rpc_termometro_visitas: {
         Args: {
           p_corretor?: string
@@ -20302,6 +20489,46 @@ export type Database = {
           p_skip_minutes?: number
         }
         Returns: Json
+      }
+      summer_mural_vendas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          assinado_em: string
+          corretores: Json
+          data_assinatura: string
+          empreendimento: string
+          equipe: string
+          gerente_id: string
+          negocio_id: string
+        }[]
+      }
+      summer_pode_gerir: { Args: Record<PropertyKey, never>; Returns: boolean }
+      summer_quiz_abrir: { Args: { p_semana: number }; Returns: Json }
+      summer_quiz_encerrar: { Args: { p_semana: number }; Returns: undefined }
+      summer_quiz_enviar: {
+        Args: { p_respostas: Json; p_semana: number }
+        Returns: Json
+      }
+      summer_quiz_estado: { Args: Record<PropertyKey, never>; Returns: Json }
+      summer_quiz_liberar: {
+        Args: { p_premio?: string; p_semana: number }
+        Returns: undefined
+      }
+      summer_quiz_premio: {
+        Args: { p_premio: string; p_semana: number }
+        Returns: undefined
+      }
+      summer_quiz_ranking: {
+        Args: { p_semana: number }
+        Returns: {
+          acertos: number
+          eu: boolean
+          foto: string
+          nome: string
+          posicao: number
+          tempo_ms: number
+          total: number
+        }[]
       }
       sync_base_leads_do_pipeline: {
         Args: { p_desde?: string }

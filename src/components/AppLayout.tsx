@@ -47,6 +47,8 @@ import { normalizeLegacyPath } from "@/contexts/TabContext";
 import { useLocation } from "react-router-dom";
 import { FaixaLuzesNatal } from "@/natal/TemaNatal";
 import { ComemoracaoVenda } from "@/natal/ComemoracaoVenda";
+import { FaixaSummer, PreviaSummer } from "@/summer/TemaSummer";
+import { ComemoracaoVendaSummer } from "@/summer/ComemoracaoVendaSummer";
 import MobileBottomNav from "@/components/layout/mobile/MobileBottomNav";
 import { useIsMobile } from "@/hooks/use-mobile";
 const homiMascot = "/images/homi-mascot-official.png";
@@ -183,6 +185,9 @@ export default function AppLayout() {
           <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
             <FaixaLuzesNatal />
             <ComemoracaoVenda />
+            <PreviaSummer />
+            <FaixaSummer />
+            <ComemoracaoVendaSummer />
             <header
               className={cn(
                 "h-14 flex items-center justify-between gap-4 sticky top-0 z-50 px-4 shell-header"

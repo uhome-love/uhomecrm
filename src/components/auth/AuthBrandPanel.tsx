@@ -2,6 +2,7 @@ import { Volume2 } from "lucide-react";
 import UhomeSalesLogo from "@/components/brand/UhomeSalesLogo";
 import { SYMBOL, SYMBOL_BOX } from "@/components/brand/brandPaths";
 import { loginNatal } from "@/natal/loginNatal";
+import { loginSummer, PainelLoginSummer, SeloLoginSummer } from "@/summer/loginSummer";
 
 const HOMI = "/images/homi-3d-full.png";
 
@@ -36,7 +37,7 @@ function Marca({ className }: { className?: string }) {
 export function AuthLogo({ height = 44 }: { height?: number }) {
   return (
     <div>
-      <UhomeSalesLogo height={height} natal={loginNatal() !== null} />
+      <span className="inline-flex items-center"><UhomeSalesLogo height={height} natal={loginNatal() !== null} /><SeloLoginSummer /></span>
       <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
         com <img src="/images/homi-48.png" alt="" className="h-4 w-4" /> <b className="font-semibold text-foreground">Homi IA</b>
       </p>
@@ -46,6 +47,7 @@ export function AuthLogo({ height = 44 }: { height?: number }) {
 
 export function AuthBrandPanel() {
   const natal = loginNatal();
+  if (loginSummer()) return <PainelLoginSummer />;
   return (
     <aside className="auth-soft-bg relative m-4 hidden flex-[1.15] flex-col justify-between overflow-hidden rounded-3xl p-14 lg:flex">
       <Marca className="pointer-events-none absolute -bottom-10 -right-6 h-[90%]" />
@@ -86,7 +88,7 @@ export function AuthMobileHeader() {
     <header className="auth-soft-bg relative h-[calc(184px+env(safe-area-inset-top))] overflow-hidden rounded-b-[28px] px-6 pt-[calc(env(safe-area-inset-top)+1.75rem)] lg:hidden">
       <Marca className="pointer-events-none absolute -right-4 top-[calc(env(safe-area-inset-top)+0.5rem)] h-[200px]" />
       <div className="relative"><AuthLogo height={32} /></div>
-      <img src={natal ? natal.homi : HOMI} alt="" className="absolute bottom-0 right-5 h-[165px]" />
+      <img src={loginSummer()?.homi ?? (natal ? natal.homi : HOMI)} alt="" className="absolute bottom-0 right-5 h-[165px]" />
     </header>
   );
 }

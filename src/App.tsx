@@ -19,6 +19,8 @@ import { PageTrackingProvider } from "@/components/PageTrackingProvider";
 import { Loader2 } from "lucide-react";
 import { CarregandoNatal } from "@/natal/CarregandoNatal";
 import { isNatal } from "@/natal/config";
+import { CarregandoSummer } from "@/summer/CarregandoSummer";
+import { isSummer } from "@/summer/config";
 
 // Retry wrapper for lazy imports — handles stale chunk errors after deployments
 function lazyRetry(factory: () => Promise<any>) {
@@ -98,6 +100,7 @@ const queryClient = new QueryClient({
 });
 
 function PageLoader() {
+  if (isSummer()) return <CarregandoSummer />;
   if (isNatal()) return <CarregandoNatal />;
   return (
     <div className="flex items-center justify-center py-24">

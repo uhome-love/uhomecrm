@@ -73,7 +73,7 @@ export default function MobileMaisMenu({ groups, activePath, userName, userRole,
           {g.title && <h3 className="px-4 text-[13px] font-medium uppercase tracking-wide text-muted-foreground">{g.title}</h3>}
           <Bloco>
             {g.items.map((i) => (
-              <Linha key={i.path} icon={i.icon} label={i.label} badge={i.badge} ativo={activePath === i.path} campanha={i.path === "/campanha-natal"} onClick={() => go(i.path)} />
+              <Linha key={i.path} icon={i.icon} label={i.label} badge={i.badge} ativo={activePath === i.path} campanha={i.path === "/campanha-natal" || i.path === "/campanha-summer"} onClick={() => go(i.path)} />
             ))}
           </Bloco>
         </section>

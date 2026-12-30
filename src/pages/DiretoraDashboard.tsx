@@ -1,4 +1,5 @@
 import { MissaoNatalEmpresa } from "@/natal/MissaoNatalEmpresa";
+import { MissaoSummerEmpresa } from "@/summer/MissaoSummerEmpresa";
 import PainelComAbas from "@/components/performance/PainelComAbas";
 // ─────────────────────────────────────────────────────────────────
 // DiretoraDashboard — dashboard da DIRETORA (foco em NEGÓCIOS). Rota /diretora.
@@ -147,6 +148,7 @@ function DiretoraDashboardVisaoGeral() {
           subtitle="Negócio bom é negócio que anda — bora fechar o mês."
           showFilter={false}
         />
+        <MissaoSummerEmpresa />
         <MissaoNatalEmpresa />
 
         {loading ? (

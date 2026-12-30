@@ -29,6 +29,9 @@ import { useNatal } from "@/natal/useNatal";
 import { GorroNatal } from "@/natal/TemaNatal";
 import { NeveSuave } from "@/natal/NeveSuave";
 import { diasAte18 } from "@/natal/config";
+import { MissaoSummerCard } from "@/summer/MissaoSummerCard";
+import { ChipDiasSummer, HomiSummer } from "@/summer/TemaSummer";
+import { useSummer } from "@/summer/useSummer";
 
 
 export default function CorretorDashboard() {
@@ -60,6 +63,7 @@ export default function CorretorDashboard() {
   const motivation = useDailyMotivation();
   const isMobile = useIsMobile();
   const natal = useNatal();
+  const summer = useSummer();
   const [focusOpen] = useState(false);
   const { data: perf } = useRoletaPerformanceStatus();
   const horaBRT = Number(new Date().toLocaleTimeString("en-GB", { timeZone: "America/Sao_Paulo", hour: "2-digit", hour12: false }));
@@ -110,6 +114,7 @@ export default function CorretorDashboard() {
               {natal.efeitos && (
                 <span className="natal-chip-ouro mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs font-bold">🎁 Faltam {diasAte18()} dias para 18/12</span>
               )}
+              <ChipDiasSummer className="mt-1 inline-block" />
             </div>
             <div className="relative shrink-0">
             {avatarSrc ? (
@@ -136,6 +141,7 @@ export default function CorretorDashboard() {
           {natal.efeitos && (
             <img src="/natal/homi_noel.png" alt="" aria-hidden className="pointer-events-none absolute bottom-0 right-6 h-[94%] select-none" />
           )}
+          {!natal.efeitos && <HomiSummer className="absolute -bottom-2 right-6 h-[112%]" />}
           <div className="relative flex items-center gap-4">
             <div className="relative shrink-0">
             {avatarSrc ? (
@@ -154,7 +160,7 @@ export default function CorretorDashboard() {
             )}
               <GorroNatal className="-left-2.5 -top-4 w-8" />
             </div>
-            <div className={`min-w-0 flex-1 ${natal.efeitos ? "pr-36" : ""}`}>
+            <div className={`min-w-0 flex-1 ${natal.efeitos || summer.efeitos ? "pr-36" : ""}`}>
               <p className="text-lg font-bold truncate">{saudacao}, {primeiroNome}! 👋</p>
               <p className="truncate text-sm text-primary-foreground/80 italic leading-snug">"{motivation}"</p>
               <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -165,12 +171,14 @@ export default function CorretorDashboard() {
                 {natal.efeitos && (
                   <span className="natal-chip-ouro rounded-full px-2.5 py-0.5 text-xs font-bold">🎁 Faltam {diasAte18()} dias para 18/12</span>
                 )}
+                <ChipDiasSummer />
               </div>
             </div>
           </div>
         </div>
       </motion.div>
 
+      <MissaoSummerCard userId={user?.id} recolhivel />
       <MissaoNatalCard userId={user?.id} recolhivel />
       <AtalhoPaginasNatal />
 
