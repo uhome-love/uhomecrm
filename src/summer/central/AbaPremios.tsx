@@ -26,7 +26,7 @@ export function AbaPremios({ vgv }: { vgv?: number }) {
           <h3 className="summer-titulo text-base font-extrabold text-foreground">Como funciona</h3>
           <ul className="mt-2 divide-y text-sm font-semibold text-foreground">
             <li className="py-2.5">Prêmio liberado quando a comissão entra</li>
-            <li className="py-2.5">Vale venda assinada de 04/01 a 28/02, de qualquer produto</li>
+            <li className="py-2.5">Vale venda assinada de 01/01 a 28/02, de qualquer produto</li>
             <li className="py-2.5">Os degraus valem para o VGV de cada corretor na campanha</li>
             <li className="py-2.5">Bateu R$ 20 milhões: Churrasco Uhome</li>
             <li className="py-2.5">Toda semana: treino com uma construtora, quiz no final e prêmio oferecido pela construtora para o vencedor</li>

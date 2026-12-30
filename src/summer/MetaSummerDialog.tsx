@@ -51,7 +51,7 @@ export function MetaSummerDialog({ open, onOpenChange, metaInicial, visitasInici
           <DialogTitle className="flex items-center gap-2">
             <img src="/summer/simbolo_cor.svg" alt="" className="h-8 w-auto" /> Qual é a sua meta do Summer?
           </DialogTitle>
-          <DialogDescription>De 04/01 a 28/02. O mínimo é R$ 1 milhão: dá para mirar mais alto.</DialogDescription>
+          <DialogDescription>De 01/01 a 28/02. O mínimo é R$ 1 milhão: dá para mirar mais alto.</DialogDescription>
         </DialogHeader>
 
         <div className="space-y-2">

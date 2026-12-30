@@ -13,7 +13,7 @@ export interface VendaMural {
   gerente_id: string | null;
 }
 
-/** Vendas ganhas da campanha (04/01 a 28/02), sem valores e sem cliente. Mesma fonte para mural e comemoração. */
+/** Vendas ganhas da campanha (01/01 a 28/02), sem valores e sem cliente. Mesma fonte para mural e comemoração. */
 export function useMuralSummer() {
   const { ativo } = useSummer();
   return useQuery({

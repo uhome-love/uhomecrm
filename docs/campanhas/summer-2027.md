@@ -1,6 +1,7 @@
 # Campanha Summer Uhome 2027
 
-Campanha interna e externa de **04/01/2027 a 28/02/2027** (BRT), meta de **R$ 20 milhões**, no molde da campanha de Natal.
+Campanha interna e externa de **01/01/2027 a 28/02/2027** (BRT), meta de **R$ 20 milhões**, no molde da campanha de Natal.
+A contagem começa em 01/01 (decisão do Lucas em 30/12/2026; antes era 04/01). A volta ao presencial é em 04/01: as semanas não mudaram (semana 1 = 04 a 10/01, e os dias 01, 02 e 03/01 contam como semana 1) e o aviso de sexta só aparece a partir de 04/01 (`SUMMER_PRESENCIAL`), porque 01/01 é sexta e feriado. O Natal termina em 31/12, sem sobreposição.
 Motivo: no verão o mercado desacelera e as construtoras abrem condições especiais. Qualquer venda conta para o VGV.
 
 Produtos: Open Bosque, Open Arvoredo, Casa Tua Porto Alegre, Orygem, View 360, High Garden Petrópolis, Grand Park Moinhos e Golden Lake.
@@ -19,8 +20,8 @@ Produtos: Open Bosque, Open Arvoredo, Casa Tua Porto Alegre, Orygem, View 360, H
 
 - Código: só em `src/summer/` (regras em `src/summer/AGENTS.md`). Imagens pequenas em `public/summer/`; cards e sons são ponteiros `.asset.json` dentro de `src/summer/`.
 - Datas, metas, degraus e a meta de cada equipe: `src/summer/config.ts`. A divisão por equipe (`META_EQUIPE`) é R$ 7 mi para cada uma (Bruno, Gabriel e Junior), decidida pelo Lucas em 30/12/2026, e fica só ali. A soma dá 21 mi e a meta da Uhome continua 20 mi.
-- Prévia antes de 04/01: só admin, por aparelho, com `?summer=previa` (e `?summer=off` para desligar).
-- Banco: `docs/campanhas/summer-2027-banco.sql` (aplicado como migration `campanha_summer_2027`) mais o ajuste de acessos `campanha_summer_2027_acessos_minimos`.
+- Prévia antes de 01/01: só admin, por aparelho, com `?summer=previa` (e `?summer=off` para desligar).
+- Banco: `docs/campanhas/summer-2027-banco.sql` (aplicado como migration `campanha_summer_2027`) mais o ajuste de acessos `campanha_summer_2027_acessos_minimos` e a migration `campanha_summer_2027_inicio_01_01` (`docs/campanhas/summer-2027-inicio-01-01.sql`), que só troca o início de 04/01 para 01/01 em `rpc_placar_summer` e `summer_mural_vendas` (o arquivo `summer-2027-banco.sql` ficou como foi aplicado, com 04/01).
 - Quiz: perguntas e gabarito ficam só no banco (`summer_quiz_perguntas`), nunca no site. Nota e tempo são calculados nas funções `summer_quiz_abrir` e `summer_quiz_enviar`. Gerente, diretora e admin respondem, mas ficam fora do ranking.
 - Conferência do quiz e das permissões: `docs/summer-validacao.sql` (termina sempre desfazendo tudo).
 - Conector de agentes (MCP): nada do Summer está na lista de consultas liberadas em `conector_pre_request`, então o token de leitura não alcança essas tabelas nem funções.

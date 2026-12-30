@@ -1,19 +1,20 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DEGRAUS, META_EQUIPE, META_UHOME, diasAteFim, ehSexta, fimConsulta, isSummer, noPeriodo, setPrevia } from "./config";
+import { DEGRAUS, META_EQUIPE, META_UHOME, avisoDeSexta, diasAteFim, ehSexta, fimConsulta, isSummer, noPeriodo, setPrevia } from "./config";
 import { degraus, pctDe } from "./missao";
 import { lugaresNoMural, semanaDaCampanha, tempoCurto, vendasNovas } from "./mural";
 
 afterEach(() => setPrevia(false));
 
 describe("período do Summer (BRT)", () => {
-  it("vale de 04/01/2027 a 28/02/2027 e em nenhum outro dia", () => {
-    expect(isSummer("2027-01-03")).toBe(false);
+  it("vale de 01/01/2027 a 28/02/2027 e em nenhum outro dia", () => {
+    expect(isSummer("2026-12-31")).toBe(false);
+    expect(isSummer("2027-01-01")).toBe(true);
     expect(isSummer("2027-01-04")).toBe(true);
     expect(isSummer("2027-02-28")).toBe(true);
     expect(isSummer("2027-03-01")).toBe(false);
     expect(noPeriodo("2026-12-31")).toBe(false);
   });
-  it("a prévia do aparelho liga só antes de 04/01 e nunca depois de 28/02", () => {
+  it("a prévia do aparelho liga só antes de 01/01 e nunca depois de 28/02", () => {
     setPrevia(true);
     expect(isSummer("2026-12-30")).toBe(true);
     expect(isSummer("2027-03-01")).toBe(false);
@@ -26,8 +27,22 @@ describe("período do Summer (BRT)", () => {
     expect(ehSexta("2027-01-08")).toBe(true);
     expect(ehSexta("2027-01-09")).toBe(false);
   });
+  it("o aviso de sexta só aparece a partir da volta ao presencial (04/01)", () => {
+    expect(ehSexta("2027-01-01")).toBe(true);
+    expect(avisoDeSexta("2027-01-01")).toBe(false);
+    expect(avisoDeSexta("2027-01-08")).toBe(true);
+    expect(avisoDeSexta("2027-01-07")).toBe(false);
+    expect(avisoDeSexta("2027-02-26")).toBe(true);
+    expect(avisoDeSexta("2027-03-05")).toBe(false);
+  });
+  it("as semanas não mudam: 01 a 03/01 contam como semana 1 e a semana 2 começa em 11/01", () => {
+    expect(semanaDaCampanha("2027-01-01")).toBe(1);
+    expect(semanaDaCampanha("2027-01-03")).toBe(1);
+    expect(semanaDaCampanha("2027-01-10")).toBe(1);
+    expect(semanaDaCampanha("2027-01-11")).toBe(2);
+  });
   it("a consulta nunca sai do intervalo da campanha", () => {
-    expect(fimConsulta("2026-12-30")).toBe("2027-01-04");
+    expect(fimConsulta("2026-12-30")).toBe("2027-01-01");
     expect(fimConsulta("2027-01-20")).toBe("2027-01-20");
     expect(fimConsulta("2027-04-01")).toBe("2027-02-28");
   });

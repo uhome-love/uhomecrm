@@ -29,7 +29,7 @@ export function SimboloSummer({ className = "", texto = true }: { className?: st
 }
 
 /**
- * Prévia antes de 04/01: `?summer=previa` liga e `?summer=off` desliga, só para admin e só neste aparelho.
+ * Prévia antes de 01/01: `?summer=previa` liga e `?summer=off` desliga, só para admin e só neste aparelho.
  * Para qualquer outro papel, o aparelho é limpo a cada carregamento.
  */
 export function PreviaSummer() {

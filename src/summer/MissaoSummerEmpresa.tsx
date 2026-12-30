@@ -30,7 +30,7 @@ export function MissaoSummerEmpresa({ recolhivel = false }: { recolhivel?: boole
             <img src="/summer/simbolo_cor.svg" alt="" aria-hidden className="h-8 w-auto shrink-0 md:h-10" />
             <div className="min-w-0">
               <h2 className="summer-titulo text-[14px] font-extrabold text-foreground md:text-base">Missão Summer da Uhome</h2>
-              <p className="text-xs text-muted-foreground"><span className="hidden md:inline">Campanha de </span>04/01 a 28/02 · resumo da empresa</p>
+              <p className="text-xs text-muted-foreground"><span className="hidden md:inline">Campanha de </span>01/01 a 28/02 · resumo da empresa</p>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">

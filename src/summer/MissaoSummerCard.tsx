@@ -73,7 +73,7 @@ export function MissaoSummerCard({ userId, recolhivel = false }: { userId?: stri
                 <img src="/summer/simbolo_cor.svg" alt="" aria-hidden className="h-11 w-auto" />
                 <div>
                   <h2 className="summer-titulo text-lg font-extrabold text-foreground">Minha Missão Summer</h2>
-                  <p className="text-xs text-muted-foreground">04/01 a 28/02 · atualiza a cada visita e venda</p>
+                  <p className="text-xs text-muted-foreground">01/01 a 28/02 · atualiza a cada visita e venda</p>
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">

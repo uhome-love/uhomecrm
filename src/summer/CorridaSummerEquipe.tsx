@@ -115,7 +115,7 @@ export function CorridaSummerEquipe({ gerenteId, recolhivel = false }: { gerente
           {aberto && (
             <div className="mt-4 grid gap-5 border-t pt-4 lg:grid-cols-[1.3fr_1fr]">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-primary">04/01 a 28/02</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-primary">01/01 a 28/02</p>
                 <p className="summer-titulo mt-1 text-3xl font-extrabold text-foreground">{brlCurto(vgv)}</p>
                 {data.meta && <p className="text-xs text-muted-foreground">de {brlCurto(data.meta)} · faltam {brlCurto(Math.max(0, data.meta - vgv))}</p>}
                 <div className="mt-4"><BarraSummer pct={pct} cor={COR_HEX[data.cor]} /></div>

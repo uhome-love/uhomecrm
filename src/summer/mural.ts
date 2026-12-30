@@ -11,7 +11,7 @@ export function vendasNovas(ids: string[], vistas: string[] | null): { novas: st
   return { novas, vistas: [...vistas, ...novas].slice(-600) };
 }
 
-/** Semana da campanha (1 a 8) para uma data BRT; antes do início devolve 1. */
+/** Semana da campanha (1 a 8) para uma data BRT. A semana 1 é 04 a 10/01; os dias 01, 02 e 03/01 contam como semana 1. */
 export function semanaDaCampanha(hoje: string, inicio = "2027-01-04"): number {
   const dias = Math.round((Date.parse(hoje + "T12:00:00Z") - Date.parse(inicio + "T12:00:00Z")) / 86_400_000);
   return Math.max(1, Math.min(8, Math.floor(dias / 7) + 1));

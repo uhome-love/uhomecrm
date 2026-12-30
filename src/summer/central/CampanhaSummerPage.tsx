@@ -3,7 +3,7 @@ import { todayBRT } from "@/lib/brtTime";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import { useSummer } from "../useSummer";
-import { diasAteFim, ehSexta, SUMMER_FIM, SUMMER_INICIO } from "../config";
+import { avisoDeSexta, diasAteFim } from "../config";
 import { semanaDaCampanha } from "../mural";
 import { MissaoSummerCard } from "../MissaoSummerCard";
 import { CorridaSummerEquipe } from "../CorridaSummerEquipe";
@@ -29,7 +29,7 @@ function VisaoGeral({ userId, perfil }: { userId?: string; perfil: "direcao" | "
   const foco = conteudo.semanas[n - 1];
   return (
     <div className="space-y-4">
-      {ehSexta(hoje) && hoje >= SUMMER_INICIO && hoje <= SUMMER_FIM && (
+      {avisoDeSexta(hoje) && (
         <p className="summer-areia rounded-2xl px-4 py-3 text-sm font-bold">🍦⚡ {conteudo.sexta}</p>
       )}
       {perfil === "direcao" && <MissaoSummerEmpresa />}
@@ -63,7 +63,7 @@ export default function CampanhaSummerPage() {
   const { data: missao } = useMissaoSummer(ativo && perfil === "corretor" ? user?.id : undefined);
 
   if (!ativo) {
-    return <p className="mx-auto max-w-xl p-10 text-center text-sm text-muted-foreground">A Campanha Summer 2027 acontece de 04/01 a 28/02/2027.</p>;
+    return <p className="mx-auto max-w-xl p-10 text-center text-sm text-muted-foreground">A Campanha Summer 2027 acontece de 01/01 a 28/02/2027.</p>;
   }
   const trocar = (k: Aba) => setParams((p) => { const n = new URLSearchParams(p); n.set("aba", k); return n; }, { replace: true });
   return (

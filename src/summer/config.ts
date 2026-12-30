@@ -2,7 +2,10 @@
 // Para remover depois: apagar src/summer/, public/summer/ e os imports que apontam para cá.
 import { todayBRT } from "@/lib/brtTime";
 
-export const SUMMER_INICIO = "2027-01-04";
+/** A contagem começa em 01/01/2027 (decisão do Lucas em 30/12/2026). As semanas da campanha continuam começando em 04/01. */
+export const SUMMER_INICIO = "2027-01-01";
+/** Volta ao presencial: o aviso de sexta só aparece a partir daqui (01/01 é sexta e feriado). */
+export const SUMMER_PRESENCIAL = "2027-01-04";
 export const SUMMER_FIM = "2027-02-28";
 
 export const META_UHOME = 20_000_000;
@@ -60,11 +63,11 @@ export function setPrevia(ligada: boolean) {
   window.dispatchEvent(new Event(EVENTO_SUMMER));
 }
 
-/** Summer ativo: de 04/01 a 28/02/2027 (BRT). Antes de 04/01, só com a prévia do admin neste aparelho. */
+/** Summer ativo: de 01/01 a 28/02/2027 (BRT). Antes de 01/01, só com a prévia do admin neste aparelho. */
 export const isSummer = (hoje: string = todayBRT()): boolean =>
   noPeriodo(hoje) || (hoje < SUMMER_INICIO && previaLigada());
 
-/** Fim do intervalo de consulta: nunca passa de 28/02 e nunca fica antes de 04/01. */
+/** Fim do intervalo de consulta: nunca passa de 28/02 e nunca fica antes de 01/01. */
 export const fimConsulta = (hoje: string = todayBRT()): string =>
   hoje > SUMMER_FIM ? SUMMER_FIM : hoje < SUMMER_INICIO ? SUMMER_INICIO : hoje;
 
@@ -73,8 +76,12 @@ const utc = (d: string) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice
 export const diasAteFim = (hoje: string = todayBRT()): number =>
   Math.max(0, Math.round((utc(SUMMER_FIM) - utc(hoje)) / 86_400_000));
 
-/** Sexta-feira em BRT (aviso do picolé e energético). */
+/** Sexta-feira em BRT. */
 export const ehSexta = (hoje: string = todayBRT()): boolean => new Date(hoje + "T12:00:00Z").getUTCDay() === 5;
+
+/** Aviso de sexta (call com picolé e energético): só nas sextas de 04/01 a 28/02. */
+export const avisoDeSexta = (hoje: string = todayBRT()): boolean =>
+  ehSexta(hoje) && hoje >= SUMMER_PRESENCIAL && hoje <= SUMMER_FIM;
 
 // ── Efeitos (por aparelho) ──────────────────────────────────────────────────
 const CHAVE_EFEITOS = "uhome_summer_efeitos";

@@ -31,7 +31,7 @@ export function useSalvarMetaSummer(userId?: string) {
   };
 }
 
-/** Intervalo da semana dentro da campanha (antes de 04/01 fica vazio de propósito). */
+/** Intervalo da semana dentro da campanha (antes de 01/01 fica vazio de propósito). */
 export function semanaNaCampanha(hoje: string) {
   const seg = segundaDaSemana(hoje);
   const start = seg < SUMMER_INICIO ? SUMMER_INICIO : seg;
