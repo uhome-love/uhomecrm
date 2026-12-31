@@ -11,7 +11,7 @@ export function loginSummer() {
 export function SeloLoginSummer() {
   if (!isSummer()) return null;
   return (
-    <span className="ml-3 inline-flex items-center gap-2 border-l border-border pl-3 align-middle">
+    <span className="ml-3 hidden items-center gap-2 border-l border-border pl-3 align-middle sm:inline-flex">
       <img src="/summer/simbolo_cor.svg" alt="" aria-hidden className="h-9 w-auto" />
       <span className="summer-titulo text-[13px] font-extrabold uppercase leading-[1.05] tracking-[0.16em] text-primary">Summer<br />2027</span>
     </span>
