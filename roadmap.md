@@ -26,8 +26,9 @@
 - [x] Tela "Conectar agente" + retorno do login (autorizado por Lucas em 01/01/2027): conexão completa, cancelar, pedido vencido, "Agentes conectados" com Revogar, computador e celular 390 px, homologados no preview (docs/mcp-homologacao-fase0.md)
 - [ ] Decisão de Lucas: o "Sair" normal do CRM encerra todas as sessões da conta e derruba os agentes conectados (a pessoa precisa conectar de novo); não alterado
 - [ ] Decisão de Lucas: atalho para "Agentes conectados" dentro do CRM (hoje só pelo endereço /conectar-agente)
-- [ ] Publicar para o servidor do conector entrar no ar (decisão de Lucas; leva junto as mudanças ainda não publicadas)
-- [ ] Após publicar: conferir o conector no endereço oficial e o primeiro teste de Lucas (Claude/GPT/Muse)
+- [x] Publicado em 01/01/2027 com autorização de Lucas; conector conferido no endereço oficial com usuário de teste (conexão completa e revogação pela tela)
+- [ ] Primeiro teste de Lucas pelo Muse (depois Claude/GPT)
+- [ ] Dois alertas de segurança altos, anteriores a esta etapa: tabela de faixas de comissão e semanas do quiz Summer legíveis por qualquer pessoa logada; decidir se restringe
 - [ ] Não homologado: gerente com equipe real, diretor, leitura em tempo real com token de agente
 - [ ] Clientes de teste "Homologacao Conector (teste)" (2) e "Homologacao Tela Conectar (teste)" (4) ficaram registrados no serviço de autorização, sem acesso (revogados)
 

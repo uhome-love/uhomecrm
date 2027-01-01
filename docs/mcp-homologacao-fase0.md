@@ -58,3 +58,21 @@ Observações:
 - O "Sair" normal do CRM encerra todas as sessões da conta e, com isso, derruba os agentes conectados (verificado: 403). Não foi alterado; decisão de Lucas.
 - "Agentes conectados" fica em `/conectar-agente` (sem atalho no menu).
 - Não homologado: tela no endereço publicado, conexão a partir do Claude/GPT/Muse, perfil sem ferramentas (RH/backoffice) vendo o aviso, conta já autorizada voltando direto ao agente.
+
+## Publicação e conferência no endereço oficial — 01/01/2027
+Lucas autorizou publicar ("Pode seguir e fazer qualquer coisa, me chama"). Publicado em 01/01/2027; a publicação levou junto as mudanças pendentes (segunda compra do mesmo cliente, ranking sem gerentes, correções de vendas, ajustes do Summer).
+
+Conferido em https://uhomesales.com com usuário de teste temporário (corretor, sem leads; papel removido e perfil inativado no fim), sem nenhum ajuste de origem:
+
+| Passo | Resultado |
+|---|---|
+| Pedido de conexão sem login | abre o login guardando o pedido e volta para a mesma tela |
+| Tela no computador e no celular 390 px | textos e botões aprovados, sem rolagem lateral |
+| Autorizar conexão | volta ao agente com o código; acesso emitido |
+| Servidor do conector publicado | apresenta "Uhome Sales CRM" com as 3 ferramentas; quem_sou_eu e meu_dia respondem; buscar_lead recusa parâmetro fora do contrato (a consulta em si respondeu 200) |
+| Sem acesso | 401 com o caminho de autorização anunciado |
+| Ler tabela direto e gravar com o acesso do agente | 403 |
+| Revogar pela tela | ferramenta seguinte responde "Conexão do agente revogada ou encerrada"; renovação recusada |
+| Cancelar, pedido inválido, Trocar de conta | iguais ao preview |
+
+Ainda não conferido: conexão a partir do Muse/Claude/GPT (primeiro teste de Lucas), gerente com equipe real, diretor, perfil sem ferramentas vendo o aviso, busca de lead real pelo servidor publicado.
