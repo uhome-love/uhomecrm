@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { oauthReturnPath } from "@/lib/oauth-return-path";
 import { AuthBrandPanel, AuthMobileHeader, AuthLogo, AuthRecadoCurto } from "@/components/auth/AuthBrandPanel";
 
 function handleHardRecovery() {
@@ -62,7 +63,8 @@ export default function Auth() {
       </div>
     );
   }
-  if (user) return <Navigate to="/" replace />;
+  // Volta para o pedido de conexão do agente (ou outra página interna) depois do login.
+  if (user) return <Navigate to={oauthReturnPath(new URLSearchParams(window.location.search).get("next"))} replace />;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

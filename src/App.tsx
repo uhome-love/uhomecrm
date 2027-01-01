@@ -73,6 +73,7 @@ const PlacarDoDia = lazyRetry(() => import("./pages/PlacarDoDia"));
 const PreviewRelatorioGeral = lazyRetry(() => import("./pages/PreviewRelatorioGeral"));
 const PreviewRelatorioConversao = lazyRetry(() => import("./pages/PreviewRelatorioConversao"));
 const HomiHoje = lazyRetry(() => import("./pages/HomiHoje"));
+const ConectarAgente = lazyRetry(() => import("./pages/ConectarAgente"));
 const PreviewRaioXCorretor = lazyRetry(() => import("./pages/PreviewRaioXCorretor"));
 const RaioXCorretorImpressao = lazyRetry(() =>
   import("./pages/RaioXCorretorPage").then((m) => ({ default: m.RaioXCorretorImpressao })));
@@ -142,6 +143,8 @@ const App = () => (
               <Route path="/preview-relatorio-vendas" element={<Suspense fallback={<PageLoader />}><PreviewRelatorioVendas /></Suspense>} />
               <Route path="/preview-relatorio-visitas" element={<Suspense fallback={<PageLoader />}><PreviewRelatorioVisitas /></Suspense>} />
               <Route path="/placar-tv" element={<Suspense fallback={<PageLoader />}><PlacarTvPage /></Suspense>} />
+              <Route path="/.lovable/oauth/consent" element={<Suspense fallback={<PageLoader />}><ConectarAgente /></Suspense>} />
+              <Route path="/conectar-agente" element={<Suspense fallback={<PageLoader />}><ConectarAgente /></Suspense>} />
               <Route path="/oauth/google/callback" element={<Suspense fallback={<PageLoader />}><OAuthGoogleCallback /></Suspense>} />
               <Route path="/diagnostico-rede" element={<ProtectedRoute><RoleProtectedRoute allowedRoles={["admin"]}><Suspense fallback={<PageLoader />}><DiagnosticoRede /></Suspense></RoleProtectedRoute></ProtectedRoute>} />
               <Route path="/ceo/telemetria-rede" element={<ProtectedRoute><RoleProtectedRoute allowedRoles={["admin"]}><Suspense fallback={<PageLoader />}><TelemetriaRede /></Suspense></RoleProtectedRoute></ProtectedRoute>} />

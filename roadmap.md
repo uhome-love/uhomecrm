@@ -23,11 +23,13 @@
 # MCP — Fase 0 + MVP de leitura aprovado em 23/12/2026
 - [x] Proteção transversal autorizada por Lucas (23/12): token de agente só alcança as três consultas, em modo somente leitura; funções do CRM e arquivos recusam; revogação e inativação valem na chamada seguinte (docs/mcp-homologacao-fase0.md)
 - [x] Autorização OAuth ativada; servidor do conector com quem_sou_eu, meu_dia e buscar_lead escrito e exercitado em ambiente local com token real
-- [ ] Aprovação de Lucas do desenho da tela "Conectar agente" (Arquivos: mockup-consentimento-conector.png); depois construir a tela e o retorno do login
+- [x] Tela "Conectar agente" + retorno do login (autorizado por Lucas em 01/01/2027): conexão completa, cancelar, pedido vencido, "Agentes conectados" com Revogar, computador e celular 390 px, homologados no preview (docs/mcp-homologacao-fase0.md)
+- [ ] Decisão de Lucas: o "Sair" normal do CRM encerra todas as sessões da conta e derruba os agentes conectados (a pessoa precisa conectar de novo); não alterado
+- [ ] Decisão de Lucas: atalho para "Agentes conectados" dentro do CRM (hoje só pelo endereço /conectar-agente)
 - [ ] Publicar para o servidor do conector entrar no ar (decisão de Lucas; leva junto as mudanças ainda não publicadas)
 - [ ] Após publicar: conferir o conector no endereço oficial e o primeiro teste de Lucas (Claude/GPT/Muse)
 - [ ] Não homologado: gerente com equipe real, diretor, leitura em tempo real com token de agente
-- [ ] Dois clientes de teste "Homologacao Conector (teste)" ficaram registrados no serviço de autorização, sem acesso (revogados)
+- [ ] Clientes de teste "Homologacao Conector (teste)" (2) e "Homologacao Tela Conectar (teste)" (4) ficaram registrados no serviço de autorização, sem acesso (revogados)
 
 # Campanha Summer 2027 — plano aprovado em 30/12/2026
 - [x] Banco: metas, quiz (8 semanas, 30 perguntas), prêmios da equipe, placar e mural; acessos mínimos aplicados

@@ -29,7 +29,6 @@ O acesso de agente foi obtido pelo fluxo real (registro do cliente, autorizaçã
 
 ## Não homologado
 - Servidor do conector no endereço publicado (só entra no ar com a publicação); foi exercitado em ambiente local com o token real.
-- Tela de consentimento e retorno do login (aguardam aprovação do desenho).
 - Gerente com equipe real e diretor (não se altera equipe real para teste).
 - Conexão a partir do Muse, Claude e GPT.
 - Leitura em tempo real (canal de atualizações ao vivo) com token de agente.
@@ -38,3 +37,24 @@ O acesso de agente foi obtido pelo fluxo real (registro do cliente, autorizaçã
 - `conector_pre_request` roda antes de cada pedido de dados: token com `client_id` só passa em `/rpc/mcp_quem_sou_eu`, `/rpc/mcp_meu_dia`, `/rpc/mcp_buscar_lead`, com conexão ativa e transação somente leitura.
 - `_shared/oauthGuard.ts`: `requireAuth`, `requireRealUser` e as funções com autenticação própria recusam token de conector.
 - Arquivos: política restritiva em `storage.objects`.
+
+## Tela "Conectar agente" e retorno do login (01/01/2027)
+Autorizada por Lucas em 01/01/2027. Homologada no preview, no navegador, com usuário de teste temporário (corretor, sem leads) e um agente de teste registrado pelo fluxo real.
+
+| Passo | Resultado |
+|---|---|
+| Abrir o pedido de conexão sem estar logado | vai para o login do CRM guardando o pedido |
+| Entrar com e-mail e senha | volta para a mesma tela, com o mesmo pedido |
+| Textos, "Conectando como nome · cargo", alcance, botões | conferidos em 1280 px e 390 px (sem rolagem lateral) |
+| Autorizar conexão | volta ao agente com o código; acesso emitido; quem_sou_eu, meu_dia e buscar_lead respondem 200 |
+| Com o acesso emitido: ler tabela direto e gravar | 403 |
+| Agentes conectados → Revogar | consulta seguinte 403; renovação recusada; lista vazia |
+| Cancelar | volta ao agente com "acesso negado"; nada fica conectado |
+| Pedido inválido ou vencido | aviso "Este pedido de conexão expirou", sem botão de autorizar |
+| Trocar de conta | sai só deste aparelho; agente já conectado continua funcionando |
+
+Observações:
+- O serviço de autorização só aceita pedidos vindos dos endereços oficiais do CRM. No ambiente de teste a tela roda em endereço local, então o roteiro enviou o pedido real com a origem oficial; no endereço publicado isso não é necessário, mas só pode ser conferido depois de publicar.
+- O "Sair" normal do CRM encerra todas as sessões da conta e, com isso, derruba os agentes conectados (verificado: 403). Não foi alterado; decisão de Lucas.
+- "Agentes conectados" fica em `/conectar-agente` (sem atalho no menu).
+- Não homologado: tela no endereço publicado, conexão a partir do Claude/GPT/Muse, perfil sem ferramentas (RH/backoffice) vendo o aviso, conta já autorizada voltando direto ao agente.

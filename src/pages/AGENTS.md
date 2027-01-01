@@ -1,0 +1,1 @@
+- The agent-connector consent screen (`src/pages/ConectarAgente.tsx`, routes `/.lovable/oauth/consent` and `/conectar-agente`) is a public route that sends signed-out users to `/auth?next=…`; the login consumes `next` only through `oauthReturnPath` (`src/lib/oauth-return-path.ts`). Why: the connection request must survive login and never redirect outside the CRM.
