@@ -69,10 +69,10 @@ Conferido em https://uhomesales.com com usuário de teste temporário (corretor,
 | Pedido de conexão sem login | abre o login guardando o pedido e volta para a mesma tela |
 | Tela no computador e no celular 390 px | textos e botões aprovados, sem rolagem lateral |
 | Autorizar conexão | volta ao agente com o código; acesso emitido |
-| Servidor do conector publicado | apresenta "Uhome Sales CRM" com as 3 ferramentas; quem_sou_eu e meu_dia respondem; buscar_lead recusa parâmetro fora do contrato (a consulta em si respondeu 200) |
+| Servidor do conector publicado | apresenta "Uhome Sales CRM" com as 3 ferramentas; quem_sou_eu, meu_dia e buscar_lead respondem (busca sem resultado, em segunda rodada no mesmo dia) |
 | Sem acesso | 401 com o caminho de autorização anunciado |
 | Ler tabela direto e gravar com o acesso do agente | 403 |
 | Revogar pela tela | ferramenta seguinte responde "Conexão do agente revogada ou encerrada"; renovação recusada |
 | Cancelar, pedido inválido, Trocar de conta | iguais ao preview |
 
-Ainda não conferido: conexão a partir do Muse/Claude/GPT (primeiro teste de Lucas), gerente com equipe real, diretor, perfil sem ferramentas vendo o aviso, busca de lead real pelo servidor publicado.
+Ainda não conferido: conexão a partir do Muse/Claude/GPT (primeiro teste de Lucas), gerente com equipe real, diretor, perfil sem ferramentas vendo o aviso, busca que devolve lead real pelo servidor publicado.
